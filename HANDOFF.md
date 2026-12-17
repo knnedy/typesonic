@@ -39,6 +39,11 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Waiting 
 2. Issue tracker setup (`/setup-matt-pocock-skills`).
 3. Install the missing grilling, domain-modeling and tdd skills.
 
+## Roadmap
+
+- **Stage 4:** better typing content first (texts that never run out, common words mode, new prose, meaningful difficulty, more code languages). Then stats and history, then choose the big features.
+- **Stage 5:** design direction with impeccable, then a new logo and favicon set (the favicon is still the Next.js default), then polish of every surface.
+
 ## Half-done files
 
 None.
@@ -65,7 +70,7 @@ None.
 - shadcn: stock `base-nova` style on Base UI, so `shadcn add` delivers Base UI components. The old look is not preserved, because the app will be fully redesigned on top of this.
 - TypeScript: stay below 6.1, the limit in eslint-config-next 16.5.3.
 
-## Known bugs (fix in Stage 3)
+## Known bugs
 
 - None open.
 
