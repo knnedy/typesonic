@@ -17,6 +17,7 @@ Stage 1 (upgrades) complete on `upgrade/modernize`. Waiting for approval to plan
 - motion 15. All screenshots identical.
 - TypeScript 6.0.3, pinned with `~` because the lint config needs a version below 6.1.
 - @types/node 26, matching the installed Node.
+- shadcn switched to `base-nova` and all 16 components reinstalled from stock. `cn` now comes from shadcn's `cn` package, and `tw-animate-css` replaced `tailwindcss-animate`.
 
 ## Next 3 steps
 
@@ -42,7 +43,7 @@ None.
 - ESLint: stay on 9. Three plugins used by eslint-config-next (react, import, jsx-a11y) don't support 10 yet.
 - Cache Components: not enabled. The upgrade codemod's `instant = false` exports were dropped because they need it.
 - Themes: there are 12 including `default`, not 15+. Preserve those 12.
-- shadcn: keep the current look and rewire the existing files. No `base-default` style exists. `shadcn add` will still deliver Radix components while `components.json` says `default`.
+- shadcn: stock `base-nova` style on Base UI, so `shadcn add` delivers Base UI components. The old look is not preserved, because the app will be fully redesigned on top of this.
 - TypeScript: stay below 6.1, the limit in eslint-config-next 16.5.3.
 
 ## Known bugs (fix in Stage 3)

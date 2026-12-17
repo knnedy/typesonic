@@ -12,9 +12,9 @@ Added `@base-ui/react`. Removed all 12 `@radix-ui/react-*` packages after the la
 - Both selects pass `items`, and the duration tabs are controlled with `value`.
 - A search of `src` for Radix imports, `asChild`, `data-[state=...]` and `delayDuration` finds nothing.
 
-## Left to decide
+## Follow-up
 
-`components.json` still says `default`, which the shadcn CLI treats as Radix. Future `shadcn add` calls will deliver Radix components.
+`components.json` now uses the `base-nova` style, and all 16 components in `src/components/ui` were reinstalled from stock. The per-component reports describe the earlier hand-migrated versions.
 
 ## Result
 
