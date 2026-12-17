@@ -88,7 +88,7 @@ export default function TypingTestContent() {
       {/* Duration selector */}
       <div className={`${focusMode && testActive ? "sr-only" : ""}`}>
         <Tabs
-          defaultValue={duration.toString()}
+          value={duration.toString()}
           onValueChange={(value) => changeDuration(parseInt(value))}
           className="w-full">
           <TabsList className="w-full">
