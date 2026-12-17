@@ -29,12 +29,13 @@ Stage 3 (sounds, feel and correctness) in progress on `upgrade/modernize`.
 - Sound packs settled with the user.
 - Typing starts the test: no Start button, Tab then Enter for a new test, Escape to end, and a message when the text loses focus. Focus mode hides controls only while typing.
 - Smooth caret that follows the next letter and keeps the next line in view. Only the word being typed re-renders.
+- Time left and live WPM above the text, with a switch to hide WPM.
 
 ## Next 3 steps
 
-1. Live WPM.
-2. Keyboard layouts and IME.
-3. Playwright smoke tests in the repo.
+1. Keyboard layouts and IME.
+2. Playwright smoke tests in the repo.
+3. Stop, summarize Stage 3, and ask before Stage 4.
 
 ## Half-done files
 

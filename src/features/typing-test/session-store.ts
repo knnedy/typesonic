@@ -20,6 +20,8 @@ export type Result = Metrics & Recorded & { duration: number };
 type SessionState = {
   session: Session | null;
   secondsLeft: number;
+  /** Updated once a second while typing, so it stays readable. */
+  liveWpm: number | null;
   /** Set once the current session has finished. */
   result: Result | null;
 };
@@ -27,6 +29,7 @@ type SessionState = {
 export const useSession = create<SessionState>()(() => ({
   session: null,
   secondsLeft: 0,
+  liveWpm: null,
   result: null,
 }));
 
@@ -42,6 +45,7 @@ export function startTest() {
       durationMs: duration * 1000,
     }),
     secondsLeft: duration,
+    liveWpm: null,
     result: null,
   });
 }
@@ -76,7 +80,8 @@ function tick() {
   commit(session, advance(session, now), { completed: true });
   const left = secondsLeft(session, now);
   if (left !== useSession.getState().secondsLeft) {
-    useSession.setState({ secondsLeft: left });
+    const { wpm } = getMetrics(session, now);
+    useSession.setState({ secondsLeft: left, liveWpm: wpm });
   }
 }
 

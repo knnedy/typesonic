@@ -42,8 +42,8 @@ export default function TypingTestContent({
 }: {
   inputRef: RefObject<HTMLTextAreaElement | null>;
 }) {
-  const { session, secondsLeft, result } = useSession();
-  const { difficulty, duration, focusMode, instantFeedback } =
+  const { session, secondsLeft, liveWpm, result } = useSession();
+  const { difficulty, duration, focusMode, instantFeedback, showLiveWpm } =
     useSettings();
   const [focused, setFocused] = useState(false);
   const { onTyped, onKeyDown, onKeyUp } = useKeySounds();
@@ -102,17 +102,34 @@ export default function TypingTestContent({
       </div>
 
       {session && !finished && (
-        <div
-          role="timer"
-          aria-label={`${secondsLeft} seconds left`}
-          className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+        <div className="space-y-2">
           <div
-            className={cn(
-              "h-full bg-primary",
-              running && "transition-all duration-1000 ease-linear"
+            aria-hidden
+            className="flex items-baseline justify-between font-mono tabular-nums">
+            <span className="text-2xl font-semibold">{secondsLeft}</span>
+            {showLiveWpm && (
+              <span className="text-muted-foreground">
+                <span className="text-2xl font-semibold text-foreground">
+                  {liveWpm ?? "–"}
+                </span>{" "}
+                wpm
+              </span>
             )}
-            style={{ width: `${((secondsLeft * 1000) / session.durationMs) * 100}%` }}
-          />
+          </div>
+          <div
+            role="timer"
+            aria-label={`${secondsLeft} seconds left`}
+            className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+            <div
+              className={cn(
+                "h-full bg-primary",
+                running && "transition-all duration-1000 ease-linear"
+              )}
+              style={{
+                width: `${((secondsLeft * 1000) / session.durationMs) * 100}%`,
+              }}
+            />
+          </div>
         </div>
       )}
 

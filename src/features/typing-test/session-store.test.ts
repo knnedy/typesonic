@@ -45,6 +45,17 @@ describe("typing test", () => {
     expect(entries()).toHaveLength(1);
   });
 
+  it("updates the live speed once a second", () => {
+    startTest();
+    typeInput(state().session!.text.slice(0, 10));
+    vi.advanceTimersByTime(900);
+    expect(state().liveWpm).toBeNull();
+    vi.advanceTimersByTime(5_100);
+    expect(state().liveWpm).toBe(20);
+    startTest();
+    expect(state().liveWpm).toBeNull();
+  });
+
   it("runs one timer after a quick stop and restart", () => {
     startTest();
     typeInput("x");

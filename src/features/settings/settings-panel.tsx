@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
   CircleAlert,
+  Gauge,
   Play,
   Settings,
   Trash2,
@@ -64,6 +65,7 @@ export default function SettingsPanel() {
     focusMode,
     keyboardLayout,
     instantFeedback,
+    showLiveWpm,
   } = useSettings();
 
   return (
@@ -130,6 +132,13 @@ export default function SettingsPanel() {
                     updateSettings({ instantFeedback: on })
                   }
                   icon={<Zap className="h-4 w-4" />}
+                />
+                <SettingsToggle
+                  id="live-wpm"
+                  label="Live WPM"
+                  checked={showLiveWpm}
+                  onCheckedChange={(on) => updateSettings({ showLiveWpm: on })}
+                  icon={<Gauge className="h-4 w-4" />}
                 />
               </SettingsSection>
 

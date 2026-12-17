@@ -27,6 +27,7 @@ export type Settings = {
   mistakeSound: boolean;
   focusMode: boolean;
   instantFeedback: boolean;
+  showLiveWpm: boolean;
   keyboardLayout: KeyboardLayout;
   theme: CardTheme;
 };
@@ -40,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mistakeSound: true,
   focusMode: false,
   instantFeedback: true,
+  showLiveWpm: true,
   keyboardLayout: "standard",
   theme: "default",
 };
@@ -69,6 +71,7 @@ export function parseSettings(value: unknown): Settings | null {
     volume: percent(value.volume, d.volume),
     mistakeSound: oneOf([true, false], value.mistakeSound, d.mistakeSound),
     focusMode: oneOf([true, false], value.focusMode, d.focusMode),
+    showLiveWpm: oneOf([true, false], value.showLiveWpm, d.showLiveWpm),
     instantFeedback: oneOf(
       [true, false],
       value.instantFeedback,
