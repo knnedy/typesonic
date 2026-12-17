@@ -2,7 +2,7 @@
 
 ## Status
 
-Stage 3 (sounds, feel and correctness) in progress on `upgrade/modernize`.
+Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Waiting for approval to start Stage 4.
 
 ## Done
 
@@ -31,12 +31,13 @@ Stage 3 (sounds, feel and correctness) in progress on `upgrade/modernize`.
 - Smooth caret that follows the next letter and keeps the next line in view. Only the word being typed re-renders.
 - Time left and live WPM above the text, with a switch to hide WPM.
 - Keyboard layouts: Dvorak, Colemak and Workman remap a US-style keyboard. Accents, IME input and phone punctuation no longer cause false mistakes.
+- Playwright smoke tests in `e2e/` (`pnpm test:e2e`, uses the installed Chrome). Stage 3 is complete.
 
 ## Next 3 steps
 
-1. Playwright smoke tests in the repo.
-2. Stop, summarize Stage 3, and ask before Stage 4.
-3. Issue tracker setup before Stage 4 (`/setup-matt-pocock-skills`).
+1. Get approval for Stage 4.
+2. Issue tracker setup (`/setup-matt-pocock-skills`).
+3. Install the missing grilling, domain-modeling and tdd skills.
 
 ## Half-done files
 
@@ -53,6 +54,7 @@ None.
 
 ## Decisions
 
+- `pnpm add` can create a `pnpm-workspace.yaml` that exempts packages from the one-day release age rule. Don't commit it without asking.
 - The project uses pnpm. Do not add `packageManager` to `package.json`: pnpm 12 then writes a lockfile that pnpm 9 cannot read, which can break deploys.
 - Results from before Stage 2 are deleted, not migrated (user decision).
 - `/` is the typing test and `/about` holds the marketing content.
