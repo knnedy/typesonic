@@ -15,10 +15,11 @@ Stage 1 (upgrades) in progress on `upgrade/modernize`.
 - Minor and patch updates applied. `npm audit` reports 0 vulnerabilities. The new Geist version redraws letter shapes slightly; layout is unchanged.
 - lucide-react 1.94. Brand icons are gone from it, so `src/components/github-icon.tsx` holds the GitHub one.
 - motion 15. All screenshots identical.
+- TypeScript 6.0.3, pinned with `~` because the lint config needs a version below 6.1.
 
 ## Next 3 steps
 
-1. Major updates, one per commit: TypeScript 6.0, @types/node.
+1. Major update: @types/node.
 2. Stop for approval.
 3. Plan Stage 2 (architecture).
 
