@@ -5,23 +5,29 @@ import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Volume2, VolumeX, Maximize, Minimize } from "lucide-react";
 import SettingsPanel from "./settings-panel";
 import HistoryPanel from "./history-panel";
-import { useTypingTestStore } from "@/store/useTypingTestStore";
+import {
+  updateSettings,
+  useSettings,
+} from "@/features/settings/settings-store";
+import { useSession } from "@/features/typing-test/session-store";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
-export default function TypingTestHeader() {
-  const {
-    testActive,
-    soundEnabled,
-    focusMode,
-    fullscreenMode,
-    toggleSound,
-    toggleFullscreenMode,
-  } = useTypingTestStore();
+export default function TypingTestHeader({
+  fullscreen,
+  onToggleFullscreen,
+}: {
+  fullscreen: boolean;
+  onToggleFullscreen: () => void;
+}) {
+  const { soundEnabled, focusMode } = useSettings();
+  const active = useSession(
+    (s) => s.session !== null && s.session.status !== "finished"
+  );
 
   return (
     <CardHeader
       className={`pb-2 flex flex-row items-center justify-between ${
-        focusMode && testActive ? "sr-only" : ""
+        focusMode && active ? "sr-only" : ""
       }`}>
       <div>
         <CardTitle>Speed Typing Test</CardTitle>
@@ -38,7 +44,7 @@ export default function TypingTestHeader() {
                 variant="outline"
                 size="icon"
                 className="text-foreground"
-                onClick={toggleSound}
+                onClick={() => updateSettings({ soundEnabled: !soundEnabled })}
                 aria-label={soundEnabled ? "Disable sound" : "Enable sound"}
               />
             }>
@@ -57,21 +63,21 @@ export default function TypingTestHeader() {
               <Button
                 variant="outline"
                 size="icon"
-                onClick={toggleFullscreenMode}
+                onClick={onToggleFullscreen}
                 aria-label={
-                  fullscreenMode ? "Exit fullscreen" : "Enter fullscreen"
+                  fullscreen ? "Exit fullscreen" : "Enter fullscreen"
                 }
                 className="text-foreground transition-all duration-200 hover:scale-105"
               />
             }>
-            {fullscreenMode ? (
+            {fullscreen ? (
               <Minimize className="h-4 w-4" />
             ) : (
               <Maximize className="h-4 w-4" />
             )}
           </TooltipTrigger>
           <TooltipContent>
-            {fullscreenMode ? "Minimize" : "Maximize"}
+            {fullscreen ? "Minimize" : "Maximize"}
           </TooltipContent>
         </Tooltip>
       </div>

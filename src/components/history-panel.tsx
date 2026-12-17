@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -25,19 +26,17 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { getWPMGrade } from "@/lib/get-wpm-grade";
-import { useTypingTestStore } from "@/store/useTypingTestStore";
+import {
+  clearEntries,
+  deleteEntry,
+  useHistory,
+} from "@/features/history/history-store";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 export default function HistoryPanel() {
-  const {
-    showHistory,
-    history,
-    deleteHistoryItem,
-    clearHistory,
-    setShowHistory,
-  } = useTypingTestStore();
+  const history = useHistory((s) => s.entries);
 
   const getWPMColor = (wpm: number) => {
     if (wpm < 30) return "text-red-500";
@@ -56,7 +55,7 @@ export default function HistoryPanel() {
   };
 
   return (
-    <Sheet open={showHistory} onOpenChange={setShowHistory}>
+    <Sheet>
       <SheetTrigger
         render={
           <Button
@@ -90,7 +89,7 @@ export default function HistoryPanel() {
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={clearHistory}
+                  onClick={clearEntries}
                   className="flex items-center gap-1.5 h-8 px-3">
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Clear All</span>
@@ -127,8 +126,8 @@ export default function HistoryPanel() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="absolute top-3 right-3 h-7 w-7 z-10 opacity-0 group-hover:opacity-100 transition-all duration-200 hover:bg-destructive/10 hover:text-destructive"
-                            onClick={() => deleteHistoryItem(entry.id)}>
+                            className="absolute top-3 right-3 h-7 w-7 z-10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all duration-200 hover:bg-destructive/10 hover:text-destructive"
+                            onClick={() => deleteEntry(entry.id)}>
                             <X className="h-3.5 w-3.5" />
                             <span className="sr-only">Delete entry</span>
                           </Button>
@@ -172,7 +171,7 @@ export default function HistoryPanel() {
                               <MetricCard
                                 icon={<BarChart2 className="h-4 w-4" />}
                                 label="Words per minute"
-                                value={entry.wpm}
+                                value={Math.round(entry.wpm)}
                                 unit="WPM"
                                 valueClass={getWPMColor(entry.wpm)}
                                 progress={Math.min(
@@ -185,7 +184,7 @@ export default function HistoryPanel() {
                               <MetricCard
                                 icon={<Target className="h-4 w-4" />}
                                 label="Accuracy"
-                                value={entry.accuracy}
+                                value={Math.round(entry.accuracy)}
                                 unit="%"
                                 valueClass={getAccuracyColor(entry.accuracy)}
                                 progress={entry.accuracy}
@@ -302,10 +301,10 @@ function EmptyState() {
         Complete your first typing test to start tracking your progress and see
         your improvements over time
       </p>
-      <Button variant="default" onClick={() => {}} className="gap-2 px-6">
+      <SheetClose render={<Button className="gap-2 px-6" />}>
         <Target className="h-4 w-4" />
-        <span>Start a typing test</span>
-      </Button>
+        Back to the test
+      </SheetClose>
     </motion.div>
   );
 }

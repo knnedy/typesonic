@@ -4,6 +4,7 @@ import type React from "react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -29,9 +30,13 @@ import {
   Eye,
   Zap,
 } from "lucide-react";
-import { ThemeOption, THEMES } from "@/lib/constants";
-import type { KeyboardLayout } from "@/lib/types";
-import { useTypingTestStore } from "@/store/useTypingTestStore";
+import { clearEntries, resetBests } from "@/features/history/history-store";
+import {
+  updateSettings,
+  useSettings,
+  type KeyboardLayout,
+} from "@/features/settings/settings-store";
+import { THEMES, type CardTheme } from "@/features/themes/themes";
 import { motion } from "motion/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
@@ -46,22 +51,13 @@ export default function SettingsPanel() {
   const {
     soundEnabled,
     theme,
-    showSettings,
     focusMode,
     keyboardLayout,
     instantFeedback,
-    clearHistory,
-    resetPersonalBest,
-    setTheme,
-    setShowSettings,
-    toggleSound,
-    setFocusMode,
-    setInstantFeedback,
-    setKeyboardLayout,
-  } = useTypingTestStore();
+  } = useSettings();
 
   return (
-    <Sheet open={showSettings} onOpenChange={setShowSettings}>
+    <Sheet>
       <SheetTrigger
         render={
           <Button
@@ -93,12 +89,12 @@ export default function SettingsPanel() {
                 title="Appearance"
                 icon={<Palette className="h-4 w-4" />}>
                 <div className="grid grid-cols-2 gap-2">
-                  {(Object.keys(THEMES) as ThemeOption[]).map((themeOption) => (
+                  {(Object.keys(THEMES) as CardTheme[]).map((themeOption) => (
                     <Button
                       key={themeOption}
                       variant={theme === themeOption ? "default" : "outline"}
                       className={`justify-start ${THEMES[themeOption]}`}
-                      onClick={() => setTheme(themeOption)}>
+                      onClick={() => updateSettings({ theme: themeOption })}>
                       {themeOption.charAt(0).toUpperCase() +
                         themeOption.slice(1)}
                     </Button>
@@ -113,21 +109,23 @@ export default function SettingsPanel() {
                   id="sound"
                   label="Sound Effects"
                   checked={soundEnabled}
-                  onCheckedChange={toggleSound}
+                  onCheckedChange={(on) => updateSettings({ soundEnabled: on })}
                   icon={<Bell className="h-4 w-4" />}
                 />
                 <SettingsToggle
                   id="focus"
                   label="Focus Mode"
                   checked={focusMode}
-                  onCheckedChange={setFocusMode}
+                  onCheckedChange={(on) => updateSettings({ focusMode: on })}
                   icon={<Eye className="h-4 w-4" />}
                 />
                 <SettingsToggle
                   id="feedback"
                   label="Instant Feedback"
                   checked={instantFeedback}
-                  onCheckedChange={setInstantFeedback}
+                  onCheckedChange={(on) =>
+                    updateSettings({ instantFeedback: on })
+                  }
                   icon={<Zap className="h-4 w-4" />}
                 />
               </SettingsSection>
@@ -138,7 +136,9 @@ export default function SettingsPanel() {
                 <Select
                   value={keyboardLayout}
                   items={LAYOUT_LABELS}
-                  onValueChange={(value) => value && setKeyboardLayout(value)}>
+                  onValueChange={(value) =>
+                    value && updateSettings({ keyboardLayout: value })
+                  }>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select layout" />
                   </SelectTrigger>
@@ -158,14 +158,14 @@ export default function SettingsPanel() {
                 <div className="space-y-2">
                   <Button
                     variant="destructive"
-                    onClick={resetPersonalBest}
+                    onClick={resetBests}
                     className="w-full justify-start">
                     <Trash2 className="h-4 w-4 mr-2" />
                     Reset Personal Best
                   </Button>
                   <Button
                     variant="destructive"
-                    onClick={clearHistory}
+                    onClick={clearEntries}
                     className="w-full justify-start">
                     <Trash2 className="h-4 w-4 mr-2" />
                     Clear History
@@ -176,9 +176,9 @@ export default function SettingsPanel() {
           </div>
 
           <div className="p-6 border-t">
-            <Button onClick={() => setShowSettings(false)} className="w-full">
+            <SheetClose render={<Button className="w-full" />}>
               Close Settings
-            </Button>
+            </SheetClose>
           </div>
         </div>
       </SheetContent>

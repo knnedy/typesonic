@@ -1,41 +1,37 @@
-export function renderText(
-  text: string,
-  userInput: string,
-  currentIndex: number
-) {
-  return text.split("").map((char, index) => {
-    let className = "text-gray-400 transition-colors duration-150"; // Untyped text
+import { memo } from "react";
+import { cn } from "@/lib/utils";
 
-    if (index < userInput.length) {
-      // Correct character
-      if (char === userInput[index]) {
-        className = "text-primary font-medium";
-      }
-      // Incorrect character
-      else {
-        className = "text-red-500 font-medium bg-red-100 dark:bg-red-900/30";
-      }
-    }
+type PromptTextProps = {
+  text: string;
+  input: string;
+  /** When off, typed characters look the same whether right or wrong. */
+  showMistakes: boolean;
+};
 
-    // Current position
-    if (index === currentIndex) {
-      className += " border-b-2 border-primary animate-pulse";
-    }
-
-    // Add extra space for newlines in code
-    if (char === "\n") {
-      return (
-        <span key={index} className={className}>
-          {"\n"}
-          <br />
-        </span>
-      );
-    }
-
-    return (
-      <span key={index} className={className}>
-        {char}
-      </span>
-    );
-  });
-}
+export const PromptText = memo(function PromptText({
+  text,
+  input,
+  showMistakes,
+}: PromptTextProps) {
+  return (
+    <p className="max-h-[400px] overflow-auto whitespace-pre-wrap">
+      {[...text].map((char, index) => {
+        const typed = index < input.length;
+        const wrong = typed && showMistakes && input[index] !== char;
+        return (
+          <span
+            key={index}
+            className={cn(
+              "text-gray-400 transition-colors duration-150",
+              typed && "font-medium text-primary",
+              wrong && "bg-red-100 text-red-500 dark:bg-red-900/30",
+              index === input.length &&
+                "animate-pulse border-b-2 border-primary motion-reduce:animate-none"
+            )}>
+            {char === "\n" ? "↵\n" : char}
+          </span>
+        );
+      })}
+    </p>
+  );
+});

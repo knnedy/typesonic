@@ -11,55 +11,40 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
+import type { Result } from "@/features/typing-test/session-store";
 
-interface TestStatsProps {
-  wpm: number;
-  accuracy: number;
-  errors: number;
-  wordsTyped: number;
-  duration?: number;
-  personalBest?: number | null;
-  isNewRecord?: boolean;
-}
-
-export default function TestStats({
-  wpm,
-  accuracy,
-  errors,
-  wordsTyped,
-  duration = 30,
-  personalBest = null,
-  isNewRecord = false,
-}: TestStatsProps) {
+export default function TestStats({ result }: { result: Result }) {
+  const { wpm, isNewBest, previousBest } = result;
+  const best = isNewBest ? wpm : previousBest;
   const statsItems = [
     {
       label: "WPM",
-      value: wpm,
+      value: Math.round(wpm),
       icon: Keyboard,
       color: "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400",
     },
     {
       label: "Accuracy",
-      value: `${accuracy}%`,
+      value: `${Math.round(result.accuracy)}%`,
       icon: Percent,
       color: "bg-green-50 text-green-600 dark:bg-green-950 dark:text-green-400",
     },
     {
       label: "Errors",
-      value: errors,
+      value: result.errors,
       icon: AlertCircle,
       color: "bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-400",
     },
     {
       label: "Words",
-      value: wordsTyped,
+      value: result.correctWords,
       icon: FileText,
       color:
         "bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-400",
     },
     {
       label: "Time",
-      value: `${duration}s`,
+      value: `${Math.round(result.elapsedMs / 1000)}s`,
       icon: Clock,
       color:
         "bg-yellow-50 text-yellow-600 dark:bg-yellow-950 dark:text-yellow-400",
@@ -95,7 +80,7 @@ export default function TestStats({
         ))}
       </motion.div>
 
-      {personalBest !== null && (
+      {best !== null && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -107,7 +92,7 @@ export default function TestStats({
                   <Trophy
                     className={cn(
                       "w-5 h-5",
-                      isNewRecord
+                      isNewBest
                         ? "text-amber-500 animate-bounce"
                         : "text-gray-400"
                     )}
@@ -120,7 +105,7 @@ export default function TestStats({
                   <TrendingUp
                     className={cn(
                       "w-4 h-4",
-                      isNewRecord
+                      isNewBest
                         ? "text-green-500 animate-pulse"
                         : "text-gray-400"
                     )}
@@ -128,28 +113,27 @@ export default function TestStats({
                   <p
                     className={cn(
                       "text-sm font-medium",
-                      isNewRecord ? "text-green-500" : "text-muted-foreground"
+                      isNewBest ? "text-green-500" : "text-muted-foreground"
                     )}>
-                    {isNewRecord
+                    {isNewBest
                       ? "New Record!"
-                      : personalBest
-                      ? `${Math.max(0, wpm - personalBest)} WPM Improvement`
-                      : "First attempt"}
+                      : `${Math.round(best - wpm)} WPM away`}
                   </p>
                 </div>
               </div>
 
               <Progress
-                value={(wpm / (personalBest || wpm)) * 100}
+                value={Math.min((wpm / best) * 100, 100)}
                 className="h-2"
               />
 
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">
-                  Previous Best: {personalBest || 0} WPM
+                  {isNewBest ? "Previous Best" : "Best"}:{" "}
+                  {Math.round(previousBest ?? 0)} WPM
                 </span>
                 <span className="font-bold text-primary">
-                  Current: {wpm} WPM
+                  Current: {Math.round(wpm)} WPM
                 </span>
               </div>
             </CardContent>

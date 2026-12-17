@@ -1,111 +1,86 @@
 "use client";
 
-import { useRef, useEffect } from "react";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { type ThemeOption, THEMES } from "@/lib/constants";
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "motion/react";
 import Confetti from "react-confetti";
+import { Card } from "@/components/ui/card";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { useSettings } from "@/features/settings/settings-store";
+import { THEMES } from "@/features/themes/themes";
+import { useSession } from "@/features/typing-test/session-store";
+import { removeLegacyData } from "@/lib/storage";
+import { cn } from "@/lib/utils";
 import TypingTestContent from "./typing-test-content";
 import TypingTestFooter from "./typing-test-footer";
 import TypingTestHeader from "./typing-test-header";
-import { useTypingTestStore } from "@/store/useTypingTestStore";
-import { Card } from "./ui/card";
 
 export default function TypingTest() {
-  const { theme, showConfetti, setShowConfetti, fullscreenMode } =
-    useTypingTestStore();
+  const theme = useSettings((s) => s.theme);
+  const [fullscreen, setFullscreen] = useState(false);
 
-  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => removeLegacyData(), []);
 
-  // Card classes based on selected theme
-  const cardClasses = `border-2 shadow-lg transition-all duration-300 ${
-    THEMES[theme as ThemeOption]
-  }`;
-
-  // Handle escape key to exit fullscreen
   useEffect(() => {
+    if (!fullscreen) return;
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && fullscreenMode) {
-        useTypingTestStore.getState().setFullscreenMode(false);
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        setFullscreen(false);
       }
     };
-
-    if (fullscreenMode) {
-      document.addEventListener("keydown", handleEscape);
-      // Prevent body scroll when in fullscreen
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-
+    document.addEventListener("keydown", handleEscape);
+    document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = "";
     };
-  }, [fullscreenMode]);
+  }, [fullscreen]);
 
   return (
-    <>
-      {/* Fullscreen Mode */}
-      {fullscreenMode && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="w-full max-w-7xl max-h-[95vh] overflow-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden animate-in zoom-in-95 duration-300">
-            {" "}
-            <TooltipProvider>
-              <Card className={`${cardClasses} shadow-2xl border-primary/20`}>
-                <TypingTestHeader />
-                <TypingTestContent />
-                <TypingTestFooter />
-              </Card>
-            </TooltipProvider>
-          </div>
-        </div>
-      )}
-
-      {/* Normal Mode */}
+    <TooltipProvider>
       <div
-        className={`${fullscreenMode ? "hidden" : "space-y-6"}`}
-        ref={containerRef}>
-        {showConfetti && !fullscreenMode && (
-          <Confetti
-            width={typeof window !== "undefined" ? window.innerWidth : 500}
-            height={typeof window !== "undefined" ? window.innerHeight : 500}
-            recycle={false}
-            numberOfPieces={200}
-            gravity={0.15}
-            onConfettiComplete={() => {
-              setTimeout(() => {
-                setShowConfetti(false);
-              }, 3000);
-            }}
-          />
-        )}
-
-        <TooltipProvider>
-          <Card className={cardClasses}>
-            <TypingTestHeader />
-            <TypingTestContent />
+        className={cn(
+          fullscreen &&
+            "fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-xl"
+        )}>
+        <div
+          className={cn(
+            fullscreen &&
+              "max-h-[95vh] w-full max-w-7xl overflow-auto [scrollbar-width:none]"
+          )}>
+          <Card
+            className={cn(
+              "border-2 shadow-lg transition-all duration-300",
+              THEMES[theme],
+              fullscreen && "border-primary/20 shadow-2xl"
+            )}>
+            <TypingTestHeader
+              fullscreen={fullscreen}
+              onToggleFullscreen={() => setFullscreen((on) => !on)}
+            />
+            <TypingTestContent fullscreen={fullscreen} />
             <TypingTestFooter />
           </Card>
-        </TooltipProvider>
-      </div>
-
-      {/* Fullscreen Confetti */}
-      {showConfetti && fullscreenMode && (
-        <div className="fixed inset-0 z-40 pointer-events-none">
-          <Confetti
-            width={typeof window !== "undefined" ? window.innerWidth : 500}
-            height={typeof window !== "undefined" ? window.innerHeight : 500}
-            recycle={false}
-            numberOfPieces={300}
-            gravity={0.15}
-            onConfettiComplete={() => {
-              setTimeout(() => {
-                setShowConfetti(false);
-              }, 3000);
-            }}
-          />
         </div>
-      )}
-    </>
+      </div>
+      <Celebration />
+    </TooltipProvider>
+  );
+}
+
+function Celebration() {
+  const isNewBest = useSession((s) => s.result?.isNewBest ?? false);
+  const reducedMotion = useReducedMotion();
+  if (!isNewBest || reducedMotion) return null;
+
+  return (
+    <div className="pointer-events-none fixed inset-0 z-60">
+      <Confetti
+        width={window.innerWidth}
+        height={window.innerHeight}
+        recycle={false}
+        numberOfPieces={200}
+        gravity={0.15}
+      />
+    </div>
   );
 }

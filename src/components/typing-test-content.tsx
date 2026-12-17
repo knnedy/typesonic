@@ -1,12 +1,9 @@
 import { useEffect, useRef } from "react";
+import { Award, Clock } from "lucide-react";
+import { PromptText } from "@/components/render-text";
+import TestStats from "@/components/test-stats";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
-import { TextDifficulty } from "@/lib/types";
-import { renderText } from "@/components/render-text";
-import TestStats from "@/components/test-stats";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TEST_DURATIONS } from "@/lib/constants";
-import { Award, Clock } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -14,98 +11,66 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { Difficulty } from "@/engine";
+import {
+  DURATIONS,
+  updateSettings,
+  useSettings,
+} from "@/features/settings/settings-store";
+import {
+  startTest,
+  typeInput,
+  useSession,
+} from "@/features/typing-test/session-store";
 import { useAudio } from "@/hooks/use-audio";
-import { useTypingTestStore } from "@/store/useTypingTestStore";
 
-const DIFFICULTY_LABELS: Record<TextDifficulty, string> = {
+const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   easy: "Easy",
   medium: "Medium",
   hard: "Hard",
   code: "Code",
 };
 
-export default function TypingTestContent() {
-  const {
-    text,
-    userInput,
-    currentIndex,
-    errors,
-    duration,
-    testActive,
-    timeLeft,
-    testComplete,
-    wordsTyped,
-    personalBest,
-    difficulty,
-    focusMode,
-    isNewRecord,
-    soundEnabled,
-    calculateWPM,
-    calculateAccuracy,
-    startTest,
-    handleInputChange,
-    changeDuration,
-    changeDifficulty,
-  } = useTypingTestStore();
-
-  const inputRef = useRef<HTMLInputElement>(null);
+export default function TypingTestContent({
+  fullscreen,
+}: {
+  fullscreen: boolean;
+}) {
+  const { session, secondsLeft, result } = useSession();
+  const { difficulty, duration, focusMode, instantFeedback, soundEnabled } =
+    useSettings();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const { playCorrectSound, playErrorSound } = useAudio();
 
-  // Focus input when test starts
+  const active = session !== null && session.status !== "finished";
+  const optionsClass = focusMode && active ? "sr-only" : undefined;
+
   useEffect(() => {
-    if (testActive && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [testActive]);
+    if (active) inputRef.current?.focus();
+  }, [active, fullscreen]);
 
-  // Play sounds on keypress if enabled
-  useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (!testActive || !soundEnabled) return;
-
-      const currentChar = text[currentIndex];
-      if (e.key === currentChar) {
-        playCorrectSound();
-      } else if (e.key !== "Shift" && e.key !== "Control" && e.key !== "Alt") {
-        playErrorSound();
-      }
-    };
-
-    if (soundEnabled && testActive) {
-      window.addEventListener("keydown", handleKeyPress);
-    }
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyPress);
-    };
-  }, [
-    testActive,
-    soundEnabled,
-    text,
-    currentIndex,
-    playCorrectSound,
-    playErrorSound,
-  ]);
-
-  // Calculate time fraction for progress
-  const timeFraction = timeLeft / duration;
+  const handleInput = (value: string) => {
+    const before = session?.keystrokes.length ?? 0;
+    typeInput(value);
+    const keystrokes = useSession.getState().session?.keystrokes ?? [];
+    const last = keystrokes.at(-1);
+    if (!soundEnabled || keystrokes.length === before) return;
+    if (last?.kind === "insert" && !last.correct) playErrorSound();
+    else playCorrectSound();
+  };
 
   return (
     <CardContent className="space-y-4">
-      {/* Duration selector */}
-      <div className={`${focusMode && testActive ? "sr-only" : ""}`}>
+      <div className={optionsClass}>
         <Tabs
-          value={duration.toString()}
-          onValueChange={(value) => changeDuration(parseInt(value))}
+          value={duration}
+          onValueChange={(value) => updateSettings({ duration: value })}
           className="w-full">
-          <TabsList className="w-full">
-            {TEST_DURATIONS.map((seconds) => (
-              <TabsTrigger
-                key={seconds}
-                value={seconds.toString()}
-                disabled={testActive}
-                className="flex-1">
-                <Clock className="h-4 w-4 mr-2" />
+          <TabsList className="w-full" aria-label="Test length">
+            {DURATIONS.map((seconds) => (
+              <TabsTrigger key={seconds} value={seconds} disabled={active}>
+                <Clock />
                 {seconds}s
               </TabsTrigger>
             ))}
@@ -113,15 +78,16 @@ export default function TypingTestContent() {
         </Tabs>
       </div>
 
-      {/* Difficulty selector */}
-      <div className={`${focusMode && testActive ? "sr-only" : ""}`}>
+      <div className={optionsClass}>
         <Select
           value={difficulty}
           items={DIFFICULTY_LABELS}
-          onValueChange={(value) => value && changeDifficulty(value)}
-          disabled={testActive}>
-          <SelectTrigger>
-            <SelectValue placeholder="Select difficulty" />
+          onValueChange={(value) =>
+            value && updateSettings({ difficulty: value })
+          }
+          disabled={active}>
+          <SelectTrigger aria-label="Difficulty">
+            <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => (
@@ -133,78 +99,63 @@ export default function TypingTestContent() {
         </Select>
       </div>
 
-      {/* Timer progress */}
-      {testActive && (
-        <div className="h-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+      {active && (
+        <div
+          role="timer"
+          aria-label={`${secondsLeft} seconds left`}
+          className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
           <div
-            className="h-full bg-primary transition-all duration-1000"
-            style={{ width: `${timeFraction * 100}%` }}
+            className="h-full bg-primary transition-all duration-1000 ease-linear"
+            style={{ width: `${(secondsLeft / duration) * 100}%` }}
           />
         </div>
       )}
 
-      {/* Text display area */}
       <div
-        className={`p-4 rounded-md bg-gray-50 dark:bg-gray-900 min-h-[150px] font-mono text-lg leading-relaxed relative ${
-          !testActive && !testComplete ? "cursor-pointer" : ""
-        }`}
-        onClick={() => {
-          if (!testActive && !testComplete && inputRef.current) {
-            inputRef.current.focus();
-          }
-        }}>
-        {/* Text rendering */}
-        <div className="overflow-auto max-h-[400px]">
-          {renderText(text, userInput, currentIndex)}
-        </div>
-
-        {/* Overlay for inactive state */}
-        {!testActive && !testComplete && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/5 dark:bg-white/5 backdrop-blur-sm rounded-md">
-            <Button onClick={startTest} className="text-lg px-8 py-6">
+        className="relative min-h-[150px] rounded-md bg-gray-50 p-4 font-mono text-lg leading-relaxed dark:bg-gray-900"
+        onClick={() => inputRef.current?.focus()}>
+        {session ? (
+          <PromptText
+            text={session.text}
+            input={session.input}
+            showMistakes={instantFeedback}
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center rounded-md bg-black/5 dark:bg-white/5">
+            <Button onClick={startTest} className="px-8 py-6 text-lg">
               Start Typing Test
             </Button>
           </div>
         )}
       </div>
 
-      {/* Hidden input field for capturing typing */}
-      <input
+      <textarea
         ref={inputRef}
-        type="text"
-        value={userInput}
-        onChange={(e) => handleInputChange(e.target.value)}
+        value={session?.input ?? ""}
+        onChange={(event) => handleInput(event.target.value)}
+        onPaste={(event) => event.preventDefault()}
+        onDrop={(event) => event.preventDefault()}
         className="sr-only"
         autoComplete="off"
         autoCapitalize="off"
         autoCorrect="off"
-        spellCheck="false"
+        spellCheck={false}
         aria-label="Typing input"
-        disabled={!testActive || testComplete}
+        disabled={!active}
       />
 
-      {/* Results display */}
-      {testComplete && (
-        <div className="space-y-4 mt-4">
+      {result && (
+        <div className="mt-4 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold">Results</h3>
-            {isNewRecord && (
-              <div className="flex items-center bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 px-3 py-1 rounded-full text-sm font-medium">
-                <Award className="h-4 w-4 mr-1" />
+            <h2 className="text-xl font-bold">Results</h2>
+            {result.isNewBest && (
+              <div className="flex items-center rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-600 dark:bg-amber-950 dark:text-amber-400">
+                <Award className="mr-1 size-4" />
                 New Record!
               </div>
             )}
           </div>
-
-          <TestStats
-            wpm={calculateWPM()}
-            accuracy={calculateAccuracy()}
-            errors={errors}
-            wordsTyped={wordsTyped}
-            duration={duration}
-            personalBest={personalBest}
-            isNewRecord={isNewRecord}
-          />
+          <TestStats result={result} />
         </div>
       )}
     </CardContent>

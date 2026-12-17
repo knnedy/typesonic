@@ -21,12 +21,13 @@ Stage 2 (architecture) in progress on `upgrade/modernize`.
 - Stage 2: vitest added (`npm test`), plus a `npm run typecheck` script.
 - Stage 2: typing engine in `src/engine`, written test-first. Practice texts cleaned of characters a keyboard can't type. See `docs/adr/0001`.
 - Stage 2: safe versioned storage, plus session, settings and history stores. Not connected to the UI yet. See `docs/adr/0002`.
+- Stage 2: the UI runs on the new engine and stores, and the old store is deleted. This fixed early finishes not being saved, the double-speed timer, the stuck test after a reload, multi-line code tests, WPM scoring, the theme key conflict, the instant feedback setting and history order.
 
 ## Next 3 steps
 
-1. Connect the UI and delete the old store.
-2. Move files into the feature-based tree.
-3. Next.js conventions and routes.
+1. Move files into the feature-based tree.
+2. Next.js conventions and routes.
+3. Stop for approval, then plan Stage 3.
 
 ## Half-done files
 
@@ -51,17 +52,10 @@ None.
 
 ## Known bugs (fix in Stage 3)
 
-- Finishing the text early skips `endTest`: nothing reaches history or personal best.
-- Ending and restarting within a second leaves the old timer running, so time counts down twice as fast.
-- Reloading mid-test restores an active test with no timer (the whole store is persisted).
-- Multi-line code tests can't be completed: the single-line input can't hold a newline.
-- WPM counts typed words, right or wrong, instead of correct characters / 5.
-- Keyboard layout and instant feedback settings are saved but change nothing.
-- The card theme and next-themes both write localStorage `theme`, so picking a card theme overwrites the light/dark choice.
+- The keyboard layout setting is saved but changes nothing.
 
 ## Noticed (fix in Stage 2 or 5)
 
 - Dev-only hydration warning: next-themes sets `class` and `style` on `<html>` before React loads. The usual fix is `suppressHydrationWarning` on `<html>`.
 - The bottom "Start Typing Test" button on the home page does nothing.
 - The whole page renders in Geist Mono: both font classes are on `<body>`.
-- History shows the oldest test first but gives it the highest number.
