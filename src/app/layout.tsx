@@ -1,28 +1,36 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import "./globals.css";
+import { GeistSans } from "geist/font/sans";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/features/themes/theme-provider";
+import "./globals.css";
+
+const description =
+  "Timed typing tests with live feedback, history and personal bests. Practise with prose or real code.";
 
 export const metadata: Metadata = {
-  title: "🚀 TypeSonic - The Ultimate Typing Speed & Accuracy Application",
-  description:
-    "Boost your typing speed and accuracy with TypeSonic! Take fast-paced typing tests, track your progress, and challenge yourself with real-time stats. Improve your skills with precision typing exercises. Try it now!",
-  keywords:
-    "typing, speed, accuracy, test, practice, improve, skills, boost, track, progress, stats, real-time, precision, exercises, challenge, type, sonic, typesonic, type-sonic, typesonic.app, typesonic.com",
+  metadataBase: new URL("https://typesonic.vercel.app"),
+  title: { default: "TypeSonic: typing speed test", template: "%s | TypeSonic" },
+  description,
+  openGraph: { siteName: "TypeSonic", type: "website", description },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${GeistSans.className} ${GeistMono.className} antialiased`}>
+    // next-themes sets the class on <html> before React loads.
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body className="flex min-h-screen flex-col font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <SiteHeader />
           {children}
+          <SiteFooter />
         </ThemeProvider>
       </body>
     </html>

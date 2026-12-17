@@ -2,7 +2,7 @@
 
 ## Status
 
-Stage 2 (architecture) in progress on `upgrade/modernize`.
+Stage 2 (architecture) complete on `upgrade/modernize`. Waiting for approval to plan Stage 3.
 
 ## Done
 
@@ -23,12 +23,13 @@ Stage 2 (architecture) in progress on `upgrade/modernize`.
 - Stage 2: safe versioned storage, plus session, settings and history stores. Not connected to the UI yet. See `docs/adr/0002`.
 - Stage 2: the UI runs on the new engine and stores, and the old store is deleted. This fixed early finishes not being saved, the double-speed timer, the stuck test after a reload, multi-line code tests, WPM scoring, the theme key conflict, the instant feedback setting and history order.
 - Stage 2: files moved into the feature-based tree. See `docs/adr/0003`.
+- Stage 2: `/` opens the test, `/about` has the marketing content. Shared header and footer, error and not-found pages, share image, metadata, and Geist Sans for text with Geist Mono for the prompt.
 
 ## Next 3 steps
 
-1. Next.js conventions and routes.
-2. Stop for approval, then plan Stage 3.
-3. Issue tracker setup before Stage 4 (`/setup-matt-pocock-skills`).
+1. Plan Stage 3: keyboard layouts, IME and paste edge cases, key-sound latency, Playwright smoke tests.
+2. Issue tracker setup before Stage 4 (`/setup-matt-pocock-skills`).
+3. Install the missing grilling, domain-modeling and tdd skills.
 
 ## Half-done files
 
@@ -45,6 +46,9 @@ None.
 
 ## Decisions
 
+- Results from before Stage 2 are deleted, not migrated (user decision).
+- `/` is the typing test and `/about` holds the marketing content.
+- The whole UI will be redesigned on stock shadcn, so the current look is temporary.
 - ESLint: stay on 9. Three plugins used by eslint-config-next (react, import, jsx-a11y) don't support 10 yet.
 - Cache Components: not enabled. The upgrade codemod's `instant = false` exports were dropped because they need it.
 - Themes: there are 12 including `default`, not 15+. Preserve those 12.
@@ -55,8 +59,7 @@ None.
 
 - The keyboard layout setting is saved but changes nothing.
 
-## Noticed (fix in Stage 2 or 5)
+## Noticed (settle before launch)
 
-- Dev-only hydration warning: next-themes sets `class` and `style` on `<html>` before React loads. The usual fix is `suppressHydrationWarning` on `<html>`.
-- The bottom "Start Typing Test" button on the home page does nothing.
-- The whole page renders in Geist Mono: both font classes are on `<body>`.
+- The about page says "Join thousands of users" and advertises keyboard layouts, which don't work yet. Check the first claim or remove it.
+- The footer no longer links to a leaderboard, because none exists.
