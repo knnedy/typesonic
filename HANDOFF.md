@@ -10,11 +10,11 @@ Stage 1 (upgrades) in progress on `upgrade/modernize`.
 - Next.js 16.5.3, React 19.3.1, ESLint flat config. `npm run lint` now runs `eslint .` without the vendored skills folders.
 - Tailwind 4.3.5. All screenshots match the baseline.
 - `AGENTS.md` points at the docs bundled in `node_modules/next/dist/docs`.
-- Radix to Base UI (6 of 13): button, badge, label, separator, progress, switch. Reports are in `.migration/`.
+- Radix to Base UI (7 of 13): button, badge, label, separator, progress, switch, toggle. Reports are in `.migration/`.
 
 ## Next 3 steps
 
-1. Radix to Base UI, one component per commit. Next: toggle.
+1. Radix to Base UI, one component per commit. Next: toggle-group.
 2. Remove the Radix packages.
 3. Remaining packages, one commit per major.
 
