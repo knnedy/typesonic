@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useLayoutEffect, useMemo, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 type PromptTextProps = {
@@ -6,32 +6,124 @@ type PromptTextProps = {
   input: string;
   /** When off, typed characters look the same whether right or wrong. */
   showMistakes: boolean;
+  caret: "hidden" | "waiting" | "typing";
 };
 
-export const PromptText = memo(function PromptText({
+export function PromptText({
   text,
   input,
   showMistakes,
+  caret,
 }: PromptTextProps) {
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const caretRef = useRef<HTMLSpanElement>(null);
+  const words = useMemo(() => splitWords(text), [text]);
+  const position = input.length;
+
+  useLayoutEffect(() => {
+    const place = () => placeCaret(textRef.current, caretRef.current, position);
+    place();
+    // Wrapping changes with the width, and once when the font loads.
+    const observer = new ResizeObserver(place);
+    if (textRef.current) observer.observe(textRef.current);
+    document.fonts.addEventListener("loadingdone", place);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", place);
+    };
+  }, [position, text]);
+
   return (
-    <p className="max-h-[400px] overflow-auto whitespace-pre-wrap">
-      {[...text].map((char, index) => {
-        const typed = index < input.length;
-        const wrong = typed && showMistakes && input[index] !== char;
+    <p
+      ref={textRef}
+      className="relative max-h-[400px] overflow-auto whitespace-pre-wrap">
+      {words.map(({ word, start }) => (
+        <Word
+          key={start}
+          word={word}
+          start={start}
+          typed={input.slice(start, start + word.length)}
+          showMistakes={showMistakes}
+        />
+      ))}
+      <span
+        // A new text gets a new caret, so it doesn't fly back to the start.
+        key={text}
+        ref={caretRef}
+        aria-hidden
+        data-slot="caret"
+        className={cn(
+          "pointer-events-none absolute top-0 left-0 w-0.5 rounded-full bg-primary transition-transform duration-100 ease-out motion-reduce:transition-none",
+          caret === "hidden" && "invisible",
+          caret === "waiting" && "animate-pulse motion-reduce:animate-none"
+        )}
+      />
+    </p>
+  );
+}
+
+/** Only re-renders when its own letters change, so long texts stay fast. */
+const Word = memo(function Word({
+  word,
+  start,
+  typed,
+  showMistakes,
+}: {
+  word: string;
+  start: number;
+  typed: string;
+  showMistakes: boolean;
+}) {
+  return (
+    <span>
+      {word.split("").map((char, i) => {
+        const done = i < typed.length;
+        const wrong = done && showMistakes && typed[i] !== char;
         return (
           <span
-            key={index}
+            key={i}
+            data-index={start + i}
             className={cn(
-              "text-gray-400 transition-colors duration-150",
-              typed && "font-medium text-primary",
-              wrong && "bg-red-100 text-red-500 dark:bg-red-900/30",
-              index === input.length &&
-                "animate-pulse border-b-2 border-primary motion-reduce:animate-none"
+              "text-gray-400",
+              done && "text-primary",
+              wrong && "bg-red-100 text-red-500 dark:bg-red-900/30"
             )}>
             {char === "\n" ? "↵\n" : char}
           </span>
         );
       })}
-    </p>
+    </span>
   );
 });
+
+/** Splits after each run of whitespace, keeping every character. */
+function splitWords(text: string) {
+  let start = 0;
+  return (text.match(/\S*\s+|\S+/g) ?? []).map((word) => {
+    const item = { word, start };
+    start += word.length;
+    return item;
+  });
+}
+
+function placeCaret(
+  container: HTMLElement | null,
+  caret: HTMLElement | null,
+  position: number
+) {
+  const letter = container?.querySelector<HTMLElement>(
+    `[data-index="${position}"]`
+  );
+  if (!container || !caret || !letter) return;
+
+  const { offsetLeft: x, offsetTop: y, offsetHeight: height } = letter;
+  caret.style.height = `${height}px`;
+  caret.style.transform = `translate(${Math.max(x - 1, 0)}px, ${y}px)`;
+
+  // Keep the next line in view too, so you can read ahead.
+  const lineBelow = y + height * 2.5;
+  if (y < container.scrollTop) container.scrollTop = y;
+  else if (lineBelow > container.scrollTop + container.clientHeight) {
+    container.scrollTop = lineBelow - container.clientHeight;
+  }
+}

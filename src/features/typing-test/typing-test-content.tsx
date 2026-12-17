@@ -127,6 +127,9 @@ export default function TypingTestContent({
               text={session.text}
               input={session.input}
               showMistakes={instantFeedback}
+              caret={
+                finished || !focused ? "hidden" : running ? "typing" : "waiting"
+              }
             />
           </div>
         )}

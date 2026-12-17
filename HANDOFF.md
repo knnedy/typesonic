@@ -28,10 +28,11 @@ Stage 3 (sounds, feel and correctness) in progress on `upgrade/modernize`.
 - Switched from npm to pnpm.
 - Sound packs settled with the user.
 - Typing starts the test: no Start button, Tab then Enter for a new test, Escape to end, and a message when the text loses focus. Focus mode hides controls only while typing.
+- Smooth caret that follows the next letter and keeps the next line in view. Only the word being typed re-renders.
 
 ## Next 3 steps
 
-1. Smooth caret and live WPM.
+1. Live WPM.
 2. Keyboard layouts and IME.
 3. Playwright smoke tests in the repo.
 
