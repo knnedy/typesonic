@@ -4,6 +4,8 @@ Books are in the public domain in the United States, from Project Gutenberg.
 
 Wikipedia passages are by Wikipedia contributors under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). They are shortened, with punctuation simplified.
 
+Quotes are collected by Wikiquote contributors under CC BY-SA 4.0, with punctuation simplified. The words themselves are in the public domain.
+
 Code comes from the projects below, with comments removed.
 
 ## TheAlgorithms/TypeScript (MIT)

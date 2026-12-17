@@ -9,6 +9,7 @@
     "code-go": 8,
     "code-rust": 10,
     "code-sql": 12,
-    "code-web": 12
+    "code-web": 12,
+    "quotes": 37
   }
 }

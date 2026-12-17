@@ -15,7 +15,7 @@ const code = Object.keys(LANGUAGES).map((name) => `code-${name}`);
 const average = (numbers: number[]) =>
   numbers.reduce((sum, n) => sum + n, 0) / numbers.length;
 
-describe.each([...prose, ...code])("%s", (set) => {
+describe.each([...prose, "quotes", ...code])("%s", (set) => {
   const chunks = read(set);
   const texts = chunks.flatMap(({ passages }) => passages.map(([text]) => text));
 

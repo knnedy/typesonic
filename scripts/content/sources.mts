@@ -80,3 +80,45 @@ export const UNWANTED =
 /** Spelling and grammar that reads as a mistake today. */
 export const DATED =
   /\b(thou|thee|thy|thine|hath|doth|hast|dost|art thou|shew\w*|whilst|betwixt|'tis|'twas|'twere|o'er|ere|nay|prithee|hither|thither|whither|wherefore|unto|to-day|to-morrow|to-night|ain't|warn't|yer|ye|o'|an'|th'|d'ye|connexion|gaol|waggon\w*|ejaculat\w*)(?![\w'])/i;
+
+/** Cut-up quotes, and old opinions on groups of people. */
+export const UNWANTED_QUOTE =
+  /\.\.|&|[,;:.!?] -|\b(races?|mohammedan\w*|muslims?|islam\w*|hindus?|christian\w*|catholic\w*|protestant\w*|papists?|popery|atheis\w*|infidels?|indians?|irish\w*|whites?|blacks?|shrews?|wives|inferior\w*|superior being|a woman|wom[ae]n (is|are|has|have|was|were)|(all|most|of) women)\b/i;
+
+/**
+ * Pages to read on Wikiquote: people who wrote in English and died before 1955,
+ * so neither the words nor a translation are under copyright.
+ */
+export const QUOTED = [
+  "Abigail Adams", "Abraham Lincoln", "Ada Lovelace", "Adam Smith",
+  "Alexander Graham Bell", "Alexander Hamilton", "Alexander Pope",
+  "Alfred, Lord Tennyson", "Ambrose Bierce", "Anne Brontë", "Arthur Conan Doyle",
+  "Benjamin Disraeli", "Benjamin Franklin", "Booker T. Washington",
+  "Charles Babbage", "Charles Caleb Colton", "Charles Darwin", "Charles Dickens",
+  "Charles Lamb", "Charlotte Brontë", "David Hume", "Edgar Allan Poe",
+  "Edith Wharton", "Edmund Burke", "Edward Gibbon", "Elbert Hubbard",
+  "Elizabeth Barrett Browning", "Elizabeth Cady Stanton", "Elizabeth Gaskell",
+  "Emily Brontë", "Emily Dickinson", "F. Scott Fitzgerald", "Florence Nightingale",
+  "Francis Bacon", "Frederick Douglass", "G. K. Chesterton", "George Berkeley",
+  "George Bernard Shaw", "George Eliot", "George Washington",
+  "Harriet Beecher Stowe", "Henry David Thoreau", "Henry Fielding",
+  "Henry James", "Henry Ward Beecher", "Herbert Spencer", "Herman Melville",
+  "H. G. Wells", "Horace Mann", "Isaac Newton", "Jack London", "James Allen",
+  "James Madison", "James Clerk Maxwell", "Jane Austen", "Jerome K. Jerome",
+  "John Adams", "John Keats", "John Locke", "John Muir", "John Quincy Adams",
+  "John Ruskin", "John Stuart Mill", "Jonathan Swift", "Joseph Addison",
+  "Joseph Conrad", "Kahlil Gibran", "Laurence Sterne", "Lewis Carroll",
+  "Lord Byron", "Louisa May Alcott", "Margaret Fuller", "Maria Edgeworth",
+  "Maria Mitchell", "Mark Twain", "Mary Shelley", "Mary Wollstonecraft",
+  "Matthew Arnold", "Michael Faraday", "Nathaniel Hawthorne", "Nikola Tesla",
+  "O. Henry", "Oliver Goldsmith", "Oliver Wendell Holmes, Sr.", "Oscar Wilde",
+  "Rabindranath Tagore", "Ralph Waldo Emerson", "Robert Louis Stevenson",
+  "Rudyard Kipling", "Samuel Butler (novelist)", "Samuel Johnson",
+  "Samuel Smiles", "Samuel Taylor Coleridge", "Susan B. Anthony",
+  "Swami Vivekananda", "Theodore Roosevelt", "Thomas Carlyle", "Thomas Edison",
+  "Thomas Hardy", "Thomas Henry Huxley", "Thomas Jefferson", "Thomas Paine",
+  "Virginia Woolf", "Walt Whitman", "Walter Pater", "Walter Scott",
+  "Washington Irving", "Willa Cather", "William Blake", "William Hazlitt",
+  "William James", "William Makepeace Thackeray", "William Osler", "William Penn",
+  "William Wordsworth",
+];

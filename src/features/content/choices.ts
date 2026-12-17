@@ -1,6 +1,7 @@
 export const MODES = {
   words: "Words",
   prose: "Prose",
+  quotes: "Quotes",
   code: "Code",
   practice: "Weak keys",
 } as const;
@@ -48,8 +49,9 @@ export function contentKey(choice: ContentChoice): string {
       return `prose-${choice.difficulty}`;
     case "code":
       return `code-${choice.language}`;
+    case "quotes":
     case "practice":
-      return "practice";
+      return choice.mode;
     case "words":
       return [
         "words",

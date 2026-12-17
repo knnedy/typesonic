@@ -5,16 +5,19 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { toSnippets } from "./code.mts";
+import { toQuotes } from "./quotes.mts";
 import {
   ARTICLES,
   BOOKS,
   DATED,
   POSTGRES,
+  QUOTED,
   REPOS,
   UNWANTED,
+  UNWANTED_QUOTE,
   type Language,
 } from "./sources.mts";
-import { hardness, isTypeable, toPassages, toPlain } from "./text.mts";
+import { hardness, isTypeable, isWhole, toPassages, toPlain } from "./text.mts";
 
 type Source = { title: string; by: string; url: string; license: string };
 type Item = { text: string; source: Source };
@@ -28,6 +31,8 @@ const PER_ARTICLE = 2;
 const PROSE_LIMIT = 1500;
 const PER_FILE = 8;
 const CODE_LIMIT = 600;
+const QUOTE = { min: 60, max: 280 };
+const PER_PERSON = 20;
 const AGENT = "typing-content-collector/1.0";
 
 const random = seeded(20261217);
@@ -36,6 +41,7 @@ await mkdir(CACHE, { recursive: true });
 const books = await collectBooks();
 const articles = await collectArticles();
 const code = await collectCode();
+const quotes = await collectQuotes();
 
 const common = commonWords(
   books.map((item) => item.text),
@@ -55,6 +61,7 @@ for (const [level, items] of Object.entries(prose)) {
 for (const [language, items] of Object.entries(code)) {
   await save(`code-${language}`, shuffle(items).slice(0, CODE_LIMIT));
 }
+await save("quotes", quotes);
 await saveLicenses();
 await writeFile(
   "src/features/content/manifest.json",
@@ -156,6 +163,52 @@ async function collectArticles(): Promise<Item[]> {
   }
   console.log(`${items.length} passages from ${chosen.length} articles`);
   return items;
+}
+
+async function collectQuotes(): Promise<Item[]> {
+  // Its own order, so a change here leaves the other texts alone.
+  const random = seeded(20261218);
+  const items: Item[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < QUOTED.length; i += 10) {
+    const titles = encodeURIComponent(QUOTED.slice(i, i + 10).join("|"));
+    const { query } = JSON.parse(
+      await download(
+        `https://en.wikiquote.org/w/api.php?format=json&formatversion=2&action=query&redirects=1&prop=revisions&rvprop=content&rvslots=main&titles=${titles}`,
+        3000
+      )
+    );
+    for (const { title, pageid, revisions } of query.pages) {
+      const wikitext: string | undefined = revisions?.[0].slots.main.content;
+      if (!wikitext) {
+        console.log(`No Wikiquote page for ${title}`);
+        continue;
+      }
+      const quotes = toQuotes(wikitext)
+        .map(toPlain)
+        .filter(
+          (text) =>
+            text.length >= QUOTE.min &&
+            text.length <= QUOTE.max &&
+            isWhole(text) &&
+            isWanted(text) &&
+            !UNWANTED_QUOTE.test(text) &&
+            !seen.has(text)
+        );
+      for (const text of shuffle(quotes, random).slice(0, PER_PERSON)) {
+        seen.add(text);
+        const source = {
+          title: `Quotes by ${title.replace(/ \(.*\)$/, "")}`,
+          by: "Wikiquote",
+          url: `https://en.wikiquote.org/?curid=${pageid}`,
+          license: "CC BY-SA 4.0",
+        };
+        items.push({ text, source });
+      }
+      console.log(`${String(quotes.length).padStart(5)} quotes by ${title}`);
+    }
+  }
+  return shuffle(items, random);
 }
 
 async function collectCode(): Promise<Record<Language, Item[]>> {
@@ -301,6 +354,7 @@ async function saveLicenses() {
     "# Where the typing content comes from",
     "Books are in the public domain in the United States, from Project Gutenberg.",
     "Wikipedia passages are by Wikipedia contributors under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). They are shortened, with punctuation simplified.",
+    "Quotes are collected by Wikiquote contributors under CC BY-SA 4.0, with punctuation simplified. The words themselves are in the public domain.",
     "Code comes from the projects below, with comments removed.",
   ];
   for (const { repo, branch, license } of [...REPOS, POSTGRES]) {
@@ -345,10 +399,10 @@ function isTemporary(response: Response | null): boolean {
   return response === null || response.status === 429 || response.status >= 500;
 }
 
-function shuffle<T>(items: T[]): T[] {
+function shuffle<T>(items: T[], next = random): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
+    const j = Math.floor(next() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;

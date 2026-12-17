@@ -37,7 +37,7 @@ export function toPassages(
   return passages.filter(isWhole);
 }
 
-function isWhole(passage: string): boolean {
+export function isWhole(passage: string): boolean {
   const quotes = passage.match(/"/g)?.length ?? 0;
   return (
     /^["']?[A-Z]/.test(passage) &&

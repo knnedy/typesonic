@@ -16,3 +16,7 @@ Date: 2026-12-17. Status: accepted.
 ## Consequences
 
 Running the script again adds or changes texts, which also changes everyone's order. A live source can be added later as another deck, with these files as the fallback.
+
+## Quotes (added 2026-12-18)
+
+Quotes come from Wikiquote, only from people who wrote in English and died before 1955. Sections of doubtful or misattributed quotes are skipped, and so are quotes without a source. Quotes have their own shuffle, so adding them left the order of the other texts alone.
