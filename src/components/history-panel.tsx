@@ -63,10 +63,8 @@ export default function HistoryPanel() {
           size="icon"
           className="relative overflow-hidden group text-foreground">
           <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="flex">
-                <History className="h-4 w-4 transition-transform group-hover:scale-110" />
-              </span>
+            <TooltipTrigger render={<span className="flex" />}>
+              <History className="h-4 w-4 transition-transform group-hover:scale-110" />
             </TooltipTrigger>
             <TooltipContent>History</TooltipContent>
           </Tooltip>

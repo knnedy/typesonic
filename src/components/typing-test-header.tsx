@@ -32,39 +32,43 @@ export default function TypingTestHeader() {
         <HistoryPanel />
 
         <Tooltip>
-          <TooltipTrigger>
-            <Button
-              variant="outline"
-              size="icon"
-              className="text-foreground"
-              onClick={toggleSound}
-              aria-label={soundEnabled ? "Disable sound" : "Enable sound"}>
-              {soundEnabled ? (
-                <Volume2 className="h-4 w-4" />
-              ) : (
-                <VolumeX className="h-4 w-4" />
-              )}
-            </Button>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="outline"
+                size="icon"
+                className="text-foreground"
+                onClick={toggleSound}
+                aria-label={soundEnabled ? "Disable sound" : "Enable sound"}
+              />
+            }>
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4" />
+            ) : (
+              <VolumeX className="h-4 w-4" />
+            )}
           </TooltipTrigger>
           <TooltipContent>{soundEnabled ? "Mute" : "Unmute"}</TooltipContent>
         </Tooltip>
 
         <Tooltip>
-          <TooltipTrigger>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={toggleFullscreenMode}
-              aria-label={
-                fullscreenMode ? "Exit fullscreen" : "Enter fullscreen"
-              }
-              className="text-foreground transition-all duration-200 hover:scale-105">
-              {fullscreenMode ? (
-                <Minimize className="h-4 w-4" />
-              ) : (
-                <Maximize className="h-4 w-4" />
-              )}
-            </Button>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={toggleFullscreenMode}
+                aria-label={
+                  fullscreenMode ? "Exit fullscreen" : "Enter fullscreen"
+                }
+                className="text-foreground transition-all duration-200 hover:scale-105"
+              />
+            }>
+            {fullscreenMode ? (
+              <Minimize className="h-4 w-4" />
+            ) : (
+              <Maximize className="h-4 w-4" />
+            )}
           </TooltipTrigger>
           <TooltipContent>
             {fullscreenMode ? "Minimize" : "Maximize"}

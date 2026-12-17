@@ -10,11 +10,12 @@ Stage 1 (upgrades) in progress on `upgrade/modernize`.
 - Next.js 16.5.3, React 19.3.1, ESLint flat config. `npm run lint` now runs `eslint .` without the vendored skills folders.
 - Tailwind 4.3.5. All screenshots match the baseline.
 - `AGENTS.md` points at the docs bundled in `node_modules/next/dist/docs`.
-- Radix to Base UI (10 of 13): button, badge, label, separator, progress, switch, toggle, toggle-group, tabs, scroll-area. Reports are in `.migration/`.
+- Fixed along the way: the React hydration error #418, caused by buttons nested inside tooltip triggers.
+- Radix to Base UI (11 of 13): button, badge, label, separator, progress, switch, toggle, toggle-group, tabs, scroll-area, tooltip. Reports are in `.migration/`.
 
 ## Next 3 steps
 
-1. Radix to Base UI, one component per commit. Next: tooltip.
+1. Radix to Base UI, one component per commit. Next: select.
 2. Remove the Radix packages.
 3. Remaining packages, one commit per major.
 
@@ -46,7 +47,6 @@ None.
 - Multi-line code tests can't be completed: the single-line input can't hold a newline.
 - WPM counts typed words, right or wrong, instead of correct characters / 5.
 - Keyboard layout and instant feedback settings are saved but change nothing.
-- React hydration error #418 on every load. Likely cause: `TooltipTrigger` in the header wraps a `Button`, so a button sits inside a button. The tooltip migration should fix it.
 - The card theme and next-themes both write localStorage `theme`, so picking a card theme overwrites the light/dark choice.
 
 ## Noticed (fix in Stage 2 or 5)
