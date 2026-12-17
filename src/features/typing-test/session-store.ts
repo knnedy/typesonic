@@ -4,15 +4,19 @@ import {
   createSession,
   extend,
   finish,
+  getKeyStats,
   getMetrics,
+  getTimeline,
   secondsLeft,
   type as applyInput,
   type Metrics,
   type Session,
+  type TimelinePoint,
 } from "@/engine";
 import { contentKey } from "@/features/content/choices";
 import { openDeck, type Deck, type Source } from "@/features/content/deck";
 import { recordResult, type Recorded } from "@/features/history/history-store";
+import { recordKeys } from "@/features/history/key-stats-store";
 import { useSettings } from "@/features/settings/settings-store";
 
 const TICK_MS = 100;
@@ -22,6 +26,7 @@ const READ_AHEAD = 200;
 export type Result = Metrics &
   Recorded & {
     duration: number;
+    timeline: TimelinePoint[];
     /** Where the typed texts came from. */
     sources: Source[];
   };
@@ -161,6 +166,7 @@ function commit(before: Session, after: Session, how: { completed: boolean }) {
   const { content, duration, sources } = test;
   const metrics = getMetrics(after);
   const recorded = recordResult(metrics, { content, duration }, how);
+  recordKeys(getKeyStats(after));
   const reached = sources
     .filter(({ start }) => start < after.input.length)
     .map(({ source }): [string, Source] => [source.url, source]);
@@ -170,6 +176,7 @@ function commit(before: Session, after: Session, how: { completed: boolean }) {
       ...metrics,
       ...recorded,
       duration,
+      timeline: getTimeline(after),
       sources: [...new Map(reached).values()],
     },
   });

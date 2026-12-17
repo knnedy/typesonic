@@ -4,12 +4,10 @@ import {
   type RefObject,
   type SyntheticEvent,
 } from "react";
-import { Award, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { ContentPicker } from "@/features/content/content-picker";
-import type { Source } from "@/features/content/deck";
 import { hiddenWhen } from "@/features/typing-test/focus-mode";
 import { PromptText } from "@/features/typing-test/prompt-text";
-import TestStats from "@/features/typing-test/test-stats";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,7 +34,7 @@ export default function TypingTestContent({
 }: {
   inputRef: RefObject<HTMLTextAreaElement | null>;
 }) {
-  const { session, loadFailed, secondsLeft, liveWpm, result } = useSession();
+  const { session, loadFailed, secondsLeft, liveWpm } = useSession();
   const { mode, duration, focusMode, instantFeedback, showLiveWpm } =
     useSettings();
   const [focused, setFocused] = useState(false);
@@ -181,22 +179,6 @@ export default function TypingTestContent({
         />
         {loadFailed && <LoadFailed />}
       </div>
-
-      {result && (
-        <div className="mt-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold">Results</h2>
-            {result.isNewBest && (
-              <div className="flex items-center rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-600 dark:bg-amber-950 dark:text-amber-400">
-                <Award className="mr-1 size-4" />
-                New Record!
-              </div>
-            )}
-          </div>
-          <TestStats result={result} />
-          <Sources sources={result.sources} />
-        </div>
-      )}
     </CardContent>
   );
 }
@@ -216,27 +198,5 @@ function LoadFailed() {
         </Button>
       </div>
     </div>
-  );
-}
-
-function Sources({ sources }: { sources: Source[] }) {
-  if (sources.length === 0) return null;
-  return (
-    <p className="text-sm text-muted-foreground">
-      From{" "}
-      {sources.map(({ title, by, url, license }, i) => (
-        <span key={url}>
-          {i > 0 && ", "}
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-4 hover:text-foreground">
-            {title}
-          </a>{" "}
-          by {by} ({license})
-        </span>
-      ))}
-    </p>
   );
 }

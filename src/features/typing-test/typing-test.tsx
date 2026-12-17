@@ -23,6 +23,7 @@ import {
 } from "@/features/typing-test/typing-keys";
 import { removeLegacyData } from "@/lib/storage";
 import { cn } from "@/lib/utils";
+import { Results } from "./results";
 import TypingTestContent from "./typing-test-content";
 import TypingTestFooter from "./typing-test-footer";
 import TypingTestHeader from "./typing-test-header";
@@ -118,6 +119,8 @@ export default function TypingTest() {
                 focusInput();
               }}
             />
+            {/* After the buttons, so Tab reaches "New test" first. */}
+            <Results />
           </Card>
         </div>
       </div>
