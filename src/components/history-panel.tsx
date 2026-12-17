@@ -57,19 +57,21 @@ export default function HistoryPanel() {
 
   return (
     <Sheet open={showHistory} onOpenChange={setShowHistory}>
-      <SheetTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="relative overflow-hidden group text-foreground">
-          <Tooltip>
-            <TooltipTrigger render={<span className="flex" />}>
-              <History className="h-4 w-4 transition-transform group-hover:scale-110" />
-            </TooltipTrigger>
-            <TooltipContent>History</TooltipContent>
-          </Tooltip>
-          <span className="sr-only">View typing history</span>
-        </Button>
+      <SheetTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon"
+            className="relative overflow-hidden group text-foreground"
+          />
+        }>
+        <Tooltip>
+          <TooltipTrigger render={<span className="flex" />}>
+            <History className="h-4 w-4 transition-transform group-hover:scale-110" />
+          </TooltipTrigger>
+          <TooltipContent>History</TooltipContent>
+        </Tooltip>
+        <span className="sr-only">View typing history</span>
       </SheetTrigger>
       <SheetContent className="w-full md:w-[600px] p-0 overflow-hidden">
         <div className="h-full flex flex-col">

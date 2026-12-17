@@ -55,19 +55,21 @@ export default function SettingsPanel() {
 
   return (
     <Sheet open={showSettings} onOpenChange={setShowSettings}>
-      <SheetTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="relative overflow-hidden group text-foreground">
-          <Tooltip>
-            <TooltipTrigger render={<span className="flex" />}>
-              <Settings className="h-4 w-4 transition-transform group-hover:scale-110" />
-            </TooltipTrigger>
-            <TooltipContent>Settings</TooltipContent>
-          </Tooltip>
-          <span className="sr-only">Open settings</span>
-        </Button>
+      <SheetTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon"
+            className="relative overflow-hidden group text-foreground"
+          />
+        }>
+        <Tooltip>
+          <TooltipTrigger render={<span className="flex" />}>
+            <Settings className="h-4 w-4 transition-transform group-hover:scale-110" />
+          </TooltipTrigger>
+          <TooltipContent>Settings</TooltipContent>
+        </Tooltip>
+        <span className="sr-only">Open settings</span>
       </SheetTrigger>
       <SheetContent className="w-full md:w-[600px] p-0 overflow-hidden">
         <div className="h-full flex flex-col">
