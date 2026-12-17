@@ -5,7 +5,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BarDivider, BarTabs, OptionBar } from "@/components/option-bar";
 import { ContentPicker } from "@/features/content/content-picker";
 import { TextDialog } from "@/features/content/text-dialog";
 import { useCustomText } from "@/features/content/texts-store";
@@ -45,29 +45,25 @@ export function TestOptions({
   const running = useSession((s) => s.session?.status === "running");
 
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center justify-center gap-x-3 gap-y-3",
-        stepsBackWhileTyping
-      )}>
+    <OptionBar className={stepsBackWhileTyping}>
       <ContentPicker
         disabled={running}
         onRestart={startTest}
         typingInput={inputRef}
       />
-      <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
-      <Tabs
+      <BarDivider />
+      <BarTabs
+        label="Test length"
         value={duration}
-        onValueChange={(value) => updateSettings({ duration: value })}>
-        <TabsList aria-label="Test length" variant="pill">
-          {DURATIONS.map((seconds) => (
-            <TabsTrigger key={seconds} value={seconds} disabled={running}>
-              {seconds}s
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-    </div>
+        disabled={running}
+        onChange={(value) => updateSettings({ duration: value })}
+        options={DURATIONS.map((seconds) => ({
+          value: seconds,
+          content: seconds,
+          label: `${seconds} seconds`,
+        }))}
+      />
+    </OptionBar>
   );
 }
 

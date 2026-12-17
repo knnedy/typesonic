@@ -2,11 +2,11 @@ import { expect, test } from "./helpers";
 
 test("settings survive a reload", async ({ app, page }) => {
   await app.open();
-  await page.getByRole("tab", { name: "60s" }).click();
+  await page.getByRole("tab", { name: "60 seconds" }).click();
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("switch", { name: "Live WPM" }).click();
   await page.reload();
-  await expect(page.getByRole("tab", { name: "60s" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "60 seconds" })).toHaveAttribute(
     "aria-selected",
     "true"
   );
@@ -30,7 +30,7 @@ test("damaged saved data falls back to defaults", async ({ app, page }) => {
     localStorage.setItem("typesonic:history", "{broken")
   );
   await page.reload();
-  await expect(page.getByRole("tab", { name: "30s" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "30 seconds" })).toHaveAttribute(
     "aria-selected",
     "true"
   );

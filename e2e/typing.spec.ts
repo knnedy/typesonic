@@ -14,6 +14,8 @@ test("typing starts the test, and ending it saves a result", async ({
 });
 
 test("the text keeps going for a fast typist", async ({ app }) => {
+  // 600 key presses: slow when the other tests run beside it.
+  test.slow();
   await app.open({ mode: "prose", difficulty: "easy" });
   for (let i = 0; i < 4; i++) {
     const typed = (await app.input.inputValue()).length;

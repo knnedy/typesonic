@@ -39,6 +39,7 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Keyboard heatmap on the history page: accuracy or speed of every key, in the chosen layout.
 - Quotes and your own texts: two new modes. See `docs/adr/0005` and `docs/adr/0007`.
 - Redesign started: PRODUCT.md written; new typing screen (calm page, sonic violet, live keystroke waveform, results in place, page steps back while typing).
+- Option bar: every test option in one slim row; charts switch to a readable table.
 
 ## Next 3 steps
 
