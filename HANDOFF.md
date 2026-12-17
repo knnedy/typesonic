@@ -2,17 +2,18 @@
 
 ## Status
 
-Stage 0 (baseline) in progress on `upgrade/modernize`.
+Stage 0 (baseline) complete on `upgrade/modernize`. Waiting for approval to start Stage 1.
 
 ## Done
 
 - Baseline recorded: typecheck, lint and build all pass, no pre-existing failures.
+- Next.js docs index generated in `AGENTS.md` for 15.3.4; the docs it points to are in the git-ignored `.next-docs/`.
 
 ## Next 3 steps
 
-1. Generate the Next.js docs index (`AGENTS.md`).
-2. Stage 1: Next.js 16 + React 19.3.
-3. Stage 1: Tailwind 4.3.
+1. Stage 1: Next.js 16 + React 19.3, then regenerate `AGENTS.md` for the new version.
+2. Stage 1: Tailwind 4.3.
+3. Stage 1: Radix to Base UI, starting with button.
 
 ## Half-done files
 
