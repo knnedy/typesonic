@@ -1,0 +1,48 @@
+export const MODES = { words: "Words", prose: "Prose", code: "Code" } as const;
+export const DIFFICULTIES = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+} as const;
+export const LANGUAGES = {
+  typescript: "TypeScript",
+  python: "Python",
+  go: "Go",
+  rust: "Rust",
+  sql: "SQL",
+  web: "HTML and CSS",
+} as const;
+
+export type Mode = keyof typeof MODES;
+export type Difficulty = keyof typeof DIFFICULTIES;
+export type Language = keyof typeof LANGUAGES;
+
+/** Everything that decides which texts a test uses. */
+export type ContentChoice = {
+  mode: Mode;
+  /** For prose. */
+  difficulty: Difficulty;
+  /** For code. */
+  language: Language;
+  /** For common words. */
+  punctuation: boolean;
+  numbers: boolean;
+};
+
+/** Names one kind of content, such as "prose-easy". Results compare within it. */
+export function contentKey(choice: ContentChoice): string {
+  switch (choice.mode) {
+    case "prose":
+      return `prose-${choice.difficulty}`;
+    case "code":
+      return `code-${choice.language}`;
+    case "words":
+      return [
+        "words",
+        choice.punctuation && "punctuation",
+        choice.numbers && "numbers",
+      ]
+        .filter(Boolean)
+        .join("-");
+  }
+}

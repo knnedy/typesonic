@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored agent skills
     ".agents/**",
+    ".content-cache/**",
     ".claude/**",
   ]),
 ]);

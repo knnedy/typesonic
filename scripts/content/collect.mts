@@ -1,0 +1,365 @@
+// Collects the typing content. Run with `pnpm content`; see docs/adr/0005.
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { toSnippets } from "./code.mts";
+import {
+  ARTICLES,
+  BOOKS,
+  DATED,
+  POSTGRES,
+  REPOS,
+  UNWANTED,
+  type Language,
+} from "./sources.mts";
+import { hardness, isTypeable, toPassages, toPlain } from "./text.mts";
+
+type Source = { title: string; by: string; url: string; license: string };
+type Item = { text: string; source: Source };
+
+const CACHE = ".content-cache";
+const OUT = "public/content";
+const CHUNK = 50;
+const LENGTH = { min: 220, max: 420 };
+const PER_BOOK = 130;
+const PER_ARTICLE = 2;
+const PROSE_LIMIT = 1500;
+const PER_FILE = 8;
+const CODE_LIMIT = 600;
+const AGENT = "typing-content-collector/1.0";
+
+const random = seeded(20261217);
+
+await mkdir(CACHE, { recursive: true });
+const books = await collectBooks();
+const articles = await collectArticles();
+const code = await collectCode();
+
+const common = commonWords(
+  books.map((item) => item.text),
+  articles.map((item) => item.text)
+);
+await rm(OUT, { recursive: true, force: true });
+const manifest: Record<string, number> = {};
+
+const prose = { easy: [] as Item[], medium: [] as Item[], hard: [] as Item[] };
+const familiar = new Set(common.slice(0, 2000));
+for (const item of shuffle([...books, ...articles])) {
+  prose[levelOf(item.text)].push(item);
+}
+for (const [level, items] of Object.entries(prose)) {
+  await save(`prose-${level}`, items.slice(0, PROSE_LIMIT));
+}
+for (const [language, items] of Object.entries(code)) {
+  await save(`code-${language}`, shuffle(items).slice(0, CODE_LIMIT));
+}
+await saveLicenses();
+await writeFile(
+  "src/features/content/manifest.json",
+  JSON.stringify({ chunkSize: CHUNK, chunks: manifest }, null, 2) + "\n"
+);
+await writeFile(
+  "src/features/content/words.json",
+  JSON.stringify(common.filter((word) => word.length > 1 || word === "a").slice(0, 1000)) + "\n"
+);
+console.log(manifest);
+
+function levelOf(text: string): keyof typeof prose {
+  const score = hardness(text, familiar);
+  if (score < 6.5 && !/[;:()\d]/.test(text)) return "easy";
+  return score < 7.6 ? "medium" : "hard";
+}
+
+async function collectBooks(): Promise<Item[]> {
+  const items: Item[] = [];
+  for (const id of BOOKS) {
+    const raw = await download(
+      `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`,
+      2000
+    );
+    const title = raw.match(/^Title: (.+)$/m)?.[1].trim();
+    const by = raw.match(/^Author: (.+)$/m)?.[1].trim();
+    const body = raw
+      .replace(/\r/g, "")
+      .match(/\*\*\* ?START[^\n]*\n([\s\S]*?)\n\*\*\* ?END/)?.[1];
+    if (!title || !by || !body) throw new Error(`Unexpected file for book ${id}`);
+
+    const source = {
+      title,
+      by,
+      url: `https://www.gutenberg.org/ebooks/${id}`,
+      license: "Public domain",
+    };
+    const passages = withoutIndent(body)
+      .split(/\n{2,}/)
+      // Fully indented blocks are verse, letters or tables.
+      .filter((paragraph) => /^\S/m.test(paragraph) && !/\n {2}/.test(paragraph))
+      .flatMap((paragraph) => toPassages(toPlain(paragraph.replaceAll("_", "")), LENGTH))
+      .filter(isWanted);
+    console.log(`${String(passages.length).padStart(5)} ${title} - ${by}`);
+    items.push(
+      ...shuffle(passages).slice(0, PER_BOOK).map((text) => ({ text, source }))
+    );
+  }
+  return items;
+}
+
+async function collectArticles(): Promise<Item[]> {
+  const api = "https://en.wikipedia.org/w/api.php?format=json&formatversion=2&action=query";
+  const ids: number[] = [];
+  let next = "";
+  do {
+    const page = JSON.parse(
+      await download(
+        `${api}&list=categorymembers&cmtitle=Category:Featured_articles&cmtype=page&cmlimit=500${next}`,
+        3000
+      )
+    );
+    ids.push(...page.query.categorymembers.map((m: { pageid: number }) => m.pageid));
+    next = page.continue
+      ? `&cmcontinue=${encodeURIComponent(page.continue.cmcontinue)}`
+      : "";
+  } while (next);
+
+  const items: Item[] = [];
+  const chosen = shuffle(ids.sort((a, b) => a - b)).slice(0, ARTICLES);
+  for (let i = 0; i < chosen.length; i += 20) {
+    const batch = chosen.slice(i, i + 20).join("|");
+    const { query } = JSON.parse(
+      await download(
+        `${api}&prop=extracts&exintro=1&explaintext=1&exlimit=20&pageids=${batch}`,
+        3000
+      )
+    );
+    for (const { title, extract = "", pageid } of query.pages) {
+      // One sensitive sentence rules out the whole article.
+      if (UNWANTED.test(title) || UNWANTED.test(extract)) continue;
+      const source = {
+        title,
+        by: "Wikipedia",
+        url: `https://en.wikipedia.org/?curid=${pageid}`,
+        license: "CC BY-SA 4.0",
+      };
+      const passages = (extract as string)
+        .split("\n")
+        .map((paragraph) =>
+          toPlain(paragraph.replace(/ ?\([^()]*[^\x20-\x7e\u2013][^()]*\)/g, ""))
+        )
+        .flatMap((paragraph) => toPassages(paragraph, LENGTH))
+        .filter(isWanted);
+      items.push(
+        ...shuffle(passages).slice(0, PER_ARTICLE).map((text) => ({ text, source }))
+      );
+    }
+  }
+  console.log(`${items.length} passages from ${chosen.length} articles`);
+  return items;
+}
+
+async function collectCode(): Promise<Record<Language, Item[]>> {
+  const found: Record<Language, Item[]> = {
+    typescript: [],
+    python: [],
+    go: [],
+    rust: [],
+    sql: [],
+    web: [],
+  };
+  const seen = new Set<string>();
+  const add = (language: Language, file: string, text: string, source: Source) => {
+    const snippets = shuffle([...new Set(toSnippets(text, language))])
+      .filter((snippet) => !UNWANTED.test(snippet) && !seen.has(snippet))
+      .slice(0, language === "sql" ? 60 : PER_FILE);
+    for (const snippet of snippets) {
+      seen.add(snippet);
+      found[language].push({ text: snippet, source: { ...source, title: file } });
+    }
+  };
+
+  for (const { repo, branch, license, languages } of REPOS) {
+    const archive = path.join(CACHE, `${repo.replace("/", "-")}.tar.gz`);
+    if (!existsSync(archive)) {
+      const response = await fetch(
+        `https://codeload.github.com/${repo}/tar.gz/refs/heads/${branch}`
+      );
+      if (!response.ok) throw new Error(`${response.status} for ${repo}`);
+      await writeFile(archive, Buffer.from(await response.arrayBuffer()));
+    }
+    const tar = (...args: string[]) =>
+      execFileSync("tar", args, { encoding: "utf8", maxBuffer: 2 ** 29 });
+    const names = tar("-tzf", archive).split("\n");
+    const root = names[0].split("/")[0];
+    for (const [language, pattern] of Object.entries(languages)) {
+      const files = names
+        .map((name) => name.slice(root.length + 1))
+        .filter((name) => pattern.test(name));
+      const folder = path.join(CACHE, "files", repo.replace("/", "-"));
+      await mkdir(folder, { recursive: true });
+      const list = path.join(folder, ".list");
+      await writeFile(list, files.map((name) => `${root}/${name}`).join("\n"));
+      tar("-xzf", archive, "-C", folder, "--strip-components=1", "-T", list);
+      for (const file of files) {
+        const full = path.join(folder, file);
+        if (!existsSync(full)) continue;
+        add(language as Language, file, await readFile(full, "utf8"), {
+          title: file,
+          by: repo,
+          url: `https://github.com/${repo}/blob/${branch}/${file}`,
+          license,
+        });
+      }
+    }
+  }
+
+  const { repo, branch, license, files } = POSTGRES;
+  for (const name of files) {
+    const file = `src/test/regress/sql/${name}.sql`;
+    const text = await download(
+      `https://raw.githubusercontent.com/${repo}/${branch}/${file}`,
+      200
+    );
+    add("sql", file, text, {
+      title: file,
+      by: repo,
+      url: `https://github.com/${repo}/blob/${branch}/${file}`,
+      license,
+    });
+  }
+  return found;
+}
+
+/** Some files indent the whole book; removes whatever most lines share. */
+function withoutIndent(text: string): string {
+  const counts = new Map<number, number>();
+  for (const [spaces] of text.matchAll(/^ *(?=\S)/gm)) {
+    counts.set(spaces.length, (counts.get(spaces.length) ?? 0) + 1);
+  }
+  const [usual] = [...counts].sort((a, b) => b[1] - a[1])[0];
+  return text.replace(new RegExp(`^ {${usual}}`, "gm"), "");
+}
+
+function isWanted(text: string): boolean {
+  return (
+    isTypeable(text) &&
+    !UNWANTED.test(text) &&
+    !DATED.test(text) &&
+    // Headings, lists and dialect are hard to read out of context.
+    !/[A-Z]{5,}/.test(text) &&
+    !/\b(chapter|footnote|illustration|gutenberg)\b|;.*;.*;/i.test(text) &&
+    (text.match(/'/g)?.length ?? 0) <= 5
+  );
+}
+
+/** Words used often in both old books and modern articles, best first. */
+function commonWords(...corpora: string[][]): string[] {
+  const ranks = corpora.map((texts) => {
+    const counts = new Map<string, { all: number; lower: number }>();
+    for (const word of texts.join(" ").match(/[A-Za-z]+(?:'[a-z]+)?/g) ?? []) {
+      const entry = counts.get(word.toLowerCase()) ?? { all: 0, lower: 0 };
+      entry.all++;
+      if (word === word.toLowerCase()) entry.lower++;
+      counts.set(word.toLowerCase(), entry);
+    }
+    return new Map(
+      [...counts]
+        // Mostly capitalised means a name.
+        .filter(([word, { all, lower }]) => lower > all / 2 && !word.includes("'"))
+        .sort((a, b) => b[1].all - a[1].all)
+        .map(([word], rank): [string, number] => [word, rank])
+    );
+  });
+  const worst = (word: string) =>
+    Math.max(...ranks.map((rank) => rank.get(word) ?? Infinity));
+  return [...ranks[0].keys()]
+    .filter((word) => worst(word) < Infinity && !UNWANTED.test(word))
+    .sort((a, b) => worst(a) - worst(b));
+}
+
+/** Every file holds the same number of passages, so leftovers are dropped. */
+async function save(set: string, items: Item[]) {
+  const chunks = Math.floor(items.length / CHUNK);
+  manifest[set] = chunks;
+  await mkdir(path.join(OUT, set), { recursive: true });
+  for (let i = 0; i < chunks; i++) {
+    const part = items.slice(i * CHUNK, (i + 1) * CHUNK);
+    const sources = [...new Map(part.map(({ source }) => [source.url, source])).values()];
+    const passages = part.map(({ text, source }) => [
+      text,
+      sources.findIndex(({ url }) => url === source.url),
+    ]);
+    await writeFile(
+      path.join(OUT, set, `${i}.json`),
+      JSON.stringify({ sources, passages })
+    );
+  }
+}
+
+async function saveLicenses() {
+  const parts = [
+    "# Where the typing content comes from",
+    "Books are in the public domain in the United States, from Project Gutenberg.",
+    "Wikipedia passages are by Wikipedia contributors under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). They are shortened, with punctuation simplified.",
+    "Code comes from the projects below, with comments removed.",
+  ];
+  for (const { repo, branch, license } of [...REPOS, POSTGRES]) {
+    let text = "";
+    for (const name of ["LICENSE", "LICENSE.md", "COPYRIGHT"]) {
+      text = await download(
+        `https://raw.githubusercontent.com/${repo}/${branch}/${name}`,
+        200
+      ).catch(() => "");
+      if (text) break;
+    }
+    if (!text) throw new Error(`No license text found for ${repo}`);
+    parts.push(`## ${repo} (${license})`, text.trim());
+  }
+  await writeFile(path.join(OUT, "LICENSES.md"), parts.join("\n\n") + "\n");
+}
+
+/** Fetches once, then reads from the cache. Waits first, to be polite. */
+async function download(url: string, waitMs: number): Promise<string> {
+  const name = createHash("sha256").update(url).digest("hex").slice(0, 24);
+  const file = path.join(CACHE, name);
+  if (existsSync(file)) return readFile(file, "utf8");
+  await new Promise((resolve) => setTimeout(resolve, waitMs));
+  let response = await tryFetch(url);
+  for (let attempt = 1; attempt <= 6 && isTemporary(response); attempt++) {
+    const seconds = Number(response?.headers.get("retry-after")) || 15 * attempt;
+    console.log(`${response?.status ?? "No connection"}, waiting ${seconds}s`);
+    await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+    response = await tryFetch(url);
+  }
+  if (!response?.ok) throw new Error(`${response?.status ?? "No connection"} for ${url}`);
+  const text = await response.text();
+  await writeFile(file, text);
+  return text;
+}
+
+async function tryFetch(url: string): Promise<Response | null> {
+  return fetch(url, { headers: { "User-Agent": AGENT } }).catch(() => null);
+}
+
+function isTemporary(response: Response | null): boolean {
+  return response === null || response.status === 429 || response.status >= 500;
+}
+
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+/** The same content comes out of the same downloads. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+}

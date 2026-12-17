@@ -1,0 +1,14 @@
+{
+  "chunkSize": 50,
+  "chunks": {
+    "prose-easy": 30,
+    "prose-medium": 30,
+    "prose-hard": 30,
+    "code-typescript": 10,
+    "code-python": 12,
+    "code-go": 8,
+    "code-rust": 10,
+    "code-sql": 12,
+    "code-web": 12
+  }
+}

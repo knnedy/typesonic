@@ -8,6 +8,7 @@ Next.js (App Router) + React + TypeScript + Tailwind + Zustand + shadcn/ui (Base
 
 - Package manager: pnpm (pnpm-lock.yaml). Do not switch without asking.
 - `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm typecheck`
+- `pnpm content` collects the typing texts again (slow, cached in `.content-cache`)
 - `pnpm test:e2e` builds the app and tests it in the installed Chrome
 
 ## Rules
