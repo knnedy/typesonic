@@ -24,6 +24,8 @@ export type Settings = ContentChoice & {
   focusMode: boolean;
   instantFeedback: boolean;
   showLiveWpm: boolean;
+  /** Shows a second caret moving at the pace of your best. */
+  ghost: boolean;
   keyboardLayout: KeyboardLayout;
   theme: CardTheme;
 };
@@ -42,6 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   focusMode: false,
   instantFeedback: true,
   showLiveWpm: true,
+  ghost: false,
   keyboardLayout: "standard",
   theme: "default",
 };
@@ -76,6 +79,7 @@ export function parseSettings(value: unknown): Settings | null {
     mistakeSound: oneOf([true, false], value.mistakeSound, d.mistakeSound),
     focusMode: oneOf([true, false], value.focusMode, d.focusMode),
     showLiveWpm: oneOf([true, false], value.showLiveWpm, d.showLiveWpm),
+    ghost: oneOf([true, false], value.ghost, d.ghost),
     instantFeedback: oneOf(
       [true, false],
       value.instantFeedback,

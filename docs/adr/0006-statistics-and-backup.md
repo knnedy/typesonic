@@ -12,4 +12,4 @@ Date: 2026-12-18. Status: accepted.
 
 ## Consequences
 
-Ghost races will need to save the log of each personal best separately. A full history takes less than 300 kB.
+Ghost races save one number per second for each personal best (`paces`), not the log. Bests set before ghost races existed have no pace, so there is nothing to race until they are beaten. A full history takes less than 300 kB.

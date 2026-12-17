@@ -6,6 +6,7 @@ import {
 } from "react";
 import { Clock } from "lucide-react";
 import { ContentPicker } from "@/features/content/content-picker";
+import { useGhost } from "@/features/typing-test/use-ghost";
 import { hiddenWhen } from "@/features/typing-test/focus-mode";
 import { PromptText } from "@/features/typing-test/prompt-text";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,8 @@ export default function TypingTestContent({
 }: {
   inputRef: RefObject<HTMLTextAreaElement | null>;
 }) {
-  const { session, loadFailed, secondsLeft, liveWpm } = useSession();
+  const { session, loadFailed, secondsLeft, liveWpm, pace } = useSession();
+  const ghost = useGhost(session, pace);
   const { mode, duration, focusMode, instantFeedback, showLiveWpm } =
     useSettings();
   const [focused, setFocused] = useState(false);
@@ -87,6 +89,9 @@ export default function TypingTestContent({
             aria-hidden
             className="flex items-baseline justify-between font-mono tabular-nums">
             <span className="text-2xl font-semibold">{secondsLeft}</span>
+            {ghost !== null && session && (
+              <Lead characters={session.input.length - ghost} />
+            )}
             {showLiveWpm && (
               <span className="text-muted-foreground">
                 <span className="text-2xl font-semibold text-foreground">
@@ -129,6 +134,7 @@ export default function TypingTestContent({
               text={session.text}
               input={session.input}
               showMistakes={instantFeedback}
+              ghost={ghost}
               caret={
                 finished || !focused ? "hidden" : running ? "typing" : "waiting"
               }
@@ -180,6 +186,17 @@ export default function TypingTestContent({
         {loadFailed && <LoadFailed />}
       </div>
     </CardContent>
+  );
+}
+
+function Lead({ characters }: { characters: number }) {
+  return (
+    <span className="flex items-center gap-2 text-sm text-muted-foreground">
+      <span className="h-4 w-0.5 rounded-full bg-chart-1" />
+      {characters === 0
+        ? "Level with your best"
+        : `${Math.abs(characters)} ${characters > 0 ? "ahead of" : "behind"} your best`}
+    </span>
   );
 }
 

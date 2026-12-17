@@ -81,6 +81,7 @@ describe("parseHistory", () => {
     expect(parseHistory(damaged)).toEqual({
       entries: saved.entries,
       bests: { "prose-easy-30": 50 },
+      paces: {},
       streak: 0,
     });
   });

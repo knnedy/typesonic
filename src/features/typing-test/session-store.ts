@@ -6,6 +6,7 @@ import {
   finish,
   getKeyStats,
   getMetrics,
+  getPace,
   getTimeline,
   secondsLeft,
   type as applyInput,
@@ -15,7 +16,12 @@ import {
 } from "@/engine";
 import { contentKey } from "@/features/content/choices";
 import { openDeck, type Deck, type Source } from "@/features/content/deck";
-import { recordResult, type Recorded } from "@/features/history/history-store";
+import {
+  kindKey,
+  recordResult,
+  useHistory,
+  type Recorded,
+} from "@/features/history/history-store";
 import { recordKeys } from "@/features/history/key-stats-store";
 import { useSettings } from "@/features/settings/settings-store";
 
@@ -38,6 +44,8 @@ type SessionState = {
   secondsLeft: number;
   /** Updated once a second while typing, so it stays readable. */
   liveWpm: number | null;
+  /** The pace of the best being raced, if any. */
+  pace: number[] | null;
   /** Set once the current session has finished. */
   result: Result | null;
 };
@@ -47,6 +55,7 @@ const EMPTY: SessionState = {
   loadFailed: false,
   secondsLeft: 0,
   liveWpm: null,
+  pace: null,
   result: null,
 };
 
@@ -77,13 +86,16 @@ export function startTest() {
     sources: [],
   };
   test = current;
+  const pace = settings.ghost
+    ? (useHistory.getState().paces[kindKey(current)] ?? null)
+    : null;
   const begin = () => {
     const session = addText(
       createSession({ text: "", durationMs: duration * 1000 }),
       current
     );
     if (!session.text) return false;
-    useSession.setState({ ...EMPTY, session, secondsLeft: duration });
+    useSession.setState({ ...EMPTY, session, secondsLeft: duration, pace });
     return true;
   };
   if (begin()) return;
@@ -165,7 +177,15 @@ function commit(before: Session, after: Session, how: { completed: boolean }) {
   clearInterval(ticker);
   const { content, duration, sources } = test;
   const metrics = getMetrics(after);
-  const recorded = recordResult(metrics, { content, duration }, how);
+  const timeline = getTimeline(after);
+  const recorded = recordResult(
+    metrics,
+    { content, duration },
+    {
+      completed: how.completed,
+      pace: getPace(timeline),
+    }
+  );
   recordKeys(getKeyStats(after));
   const reached = sources
     .filter(({ start }) => start < after.input.length)
@@ -176,7 +196,7 @@ function commit(before: Session, after: Session, how: { completed: boolean }) {
       ...metrics,
       ...recorded,
       duration,
-      timeline: getTimeline(after),
+      timeline,
       sources: [...new Map(reached).values()],
     },
   });

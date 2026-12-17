@@ -7,6 +7,8 @@ type PromptTextProps = {
   /** When off, typed characters look the same whether right or wrong. */
   showMistakes: boolean;
   caret: "hidden" | "waiting" | "typing";
+  /** Where the ghost is, as an index into the text. Null for no race. */
+  ghost: number | null;
 };
 
 export function PromptText({
@@ -14,14 +16,19 @@ export function PromptText({
   input,
   showMistakes,
   caret,
+  ghost,
 }: PromptTextProps) {
   const textRef = useRef<HTMLParagraphElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
+  const ghostRef = useRef<HTMLSpanElement>(null);
   const words = useMemo(() => splitWords(text), [text]);
   const position = input.length;
 
   useLayoutEffect(() => {
-    const place = () => placeCaret(textRef.current, caretRef.current, position);
+    const place = () => {
+      const letter = placeCaret(textRef.current, caretRef.current, position);
+      if (letter) keepInView(textRef.current!, letter);
+    };
     place();
     // Wrapping changes with the width, and once when the font loads.
     const observer = new ResizeObserver(place);
@@ -32,6 +39,10 @@ export function PromptText({
       document.fonts.removeEventListener("loadingdone", place);
     };
   }, [position, text]);
+
+  useLayoutEffect(() => {
+    if (ghost !== null) placeCaret(textRef.current, ghostRef.current, ghost);
+  }, [ghost, text]);
 
   return (
     <p
@@ -46,6 +57,14 @@ export function PromptText({
           showMistakes={showMistakes}
         />
       ))}
+      {ghost !== null && (
+        <span
+          ref={ghostRef}
+          aria-hidden
+          data-slot="ghost"
+          className="pointer-events-none absolute top-0 left-0 w-0.5 rounded-full bg-chart-1 opacity-70 transition-transform duration-100 ease-linear motion-reduce:transition-none"
+        />
+      )}
       <span
         // A new text gets a new caret, so it doesn't fly back to the start.
         key={text}
@@ -110,16 +129,20 @@ function placeCaret(
   container: HTMLElement | null,
   caret: HTMLElement | null,
   position: number
-) {
+): HTMLElement | null {
   const letter = container?.querySelector<HTMLElement>(
     `[data-index="${position}"]`
   );
-  if (!container || !caret || !letter) return;
+  if (!caret || !letter) return null;
 
   const { offsetLeft: x, offsetTop: y, offsetHeight: height } = letter;
   caret.style.height = `${height}px`;
   caret.style.transform = `translate(${Math.max(x - 1, 0)}px, ${y}px)`;
+  return letter;
+}
 
+function keepInView(container: HTMLElement, letter: HTMLElement) {
+  const { offsetTop: y, offsetHeight: height } = letter;
   // Keep the next line in view too, so you can read ahead.
   const lineBelow = y + height * 2.5;
   if (y < container.scrollTop) container.scrollTop = y;

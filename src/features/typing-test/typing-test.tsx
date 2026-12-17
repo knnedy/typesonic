@@ -32,6 +32,7 @@ export default function TypingTest() {
   const theme = useSettings((s) => s.theme);
   const content = useSettings(contentKey);
   const duration = useSettings((s) => s.duration);
+  const ghost = useSettings((s) => s.ghost);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
 
@@ -46,7 +47,7 @@ export default function TypingTest() {
   useEffect(() => {
     startTest();
     return discardTest;
-  }, [content, duration]);
+  }, [content, duration, ghost]);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {

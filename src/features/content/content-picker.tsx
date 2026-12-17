@@ -7,11 +7,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { kindKey, useHistory } from "@/features/history/history-store";
 import { updateSettings, useSettings } from "@/features/settings/settings-store";
-import { DIFFICULTIES, LANGUAGES, MODES, type Mode } from "./choices";
+import {
+  contentKey,
+  DIFFICULTIES,
+  LANGUAGES,
+  MODES,
+  type Mode,
+} from "./choices";
 
 export function ContentPicker({ disabled }: { disabled: boolean }) {
-  const { mode, difficulty, language, punctuation, numbers } = useSettings();
+  const settings = useSettings();
+  const { mode, difficulty, language, punctuation, numbers, ghost } = settings;
+  const hasPace = useHistory(
+    (s) => kindKey({ ...settings, content: contentKey(settings) }) in s.paces
+  );
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -59,6 +70,14 @@ export function ContentPicker({ disabled }: { disabled: boolean }) {
           options={LANGUAGES}
           disabled={disabled}
           onChange={(value) => updateSettings({ language: value })}
+        />
+      )}
+      {hasPace && (
+        <Toggle
+          label="Race your best"
+          on={ghost}
+          disabled={disabled}
+          onToggle={(on) => updateSettings({ ghost: on })}
         />
       )}
     </div>

@@ -87,4 +87,25 @@ describe("backup", () => {
     const size = createBackup().length;
     expect(size).toBeLessThan(300_000);
   });
+
+  it("keeps the ghost that belongs to the better run", () => {
+    const store = (wpm: number, pace?: number[]) =>
+      useHistory.setState({
+        bests: { "words-30": wpm },
+        paces: pace ? { "words-30": pace } : {},
+      });
+    store(80, [8]);
+    const fast = createBackup();
+    store(90);
+    const fastestWithoutPace = createBackup();
+
+    store(40, [4]);
+    restoreBackup(fast);
+    expect(useHistory.getState().paces).toEqual({ "words-30": [8] });
+    restoreBackup(fastestWithoutPace);
+    expect(useHistory.getState().paces).toEqual({});
+    restoreBackup(fast);
+    expect(useHistory.getState().bests).toEqual({ "words-30": 90 });
+    expect(useHistory.getState().paces).toEqual({});
+  });
 });

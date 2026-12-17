@@ -33,7 +33,7 @@ it("loads saved history on startup", async () => {
     correctWords: 20,
     elapsedMs: 30_000,
   };
-  const state = { entries: [entry], bests: { "prose-easy-30": 50 }, streak: 1 };
+  const state = { entries: [entry], bests: { "prose-easy-30": 50 }, paces: {}, streak: 1 };
   saved.set("typesonic:history", JSON.stringify({ state, version: 2 }));
   const { useHistory } = await import("./history/history-store");
   expect(useHistory.getState()).toEqual(state);
@@ -50,5 +50,10 @@ it("starts over with history from before the new texts", async () => {
   const state = { entries: [], bests: { "easy-30": 90 }, streak: 3 };
   saved.set("typesonic:history", JSON.stringify({ state, version: 1 }));
   const { useHistory } = await import("./history/history-store");
-  expect(useHistory.getState()).toEqual({ entries: [], bests: {}, streak: 0 });
+  expect(useHistory.getState()).toEqual({
+    entries: [],
+    bests: {},
+    paces: {},
+    streak: 0,
+  });
 });

@@ -51,6 +51,32 @@ export function getTimeline(session: Session): TimelinePoint[] {
   });
 }
 
+/** Correct characters after each full second, to race against later. */
+export function getPace(timeline: TimelinePoint[]): number[] {
+  return timeline
+    .filter(({ at }) => Number.isInteger(at))
+    .map(({ at, wpm }) => Math.round((wpm * CHARS_PER_WORD * at) / 60));
+}
+
+/** Where in the text someone typing at this pace would be. */
+export function ghostIndex(
+  pace: number[],
+  text: string,
+  elapsedMs: number
+): number {
+  const seconds = Math.min(elapsedMs / 1000, pace.length);
+  const whole = Math.floor(seconds);
+  const before = pace[whole - 1] ?? 0;
+  const after = pace[whole] ?? before;
+  let left = Math.floor(before + (after - before) * (seconds - whole));
+  let index = 0;
+  while (index < text.length && (left > 0 || isIndent(text, index))) {
+    if (!isIndent(text, index)) left--;
+    index++;
+  }
+  return index;
+}
+
 /** A key's totals: typed, missed, timed and the milliseconds for those timed. */
 export type KeyStats = Record<string, [number, number, number, number]>;
 

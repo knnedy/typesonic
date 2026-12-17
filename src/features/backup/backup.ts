@@ -58,18 +58,22 @@ export function restoreBackup(text: string): number {
 function mergeHistory(value: unknown): number {
   const saved = parseHistory(value);
   if (!saved) return 0;
-  const { entries, bests, streak } = useHistory.getState();
+  const { entries, bests, paces, streak } = useHistory.getState();
   const known = new Set(entries.map((entry) => entry.id));
   const added = saved.entries.filter((entry) => !known.has(entry.id));
-  const merged = { ...bests };
+  const merged = { bests: { ...bests }, paces: { ...paces } };
   for (const [kind, wpm] of Object.entries(saved.bests)) {
-    merged[kind] = Math.max(wpm, merged[kind] ?? 0);
+    if (wpm <= (bests[kind] ?? 0)) continue;
+    merged.bests[kind] = wpm;
+    // Without its own pace, the old one would belong to a slower run.
+    if (saved.paces[kind]) merged.paces[kind] = saved.paces[kind];
+    else delete merged.paces[kind];
   }
   useHistory.setState({
     entries: [...entries, ...added]
       .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
       .slice(0, MAX_ENTRIES),
-    bests: merged,
+    ...merged,
     streak: entries.length ? streak : saved.streak,
   });
   return added.length;

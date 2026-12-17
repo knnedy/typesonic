@@ -131,4 +131,19 @@ describe("typing test", () => {
     expect(state().result?.sources).toEqual([source]);
     vi.unstubAllGlobals();
   });
+
+  it("races the best run of the same kind, once there is one", () => {
+    updateSettings({ ghost: true });
+    const play = () => {
+      startTest();
+      const { pace } = state();
+      typeInput(state().session!.text.slice(0, 50));
+      vi.advanceTimersByTime(15_000);
+      return pace;
+    };
+    expect(play()).toBeNull();
+    expect(play()).toEqual(Array(15).fill(50));
+    updateSettings({ ghost: false });
+    expect(play()).toBeNull();
+  });
 });

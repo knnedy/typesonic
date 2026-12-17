@@ -34,12 +34,13 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Playwright smoke tests in `e2e/` (`pnpm test:e2e`, uses the installed Chrome). Stage 3 is complete.
 - Stage 4, content: text never runs out. Modes are common words (default, with punctuation and numbers), 4,500 prose passages in three levels, and 3,200 code snippets in six languages. Enter fills in code indentation.
 - Stage 4, statistics: results with raw WPM, consistency and a speed chart. History page with filters, charts, personal bests, export and import. Per-key totals are saved for the next features. See `docs/adr/0006`.
+- Ghost races: "Race your best" shows a second caret at the pace of your personal best.
 
 ## Next 3 steps
 
-1. Decide whether the redesign (Stage 5) comes before the big features.
-2. Issue tracker setup (`/setup-matt-pocock-skills`) and the missing planning skills.
-3. Choose the big features together.
+1. Weak key practice and the keyboard heatmap.
+2. Choose which other features come before the redesign: custom text, quotes, languages, result card, offline.
+3. Redesign (Stage 5), starting with `/impeccable init`.
 
 ## Half-done files
 
