@@ -92,7 +92,10 @@ export function parseHistory(value: unknown): HistoryState | null {
   };
 }
 
-const isNumber = (value: unknown): value is number => Number.isFinite(value);
+// Must be hoisted: the store parses saved data while this module loads.
+function isNumber(value: unknown): value is number {
+  return Number.isFinite(value);
+}
 
 function isEntry(value: unknown): value is HistoryEntry {
   return (
