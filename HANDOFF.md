@@ -2,7 +2,7 @@
 
 ## Status
 
-Stage 1 (upgrades) in progress on `upgrade/modernize`.
+Stage 1 (upgrades) complete on `upgrade/modernize`. Waiting for approval to plan Stage 2.
 
 ## Done
 
@@ -16,12 +16,13 @@ Stage 1 (upgrades) in progress on `upgrade/modernize`.
 - lucide-react 1.94. Brand icons are gone from it, so `src/components/github-icon.tsx` holds the GitHub one.
 - motion 15. All screenshots identical.
 - TypeScript 6.0.3, pinned with `~` because the lint config needs a version below 6.1.
+- @types/node 26, matching the installed Node.
 
 ## Next 3 steps
 
-1. Major update: @types/node.
-2. Stop for approval.
-3. Plan Stage 2 (architecture).
+1. Get approval for the Stage 2 (architecture) plan.
+2. Add vitest and cover the typing logic before moving it.
+3. Extract the typing engine into pure functions.
 
 ## Half-done files
 
@@ -38,6 +39,7 @@ None.
 
 ## Decisions
 
+- ESLint: stay on 9. Three plugins used by eslint-config-next (react, import, jsx-a11y) don't support 10 yet.
 - Cache Components: not enabled. The upgrade codemod's `instant = false` exports were dropped because they need it.
 - Themes: there are 12 including `default`, not 15+. Preserve those 12.
 - shadcn: keep the current look and rewire the existing files. No `base-default` style exists. `shadcn add` will still deliver Radix components while `components.json` says `default`.
