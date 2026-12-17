@@ -9,7 +9,7 @@ Stage 1 (upgrades) complete on `upgrade/modernize`. Waiting for approval to plan
 - Stage 0: baseline recorded, no pre-existing failures.
 - Next.js 16.5.3, React 19.3.1, ESLint flat config. `npm run lint` now runs `eslint .` without the vendored skills folders.
 - Tailwind 4.3.5. All screenshots match the baseline.
-- `AGENTS.md` points at the docs bundled in `node_modules/next/dist/docs`.
+- `AGENTS.md` points at the docs bundled in `node_modules/next/dist/docs`. `next dev` maintains this file itself, so commit its changes.
 - Fixed along the way: the React hydration error #418, caused by buttons nested inside tooltip triggers.
 - Radix to Base UI: all 13 wrappers migrated and the Radix packages removed. Reports are in `.migration/`.
 - Minor and patch updates applied. `npm audit` reports 0 vulnerabilities. The new Geist version redraws letter shapes slightly; layout is unchanged.
@@ -57,6 +57,7 @@ None.
 
 ## Noticed (fix in Stage 2 or 5)
 
+- Dev-only hydration warning: next-themes sets `class` and `style` on `<html>` before React loads. The usual fix is `suppressHydrationWarning` on `<html>`.
 - The bottom "Start Typing Test" button on the home page does nothing.
 - The whole page renders in Geist Mono: both font classes are on `<body>`.
 - History shows the oldest test first but gives it the highest number.
