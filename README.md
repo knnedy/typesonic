@@ -32,8 +32,25 @@ TypeSonic is a modern, feature-rich typing test application built with Next.js, 
 ### Prerequisites
 
 - Node.js (v20 or later)
-- npm or pnpm or yarn
+- [pnpm](https://pnpm.io/installation)
 
 ### Installation
 
 1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/knnedy/type-sonic.git
+   cd type-sonic
+   ```
+
+2. Install the packages:
+
+   ```bash
+   pnpm install
+   ```
+
+3. Start the app, then open http://localhost:3000:
+
+   ```bash
+   pnpm dev
+   ```

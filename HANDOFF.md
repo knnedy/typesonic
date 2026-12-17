@@ -7,7 +7,7 @@ Stage 3 (sounds, feel and correctness) in progress on `upgrade/modernize`.
 ## Done
 
 - Stage 0: baseline recorded, no pre-existing failures.
-- Next.js 16.5.3, React 19.3.1, ESLint flat config. `npm run lint` now runs `eslint .` without the vendored skills folders.
+- Next.js 16.5.3, React 19.3.1, ESLint flat config. `pnpm lint` now runs `eslint .` without the vendored skills folders.
 - Tailwind 4.3.5. All screenshots match the baseline.
 - `AGENTS.md` points at the docs bundled in `node_modules/next/dist/docs`. `next dev` maintains this file itself, so commit its changes.
 - Fixed along the way: the React hydration error #418, caused by buttons nested inside tooltip triggers.
@@ -18,13 +18,14 @@ Stage 3 (sounds, feel and correctness) in progress on `upgrade/modernize`.
 - TypeScript 6.0.3, pinned with `~` because the lint config needs a version below 6.1.
 - @types/node 26, matching the installed Node.
 - shadcn switched to `base-nova` and all 16 components reinstalled from stock. `cn` now comes from shadcn's `cn` package, and `tw-animate-css` replaced `tailwindcss-animate`.
-- Stage 2: vitest added (`npm test`), plus a `npm run typecheck` script.
+- Stage 2: vitest added (`pnpm test`), plus a `pnpm typecheck` script.
 - Stage 2: typing engine in `src/engine`, written test-first. Practice texts cleaned of characters a keyboard can't type. See `docs/adr/0001`.
 - Stage 2: safe versioned storage, plus session, settings and history stores. Not connected to the UI yet. See `docs/adr/0002`.
 - Stage 2: the UI runs on the new engine and stores, and the old store is deleted. This fixed early finishes not being saved, the double-speed timer, the stuck test after a reload, multi-line code tests, WPM scoring, the theme key conflict, the instant feedback setting and history order.
 - Stage 2: files moved into the feature-based tree. See `docs/adr/0003`.
 - Stage 2: `/` opens the test, `/about` has the marketing content. Shared header and footer, error and not-found pages, share image, metadata, and Geist Sans for text with Geist Mono for the prompt.
 - Stage 3: recorded key sounds with six packs, press and release sounds, volume and a mistake knock. See `docs/adr/0004`.
+- Switched from npm to pnpm.
 
 ## Next 3 steps
 
@@ -47,6 +48,7 @@ None.
 
 ## Decisions
 
+- The project uses pnpm. Do not add `packageManager` to `package.json`: pnpm 12 then writes a lockfile that pnpm 9 cannot read, which can break deploys.
 - Results from before Stage 2 are deleted, not migrated (user decision).
 - `/` is the typing test and `/about` holds the marketing content.
 - The whole UI will be redesigned on stock shadcn, so the current look is temporary.

@@ -6,8 +6,8 @@ Next.js (App Router) + React + TypeScript + Tailwind + Zustand + shadcn/ui (Base
 
 ## Commands (adjust to package.json)
 
-- Package manager: npm (package-lock.json). Do not switch without asking.
-- `npm run dev`, `npm run build`, `npm run lint`; typecheck with `npx tsc --noEmit`
+- Package manager: pnpm (pnpm-lock.yaml). Do not switch without asking.
+- `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm typecheck`
 
 ## Rules
 
