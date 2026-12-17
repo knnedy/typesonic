@@ -4,6 +4,7 @@ export const MODES = {
   quotes: "Quotes",
   code: "Code",
   practice: "Weak keys",
+  custom: "My texts",
 } as const;
 export const DIFFICULTIES = {
   easy: "Easy",
@@ -33,6 +34,8 @@ export type ContentChoice = {
   /** For common words. */
   punctuation: boolean;
   numbers: boolean;
+  /** For the user's own texts. */
+  textId: string | null;
 };
 
 /** The readable form of a `contentKey`. */
@@ -52,6 +55,8 @@ export function contentKey(choice: ContentChoice): string {
     case "quotes":
     case "practice":
       return choice.mode;
+    case "custom":
+      return choice.textId ? `custom-${choice.textId}` : "custom";
     case "words":
       return [
         "words",

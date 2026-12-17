@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { setUsed, useProgress } from "@/features/content/progress-store";
+import { saveText, useTexts } from "@/features/content/texts-store";
 import {
   MAX_ENTRIES,
   recordResult,
@@ -38,6 +39,7 @@ const reset = () => {
   useSettings.setState(DEFAULT_SETTINGS, true);
   useProgress.setState({ seed: 1, used: {} });
   clearKeyStats();
+  useTexts.setState({ texts: [] });
 };
 beforeEach(reset);
 
@@ -48,12 +50,13 @@ describe("backup", () => {
     updateSettings({ theme: "vaporwave", volume: 20 });
     setUsed("prose-easy", 12);
     recordKeys({ a: [5, 1, 4, 400] });
-    const before = [useHistory, useSettings, useProgress, useKeyStats].map((s) => s.getState());
+    saveText({ title: "Mine", text: "My own text" });
+    const before = [useTexts, useHistory, useSettings, useProgress, useKeyStats].map((s) => s.getState());
     const file = createBackup();
     reset();
     expect(restoreBackup(file)).toBe(2);
     expect(
-      [useHistory, useSettings, useProgress, useKeyStats].map((s) => s.getState())
+      [useTexts, useHistory, useSettings, useProgress, useKeyStats].map((s) => s.getState())
     ).toEqual(before);
   });
 

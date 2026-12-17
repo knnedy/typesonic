@@ -6,6 +6,8 @@ import {
 } from "react";
 import { Clock } from "lucide-react";
 import { ContentPicker } from "@/features/content/content-picker";
+import { TextDialog } from "@/features/content/text-dialog";
+import { useCustomText } from "@/features/content/texts-store";
 import { useGhost } from "@/features/typing-test/use-ghost";
 import { hiddenWhen } from "@/features/typing-test/focus-mode";
 import { PromptText } from "@/features/typing-test/prompt-text";
@@ -39,6 +41,7 @@ export default function TypingTestContent({
   const ghost = useGhost(session, pace);
   const { mode, duration, focusMode, instantFeedback, showLiveWpm } =
     useSettings();
+  const customText = useCustomText();
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   useSoundPack();
@@ -80,7 +83,11 @@ export default function TypingTestContent({
       </div>
 
       <div className={optionsClass}>
-        <ContentPicker disabled={running} />
+        <ContentPicker
+          disabled={running}
+          onRestart={startTest}
+          typingInput={inputRef}
+        />
       </div>
 
       {!finished && (
@@ -183,6 +190,7 @@ export default function TypingTestContent({
           spellCheck={false}
           aria-label="Typing input"
         />
+        {mode === "custom" && !customText && <NoText typingInput={inputRef} />}
         {loadFailed && <LoadFailed />}
       </div>
     </CardContent>
@@ -197,6 +205,22 @@ function Lead({ characters }: { characters: number }) {
         ? "Level with your best"
         : `${Math.abs(characters)} ${characters > 0 ? "ahead of" : "behind"} your best`}
     </span>
+  );
+}
+
+function NoText({
+  typingInput,
+}: {
+  typingInput: RefObject<HTMLElement | null>;
+}) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-md bg-background p-4 text-center font-sans text-base">
+      <p>Practise with a text of your own: an article, a speech, your notes.</p>
+      <TextDialog
+        typingInput={typingInput}
+        trigger={<Button>Add a text</Button>}
+      />
+    </div>
   );
 }
 

@@ -10,7 +10,7 @@ export class App {
   }
 
   /** Opens the test page with these settings saved and no history. */
-  async open(settings: Saved = {}) {
+  async open(settings: Saved = {}, expected = { text: true }) {
     await this.page.goto("/about");
     await this.page.evaluate((state) => {
       localStorage.clear();
@@ -19,6 +19,7 @@ export class App {
     }, { mode: "words", soundEnabled: false, ...settings });
     await this.page.goto("/");
     await expect(this.input).toBeFocused();
+    if (!expected.text) return;
     await expect(this.page.locator("[data-index]").first()).toBeVisible();
   }
 

@@ -2,6 +2,7 @@ import {
   parseProgress,
   useProgress,
 } from "@/features/content/progress-store";
+import { mergeTexts, parseTexts, useTexts } from "@/features/content/texts-store";
 import {
   MAX_ENTRIES,
   parseHistory,
@@ -26,6 +27,7 @@ export function createBackup(): string {
     history: useHistory.getState(),
     keys: useKeyStats.getState(),
     progress: useProgress.getState(),
+    texts: useTexts.getState(),
   });
 }
 
@@ -43,6 +45,8 @@ export function restoreBackup(text: string): number {
   if (progress && total(progress.used) > total(useProgress.getState().used)) {
     useProgress.setState(progress, true);
   }
+
+  mergeTexts(parseTexts(backup.texts)?.texts ?? []);
 
   // Key totals can't be told apart, so keep whichever side knows more.
   const saved = parseKeyStats(backup.keys)?.keys ?? {};

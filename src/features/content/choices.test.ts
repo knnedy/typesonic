@@ -7,6 +7,7 @@ const choice: ContentChoice = {
   language: "go",
   punctuation: false,
   numbers: false,
+  textId: null,
 };
 
 it("names each kind of content by the options that matter to it", () => {
@@ -22,4 +23,9 @@ it("turns the name back into words", () => {
   expect(contentLabel("words-punctuation-numbers")).toBe("Words, punctuation, numbers");
   expect(contentLabel("prose-easy")).toBe("Prose, Easy");
   expect(contentLabel("code-web")).toBe("Code, HTML and CSS");
+});
+
+it("keeps the results of each own text apart", () => {
+  expect(contentKey({ ...choice, mode: "custom", textId: "a1" })).toBe("custom-a1");
+  expect(contentKey({ ...choice, mode: "quotes", textId: "a1" })).toBe("quotes");
 });

@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -17,9 +18,19 @@ import {
   MODES,
   type Mode,
 } from "./choices";
+import { TextDialog } from "./text-dialog";
+import { setPosition, useCustomText, useTexts } from "./texts-store";
 import { findWeakKeys } from "./weak-keys";
 
-export function ContentPicker({ disabled }: { disabled: boolean }) {
+export function ContentPicker({
+  disabled,
+  onRestart,
+  typingInput,
+}: {
+  disabled: boolean;
+  onRestart: () => void;
+  typingInput: RefObject<HTMLElement | null>;
+}) {
   const settings = useSettings();
   const { mode, difficulty, language, punctuation, numbers, ghost } = settings;
   const hasPace = useHistory(
@@ -31,7 +42,9 @@ export function ContentPicker({ disabled }: { disabled: boolean }) {
       <Tabs
         value={mode}
         onValueChange={(value: Mode) => updateSettings({ mode: value })}>
-        <TabsList aria-label="What to type">
+        <TabsList
+          aria-label="What to type"
+          className="h-auto! flex-wrap justify-start">
           {Object.entries(MODES).map(([value, label]) => (
             <TabsTrigger key={value} value={value} disabled={disabled}>
               {label}
@@ -75,6 +88,13 @@ export function ContentPicker({ disabled }: { disabled: boolean }) {
         />
       )}
       {mode === "practice" && <WeakKeys />}
+      {mode === "custom" && (
+        <MyTexts
+          disabled={disabled}
+          onRestart={onRestart}
+          typingInput={typingInput}
+        />
+      )}
       {hasPace && (
         <Toggle
           label="Race your best"
@@ -84,6 +104,60 @@ export function ContentPicker({ disabled }: { disabled: boolean }) {
         />
       )}
     </div>
+  );
+}
+
+function MyTexts({
+  disabled,
+  onRestart,
+  typingInput,
+}: {
+  disabled: boolean;
+  onRestart: () => void;
+  typingInput: RefObject<HTMLElement | null>;
+}) {
+  const texts = useTexts((s) => s.texts);
+  const current = useCustomText();
+  if (!current) return null;
+  return (
+    <>
+      <Choice
+        label="Text"
+        value={current.id}
+        options={Object.fromEntries(texts.map(({ id, title }) => [id, title]))}
+        disabled={disabled}
+        onChange={(textId) => updateSettings({ textId })}
+      />
+      <TextDialog
+        text={current}
+        typingInput={typingInput}
+        trigger={
+          <Button variant="ghost" disabled={disabled}>
+            Edit
+          </Button>
+        }
+      />
+      <TextDialog
+        typingInput={typingInput}
+        trigger={
+          <Button variant="ghost" disabled={disabled}>
+            Add a text
+          </Button>
+        }
+      />
+      {current.position > 0 && (
+        <Button
+          variant="ghost"
+          disabled={disabled}
+          onClick={() => {
+            setPosition(current.id, 0);
+            onRestart();
+            typingInput.current?.focus({ preventScroll: true });
+          }}>
+          Back to the start
+        </Button>
+      )}
+    </>
   );
 }
 

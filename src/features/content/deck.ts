@@ -4,6 +4,7 @@ import { makePractice, makeWords } from "./common-words";
 import manifest from "./manifest.json";
 import { locate } from "./order";
 import { findWeakKeys } from "./weak-keys";
+import { setPosition, splitText, useTexts } from "./texts-store";
 import { setUsed, useProgress } from "./progress-store";
 
 export type Source = { title: string; by: string; url: string; license: string };
@@ -19,6 +20,8 @@ export type Deck = {
   load(): Promise<void>;
   /** Marks the pieces dealt so far as used, so they don't come back soon. */
   markUsed(): void;
+  /** Told where typing ended, counted from the start of the test. */
+  stoppedAt?(characters: number): void;
 };
 
 type Chunk = { sources: Source[]; passages: [text: string, source: number][] };
@@ -34,6 +37,8 @@ export function openDeck(choice: ContentChoice): Deck {
       const weak = findWeakKeys(useKeyStats.getState().keys);
       return endlessDeck(() => makePractice(WORDS_PER_PIECE, weak ?? []));
     }
+    case "custom":
+      return customDeck(choice.textId);
     default:
       return libraryDeck(choice);
   }
@@ -46,6 +51,34 @@ function endlessDeck(make: () => string): Deck {
     next: () => ({ text: make(), source: null }),
     load: async () => {},
     markUsed: () => {},
+  };
+}
+
+/** One of the user's own texts. It goes on where typing last stopped. */
+function customDeck(id: string | null): Deck {
+  const saved = useTexts.getState().texts.find((text) => text.id === id);
+  const pieces = saved ? splitText(saved.text) : [];
+  let position = saved?.position ?? 0;
+  let length = 0;
+  const dealt: { end: number; next: number }[] = [];
+
+  return {
+    // Pieces keep their own spaces and line breaks.
+    separator: "",
+    next() {
+      const text = pieces[position % pieces.length];
+      if (!text) return null;
+      position = (position + 1) % pieces.length;
+      length += text.length;
+      dealt.push({ end: length, next: position });
+      return { text, source: null };
+    },
+    load: async () => {},
+    markUsed: () => {},
+    stoppedAt(characters) {
+      const done = dealt.findLast(({ end }) => end <= characters);
+      if (id && done) setPosition(id, done.next);
+    },
   };
 }
 

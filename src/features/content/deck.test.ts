@@ -13,6 +13,7 @@ const prose: ContentChoice = {
   language: "go",
   punctuation: false,
   numbers: false,
+  textId: null,
 };
 
 const respond = (url: string) =>

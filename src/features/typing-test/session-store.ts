@@ -188,6 +188,7 @@ function commit(before: Session, after: Session, how: { completed: boolean }) {
     }
   );
   recordKeys(getKeyStats(after));
+  test.deck.stoppedAt?.(after.input.length);
   const reached = sources
     .filter(({ start }) => start < after.input.length)
     .map(({ source }): [string, Source] => [source.url, source]);

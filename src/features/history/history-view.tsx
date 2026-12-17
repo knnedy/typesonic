@@ -22,7 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { contentLabel } from "@/features/content/choices";
+import { useContentLabel } from "@/features/content/texts-store";
 import { KeyboardHeatmap } from "./keyboard-heatmap";
 import { deleteEntry, useHistory, type HistoryEntry } from "./history-store";
 import {
@@ -37,6 +37,7 @@ const PAGE = 20;
 const TREND = 10;
 
 export function HistoryView() {
+  const contentLabel = useContentLabel();
   const { entries, bests } = useHistory();
   const [content, setContent] = useState(ALL);
   const [duration, setDuration] = useState(ALL);
@@ -207,6 +208,7 @@ function Progress({ entries }: { entries: HistoryEntry[] }) {
 }
 
 function TestList({ entries }: { entries: HistoryEntry[] }) {
+  const contentLabel = useContentLabel();
   const [count, setCount] = useState(PAGE);
   return (
     <section className="space-y-4">
@@ -276,6 +278,7 @@ function TestList({ entries }: { entries: HistoryEntry[] }) {
 }
 
 function Bests({ bests }: { bests: Record<string, number> }) {
+  const contentLabel = useContentLabel();
   const rows = Object.entries(bests).sort(([a], [b]) =>
     a.localeCompare(b, "en", { numeric: true })
   );

@@ -6,6 +6,7 @@ import Confetti from "react-confetti";
 import { Card } from "@/components/ui/card";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { contentKey } from "@/features/content/choices";
+import { useCustomText } from "@/features/content/texts-store";
 import { remapKey } from "@/features/layouts/layouts";
 import { useSettings } from "@/features/settings/settings-store";
 import { soundKeyDown } from "@/features/sounds/key-sounds";
@@ -33,6 +34,7 @@ export default function TypingTest() {
   const content = useSettings(contentKey);
   const duration = useSettings((s) => s.duration);
   const ghost = useSettings((s) => s.ghost);
+  const customText = useCustomText()?.text;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
 
@@ -47,7 +49,7 @@ export default function TypingTest() {
   useEffect(() => {
     startTest();
     return discardTest;
-  }, [content, duration, ghost]);
+  }, [content, duration, ghost, customText]);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
