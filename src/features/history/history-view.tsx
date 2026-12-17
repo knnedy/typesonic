@@ -23,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { contentLabel } from "@/features/content/choices";
+import { KeyboardHeatmap } from "./keyboard-heatmap";
 import { deleteEntry, useHistory, type HistoryEntry } from "./history-store";
 import {
   filterEntries,
@@ -106,6 +107,7 @@ export function HistoryView() {
           <TestList key={`${content} ${duration}`} entries={shown} />
         </>
       )}
+      <KeyboardHeatmap />
       <Bests bests={bests} />
     </div>
   );

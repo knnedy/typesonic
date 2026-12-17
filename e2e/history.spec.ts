@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./helpers";
+import { expect, seedKeys, test } from "./helpers";
 
 /** Saves made-up results, newest first. */
 const seed = (page: Page, count: number) =>
@@ -110,4 +110,20 @@ test("nothing is wider than a phone", async ({ app, page }) => {
     );
     expect(extra, path).toBeLessThanOrEqual(0);
   }
+});
+
+test("the keyboard shows how each key is doing", async ({ app, page }) => {
+  await app.open();
+  await seedKeys(page);
+  await seed(page, 1);
+  await page.goto("/history");
+  const section = page.locator("section", {
+    has: page.getByRole("heading", { name: "Your keys" }),
+  });
+  await section.getByText("V", { exact: true }).first().hover();
+  await expect(section.getByText("V: 75% accurate, 400 ms")).toBeVisible();
+  await section.getByRole("tab", { name: "Speed" }).click();
+  await expect(section.getByText("Over 280 ms")).toBeVisible();
+  await section.getByText("Show as a table").click();
+  await expect(section.getByRole("row")).toHaveCount(27);
 });

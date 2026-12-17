@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { remapKey } from "./layouts";
+import { keyboardRows, remapKey } from "./layouts";
 
 const press = (code: string, shift = false, caps = false) => ({
   code,
@@ -72,4 +72,11 @@ describe("remapKey", () => {
       expect(remapKey("colemak", press(code))).toBeNull();
     }
   });
+});
+
+it("lists the keys to draw, with their Shift characters", () => {
+  const rows = keyboardRows("dvorak");
+  expect(rows.map((keys) => keys.length)).toEqual([13, 13, 11, 10]);
+  expect(rows[0][1]).toEqual(["1", "!"]);
+  expect(rows[2][0]).toEqual(["a", "A"]);
 });

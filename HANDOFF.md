@@ -36,12 +36,13 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Stage 4, statistics: results with raw WPM, consistency and a speed chart. History page with filters, charts, personal bests, export and import. Per-key totals are saved for the next features. See `docs/adr/0006`.
 - Ghost races: "Race your best" shows a second caret at the pace of your personal best.
 - Weak key practice: a mode that picks common words with your five slowest or most missed letters.
+- Keyboard heatmap on the history page: accuracy or speed of every key, in the chosen layout.
 
 ## Next 3 steps
 
-1. The keyboard heatmap on the history page.
-2. Choose which other features come before the redesign: custom text, quotes, languages, result card, offline.
-3. Redesign (Stage 5), starting with `/impeccable init`.
+1. Choose which other features come before the redesign: custom text, quotes, languages, result card, offline.
+2. Redesign (Stage 5), starting with `/impeccable init`.
+3. Issue tracker setup and the missing planning skills, if still wanted.
 
 ## Half-done files
 

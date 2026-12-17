@@ -16,10 +16,11 @@ const CODES = [
   "KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash",
 ].flatMap((row) => row.split(" "));
 
-const CHARACTERS: Record<Exclude<KeyboardLayout, "standard">, string> = {
-  dvorak: "`1234567890[]" + "',.pyfgcrl/=\\" + "aoeuidhtns-" + ";qjkxbmwvz",
-  colemak: "`1234567890-=" + "qwfpgjluy;[]\\" + "arstdhneio'" + "zxcvbkm,./",
-  workman: "`1234567890-=" + "qdrwbjfup;[]\\" + "ashtgyneoi'" + "zxmcvkl,./",
+const ROWS: Record<KeyboardLayout, string[]> = {
+  standard: ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"],
+  dvorak: ["`1234567890[]", "',.pyfgcrl/=\\", "aoeuidhtns-", ";qjkxbmwvz"],
+  colemak: ["`1234567890-=", "qwfpgjluy;[]\\", "arstdhneio'", "zxcvbkm,./"],
+  workman: ["`1234567890-=", "qdrwbjfup;[]\\", "ashtgyneoi'", "zxmcvkl,./"],
 };
 
 const SYMBOLS = "`1234567890-=[]\\;',./";
@@ -31,11 +32,21 @@ export function remapKey(
   event: Pick<KeyboardEvent, "code" | "shiftKey" | "getModifierState">
 ): string | null {
   if (layout === "standard") return null;
-  const char = CHARACTERS[layout][CODES.indexOf(event.code)];
+  const char = ROWS[layout].join("")[CODES.indexOf(event.code)];
   if (!char) return null;
 
+  const capsLock = /[a-z]/.test(char) && event.getModifierState("CapsLock");
+  return event.shiftKey !== capsLock ? shifted(char) : char;
+}
+
+/** The keys of a US keyboard, row by row, as [plain, with Shift]. */
+export function keyboardRows(layout: KeyboardLayout): [string, string][][] {
+  return ROWS[layout].map((row) =>
+    row.split("").map((char) => [char, shifted(char)])
+  );
+}
+
+function shifted(char: string): string {
   const symbol = SYMBOLS.indexOf(char);
-  if (symbol >= 0) return event.shiftKey ? SHIFTED[symbol] : char;
-  const upper = event.shiftKey !== event.getModifierState("CapsLock");
-  return upper ? char.toUpperCase() : char;
+  return symbol >= 0 ? SHIFTED[symbol] : char.toUpperCase();
 }

@@ -33,6 +33,12 @@
   --chart-3: #dc3c3d;
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
+  /* One hue from good to bad; flipped in dark so bad always stands out */
+  --heat-1: #cce3fd;
+  --heat-2: #84b9f3;
+  --heat-3: #338ced;
+  --heat-4: #1b64be;
+  --heat-5: #0e3d7e;
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
@@ -47,6 +53,11 @@
 }
 
 .dark {
+  --heat-1: #0e3d7e;
+  --heat-2: #1b64be;
+  --heat-3: #338ced;
+  --heat-4: #84b9f3;
+  --heat-5: #cce3fd;
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.141 0.005 285.823);
@@ -101,6 +112,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-heat-5: var(--heat-5);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
