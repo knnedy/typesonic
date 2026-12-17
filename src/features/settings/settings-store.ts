@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DIFFICULTIES, type Difficulty } from "@/engine";
+import { SOUND_PACK_IDS, type SoundPack } from "@/features/sounds/packs";
 import { THEMES, type CardTheme } from "@/features/themes/themes";
 import { createStorage, isRecord } from "@/lib/storage";
 
@@ -20,6 +21,10 @@ export type Settings = {
   /** Seconds. */
   duration: Duration;
   soundEnabled: boolean;
+  soundPack: SoundPack;
+  /** 0-100. */
+  volume: number;
+  mistakeSound: boolean;
   focusMode: boolean;
   instantFeedback: boolean;
   keyboardLayout: KeyboardLayout;
@@ -30,6 +35,9 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: "medium",
   duration: 30,
   soundEnabled: true,
+  soundPack: "cream",
+  volume: 70,
+  mistakeSound: true,
   focusMode: false,
   instantFeedback: true,
   keyboardLayout: "standard",
@@ -57,6 +65,9 @@ export function parseSettings(value: unknown): Settings | null {
     difficulty: oneOf(DIFFICULTIES, value.difficulty, d.difficulty),
     duration: oneOf(DURATIONS, value.duration, d.duration),
     soundEnabled: oneOf([true, false], value.soundEnabled, d.soundEnabled),
+    soundPack: oneOf(SOUND_PACK_IDS, value.soundPack, d.soundPack),
+    volume: percent(value.volume, d.volume),
+    mistakeSound: oneOf([true, false], value.mistakeSound, d.mistakeSound),
     focusMode: oneOf([true, false], value.focusMode, d.focusMode),
     instantFeedback: oneOf(
       [true, false],
@@ -74,4 +85,10 @@ export function parseSettings(value: unknown): Settings | null {
 
 function oneOf<T>(allowed: readonly T[], value: unknown, fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
+}
+
+function percent(value: unknown, fallback: number): number {
+  return typeof value === "number" && value >= 0 && value <= 100
+    ? value
+    : fallback;
 }

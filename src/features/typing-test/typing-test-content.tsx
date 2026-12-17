@@ -23,7 +23,7 @@ import {
   typeInput,
   useSession,
 } from "@/features/typing-test/session-store";
-import { useAudio } from "@/features/typing-test/use-audio";
+import { useKeySounds } from "@/features/sounds/use-key-sounds";
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   easy: "Easy",
@@ -38,10 +38,10 @@ export default function TypingTestContent({
   fullscreen: boolean;
 }) {
   const { session, secondsLeft, result } = useSession();
-  const { difficulty, duration, focusMode, instantFeedback, soundEnabled } =
+  const { difficulty, duration, focusMode, instantFeedback } =
     useSettings();
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const { playCorrectSound, playErrorSound } = useAudio();
+  const { onTyped, ...keyHandlers } = useKeySounds();
 
   const active = session !== null && session.status !== "finished";
   const optionsClass = focusMode && active ? "sr-only" : undefined;
@@ -55,9 +55,8 @@ export default function TypingTestContent({
     typeInput(value);
     const keystrokes = useSession.getState().session?.keystrokes ?? [];
     const last = keystrokes.at(-1);
-    if (!soundEnabled || keystrokes.length === before) return;
-    if (last?.kind === "insert" && !last.correct) playErrorSound();
-    else playCorrectSound();
+    if (keystrokes.length === before) return;
+    onTyped(last?.kind === "insert" && !last.correct);
   };
 
   return (
@@ -133,6 +132,7 @@ export default function TypingTestContent({
         ref={inputRef}
         value={session?.input ?? ""}
         onChange={(event) => handleInput(event.target.value)}
+        {...keyHandlers}
         onPaste={(event) => event.preventDefault()}
         onDrop={(event) => event.preventDefault()}
         className="sr-only"

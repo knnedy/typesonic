@@ -9,7 +9,14 @@ describe("parseSettings", () => {
 
   it("replaces only the invalid fields", () => {
     expect(
-      parseSettings({ duration: 7, theme: "gone", focusMode: true, extra: 1 })
+      parseSettings({
+        duration: 7,
+        theme: "gone",
+        volume: 900,
+        soundPack: "kazoo",
+        focusMode: true,
+        extra: 1,
+      })
     ).toEqual({ ...DEFAULT_SETTINGS, focusMode: true });
   });
 

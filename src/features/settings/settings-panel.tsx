@@ -16,16 +16,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
+  CircleAlert,
+  Play,
   Settings,
   Trash2,
   Palette,
   Keyboard,
-  Bell,
   Eye,
+  Volume2,
   Zap,
 } from "lucide-react";
 import { clearEntries, resetBests } from "@/features/history/history-store";
@@ -34,9 +37,19 @@ import {
   useSettings,
   type KeyboardLayout,
 } from "@/features/settings/settings-store";
+import {
+  SOUND_PACK_IDS,
+  SOUND_PACKS,
+  type SoundPack,
+} from "@/features/sounds/packs";
+import { previewPack } from "@/features/sounds/player";
 import { THEMES, type CardTheme } from "@/features/themes/themes";
 import { motion } from "motion/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+const PACK_LABELS = Object.fromEntries(
+  SOUND_PACK_IDS.map((id) => [id, SOUND_PACKS[id].name])
+) as Record<SoundPack, string>;
 
 const LAYOUT_LABELS: Record<KeyboardLayout, string> = {
   standard: "QWERTY",
@@ -47,7 +60,6 @@ const LAYOUT_LABELS: Record<KeyboardLayout, string> = {
 
 export default function SettingsPanel() {
   const {
-    soundEnabled,
     theme,
     focusMode,
     keyboardLayout,
@@ -104,13 +116,6 @@ export default function SettingsPanel() {
                 title="Test Options"
                 icon={<Zap className="h-4 w-4" />}>
                 <SettingsToggle
-                  id="sound"
-                  label="Sound Effects"
-                  checked={soundEnabled}
-                  onCheckedChange={(on) => updateSettings({ soundEnabled: on })}
-                  icon={<Bell className="h-4 w-4" />}
-                />
-                <SettingsToggle
                   id="focus"
                   label="Focus Mode"
                   checked={focusMode}
@@ -127,6 +132,8 @@ export default function SettingsPanel() {
                   icon={<Zap className="h-4 w-4" />}
                 />
               </SettingsSection>
+
+              <SoundSettings />
 
               <SettingsSection
                 title="Keyboard Layout"
@@ -181,6 +188,80 @@ export default function SettingsPanel() {
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+function SoundSettings() {
+  const { soundEnabled, soundPack, volume, mistakeSound } = useSettings();
+
+  return (
+    <SettingsSection title="Sound" icon={<Volume2 className="h-4 w-4" />}>
+      <SettingsToggle
+        id="sound"
+        label="Key Sounds"
+        checked={soundEnabled}
+        onCheckedChange={(on) => updateSettings({ soundEnabled: on })}
+        icon={<Keyboard className="h-4 w-4" />}
+      />
+      {soundEnabled && (
+        <>
+          <div className="flex items-center gap-2 py-2">
+            <Select
+              value={soundPack}
+              items={PACK_LABELS}
+              onValueChange={(id) => {
+                if (!id) return;
+                updateSettings({ soundPack: id });
+                void previewPack(id).catch(() => {});
+              }}>
+              <SelectTrigger className="w-full" aria-label="Key sound">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SOUND_PACK_IDS.map((id) => (
+                  <SelectItem key={id} value={id}>
+                    {SOUND_PACKS[id].name}
+                    <span className="text-muted-foreground">
+                      {SOUND_PACKS[id].description}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Play a sample"
+              onClick={() => void previewPack(soundPack).catch(() => {})}>
+              <Play />
+            </Button>
+          </div>
+          <div className="flex items-center gap-4 py-2">
+            <span id="volume-label" className="text-sm font-medium">
+              Volume
+            </span>
+            <Slider
+              aria-labelledby="volume-label"
+              value={[volume]}
+              step={5}
+              onValueChange={(value) =>
+                updateSettings({ volume: [value].flat()[0] })
+              }
+              onValueCommitted={() =>
+                void previewPack(soundPack).catch(() => {})
+              }
+            />
+          </div>
+          <SettingsToggle
+            id="mistake-sound"
+            label="Knock on Mistakes"
+            checked={mistakeSound}
+            onCheckedChange={(on) => updateSettings({ mistakeSound: on })}
+            icon={<CircleAlert className="h-4 w-4" />}
+          />
+        </>
+      )}
+    </SettingsSection>
   );
 }
 
