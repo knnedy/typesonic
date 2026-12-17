@@ -2,18 +2,19 @@
 
 ## Status
 
-Stage 0 (baseline) complete on `upgrade/modernize`. Waiting for approval to start Stage 1.
+Stage 1 (upgrades) in progress on `upgrade/modernize`.
 
 ## Done
 
-- Baseline recorded: typecheck, lint and build all pass, no pre-existing failures.
-- Next.js docs index generated in `AGENTS.md` for 15.3.4; the docs it points to are in the git-ignored `.next-docs/`.
+- Stage 0: baseline recorded, no pre-existing failures.
+- Next.js 16.5.3, React 19.3.1, ESLint flat config. `npm run lint` now runs `eslint .` without the vendored skills folders.
+- `AGENTS.md` points at the docs bundled in `node_modules/next/dist/docs`.
 
 ## Next 3 steps
 
-1. Stage 1: Next.js 16 + React 19.3, then regenerate `AGENTS.md` for the new version.
-2. Stage 1: Tailwind 4.3.
-3. Stage 1: Radix to Base UI, starting with button.
+1. Tailwind 4.3.
+2. Radix to Base UI, starting with button.
+3. Remaining packages, one commit per major.
 
 ## Half-done files
 
@@ -30,6 +31,7 @@ None.
 
 ## Decisions
 
+- Cache Components: not enabled. The upgrade codemod's `instant = false` exports were dropped because they need it.
 - Themes: there are 12 including `default`, not 15+. Preserve those 12.
 - shadcn: keep the current look and rewire the existing files. No `base-default` style exists.
 - TypeScript: stay below 6.1, the limit in eslint-config-next 16.5.3.
@@ -42,7 +44,7 @@ None.
 - Multi-line code tests can't be completed: the single-line input can't hold a newline.
 - WPM counts typed words, right or wrong, instead of correct characters / 5.
 - Keyboard layout and instant feedback settings are saved but change nothing.
-- React hydration error #418 on load with saved data. Likely cause: persisted state differs from the server HTML.
+- React hydration error #418 on every load. Likely cause: `TooltipTrigger` in the header wraps a `Button`, so a button sits inside a button. The tooltip migration should fix it.
 - The card theme and next-themes both write localStorage `theme`, so picking a card theme overwrites the light/dark choice.
 
 ## Noticed (fix in Stage 2 or 5)
