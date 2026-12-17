@@ -109,3 +109,11 @@ describe("finishing", () => {
     expect(secondsLeft(session, 99_000)).toBe(26);
   });
 });
+
+it("accepts the curly quotes and hard spaces phones insert", () => {
+  const text = `"it's" ok`;
+  const ready = createSession({ text, durationMs: 1000 });
+  const done = type(ready, "\u201cit\u2019s\u201d\u00a0ok", 0);
+  expect(done.input).toBe(text);
+  expect(done.status).toBe("finished");
+});

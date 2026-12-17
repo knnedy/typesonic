@@ -10,7 +10,7 @@ Date: 2026-12-17. Status: accepted.
 - `src/lib`: helpers that know nothing about the app's features.
 - `src/app`: routes, layouts and metadata only.
 
-Imports point down this list: app, then features, then components, engine and lib. Between features, `typing-test` may use `history`, `settings`, `sounds` and `themes`. `settings` may use `history`, `sounds` and `themes`. `sounds` reads the settings store.
+Imports point down this list: app, then features, then components, engine and lib. Between features, `typing-test` may use `history`, `layouts`, `settings`, `sounds` and `themes`. `settings` may use `history`, `layouts`, `sounds` and `themes`. `sounds` reads the settings store.
 
 ## Consequences
 

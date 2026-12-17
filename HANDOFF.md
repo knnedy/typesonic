@@ -30,12 +30,13 @@ Stage 3 (sounds, feel and correctness) in progress on `upgrade/modernize`.
 - Typing starts the test: no Start button, Tab then Enter for a new test, Escape to end, and a message when the text loses focus. Focus mode hides controls only while typing.
 - Smooth caret that follows the next letter and keeps the next line in view. Only the word being typed re-renders.
 - Time left and live WPM above the text, with a switch to hide WPM.
+- Keyboard layouts: Dvorak, Colemak and Workman remap a US-style keyboard. Accents, IME input and phone punctuation no longer cause false mistakes.
 
 ## Next 3 steps
 
-1. Keyboard layouts and IME.
-2. Playwright smoke tests in the repo.
-3. Stop, summarize Stage 3, and ask before Stage 4.
+1. Playwright smoke tests in the repo.
+2. Stop, summarize Stage 3, and ask before Stage 4.
+3. Issue tracker setup before Stage 4 (`/setup-matt-pocock-skills`).
 
 ## Half-done files
 
@@ -64,9 +65,9 @@ None.
 
 ## Known bugs (fix in Stage 3)
 
-- The keyboard layout setting is saved but changes nothing.
+- None open.
 
 ## Noticed (settle before launch)
 
-- The about page says "Join thousands of users" and advertises keyboard layouts, which don't work yet. Check the first claim or remove it.
+- The about page says "Join thousands of users". Check the claim or remove it.
 - The footer no longer links to a leaderboard, because none exists.

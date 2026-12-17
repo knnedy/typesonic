@@ -44,7 +44,7 @@ export function type(session: Session, value: string, now: number): Session {
   const current = advance(session, now);
   if (current.status === "finished") return current;
 
-  const input = value.replace(/\r\n?/g, "\n").slice(0, current.text.length);
+  const input = plainText(value).slice(0, current.text.length);
   if (input === current.input) return current;
 
   const startedAt = current.startedAt ?? now;
@@ -60,6 +60,15 @@ export function type(session: Session, value: string, now: number): Session {
     ],
   };
   return input.length === current.text.length ? finish(next, now) : next;
+}
+
+/** Phones turn straight quotes into curly ones, which no text here uses. */
+function plainText(value: string): string {
+  return value
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201c\u201d]/g, '"')
+    .replace(/\u00a0/g, " ");
 }
 
 /** Finishes the session if its time is up; otherwise returns it unchanged. */

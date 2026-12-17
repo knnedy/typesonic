@@ -36,8 +36,8 @@ import { clearEntries, resetBests } from "@/features/history/history-store";
 import {
   updateSettings,
   useSettings,
-  type KeyboardLayout,
 } from "@/features/settings/settings-store";
+import { KEYBOARD_LAYOUTS } from "@/features/layouts/layouts";
 import {
   SOUND_PACK_IDS,
   SOUND_PACKS,
@@ -51,13 +51,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 const PACK_LABELS = Object.fromEntries(
   SOUND_PACK_IDS.map((id) => [id, SOUND_PACKS[id].name])
 ) as Record<SoundPack, string>;
-
-const LAYOUT_LABELS: Record<KeyboardLayout, string> = {
-  standard: "QWERTY",
-  dvorak: "Dvorak",
-  colemak: "Colemak",
-  workman: "Workman",
-};
 
 export default function SettingsPanel() {
   const {
@@ -149,21 +142,27 @@ export default function SettingsPanel() {
                 icon={<Keyboard className="h-4 w-4" />}>
                 <Select
                   value={keyboardLayout}
-                  items={LAYOUT_LABELS}
+                  items={KEYBOARD_LAYOUTS}
                   onValueChange={(value) =>
                     value && updateSettings({ keyboardLayout: value })
                   }>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select layout" />
+                  <SelectTrigger
+                    className="w-full"
+                    aria-label="Keyboard layout">
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(LAYOUT_LABELS).map(([value, label]) => (
+                    {Object.entries(KEYBOARD_LAYOUTS).map(([value, label]) => (
                       <SelectItem key={value} value={value}>
                         {label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Practise another layout without changing your system. Expects
+                  a US-style keyboard.
+                </p>
               </SettingsSection>
 
               <SettingsSection

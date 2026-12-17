@@ -5,8 +5,11 @@ import { useReducedMotion } from "motion/react";
 import Confetti from "react-confetti";
 import { Card } from "@/components/ui/card";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { remapKey } from "@/features/layouts/layouts";
 import { useSettings } from "@/features/settings/settings-store";
+import { soundKeyDown } from "@/features/sounds/key-sounds";
 import { THEMES } from "@/features/themes/themes";
+import { enterCharacter } from "@/features/typing-test/enter-text";
 import {
   discardTest,
   startTest,
@@ -56,9 +59,18 @@ export default function TypingTest() {
         return;
       }
       const onControl = event.target !== document.body;
-      if (!inInput && status !== "finished" && startsTyping(event, onControl)) {
+      if (status === "finished" || !startsTyping(event, onControl && !inInput)) {
+        return;
+      }
+      if (!inInput) {
         // Focus moves before the browser inserts the character.
         focusInput();
+        soundKeyDown(event);
+      }
+      const char = remapKey(useSettings.getState().keyboardLayout, event);
+      if (char !== null) {
+        event.preventDefault();
+        enterCharacter(char);
       }
     };
     document.addEventListener("keydown", handleKey);

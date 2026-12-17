@@ -1,4 +1,9 @@
-import { useState, type RefObject, type SyntheticEvent } from "react";
+import {
+  useState,
+  type ChangeEvent,
+  type RefObject,
+  type SyntheticEvent,
+} from "react";
 import { Award, Clock } from "lucide-react";
 import { hiddenWhen } from "@/features/typing-test/focus-mode";
 import { PromptText } from "@/features/typing-test/prompt-text";
@@ -18,8 +23,9 @@ import {
   updateSettings,
   useSettings,
 } from "@/features/settings/settings-store";
-import { typeInput, useSession } from "@/features/typing-test/session-store";
-import { useKeySounds } from "@/features/sounds/use-key-sounds";
+import { enterText } from "@/features/typing-test/enter-text";
+import { useSession } from "@/features/typing-test/session-store";
+import { soundKeyDown, soundKeyUp, useSoundPack } from "@/features/sounds/key-sounds";
 import { cn } from "@/lib/utils";
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
@@ -46,20 +52,25 @@ export default function TypingTestContent({
   const { difficulty, duration, focusMode, instantFeedback, showLiveWpm } =
     useSettings();
   const [focused, setFocused] = useState(false);
-  const { onTyped, onKeyDown, onKeyUp } = useKeySounds();
+  const [draft, setDraft] = useState<string | null>(null);
+  useSoundPack();
 
   const running = session?.status === "running";
   const finished = session?.status === "finished";
   const paused = session !== null && !finished && !focused;
   const optionsClass = hiddenWhen(focusMode && running);
 
-  const handleInput = (value: string) => {
-    const before = session?.keystrokes.length ?? 0;
-    typeInput(value);
-    const keystrokes = useSession.getState().session?.keystrokes ?? [];
-    const last = keystrokes.at(-1);
-    if (keystrokes.length === before) return;
-    onTyped(last?.kind === "insert" && !last.correct);
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    const { value } = event.target;
+    const composing = (event.nativeEvent as InputEvent).isComposing;
+    // Wait for half-finished accents and IME text. Plain letters count at
+    // once, because Android keyboards compose every word.
+    if (composing && /[^\x00-\x7f]/.test(value)) {
+      setDraft(value);
+      return;
+    }
+    setDraft(null);
+    enterText(value);
   };
 
   return (
@@ -168,11 +179,15 @@ export default function TypingTestContent({
         {/* Covers the text, so a click or tap anywhere on it starts typing. */}
         <textarea
           ref={inputRef}
-          value={session?.input ?? ""}
+          value={draft ?? session?.input ?? ""}
           readOnly={!session || finished}
-          onChange={(event) => handleInput(event.target.value)}
-          onKeyDown={finished ? undefined : onKeyDown}
-          onKeyUp={onKeyUp}
+          onChange={handleChange}
+          onCompositionEnd={(event) => {
+            setDraft(null);
+            enterText(event.currentTarget.value);
+          }}
+          onKeyDown={finished ? undefined : soundKeyDown}
+          onKeyUp={soundKeyUp}
           onSelect={keepCaretAtEnd}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}

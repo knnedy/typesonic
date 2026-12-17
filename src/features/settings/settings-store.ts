@@ -1,21 +1,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DIFFICULTIES, type Difficulty } from "@/engine";
+import { KEYBOARD_LAYOUTS, type KeyboardLayout } from "@/features/layouts/layouts";
 import { SOUND_PACK_IDS, type SoundPack } from "@/features/sounds/packs";
 import { THEMES, type CardTheme } from "@/features/themes/themes";
 import { createStorage, isRecord } from "@/lib/storage";
 
 export const DURATIONS = [15, 30, 60, 120] as const;
-export const KEYBOARD_LAYOUTS = [
-  "standard",
-  "dvorak",
-  "colemak",
-  "workman",
-] as const;
-
 export type Duration = (typeof DURATIONS)[number];
-export type KeyboardLayout = (typeof KEYBOARD_LAYOUTS)[number];
-
 export type Settings = {
   difficulty: Difficulty;
   /** Seconds. */
@@ -78,7 +70,7 @@ export function parseSettings(value: unknown): Settings | null {
       d.instantFeedback
     ),
     keyboardLayout: oneOf(
-      KEYBOARD_LAYOUTS,
+      Object.keys(KEYBOARD_LAYOUTS) as KeyboardLayout[],
       value.keyboardLayout,
       d.keyboardLayout
     ),
