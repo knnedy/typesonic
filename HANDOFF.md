@@ -11,13 +11,14 @@ Stage 1 (upgrades) in progress on `upgrade/modernize`.
 - Tailwind 4.3.5. All screenshots match the baseline.
 - `AGENTS.md` points at the docs bundled in `node_modules/next/dist/docs`.
 - Fixed along the way: the React hydration error #418, caused by buttons nested inside tooltip triggers.
-- Radix to Base UI (13 of 13): button, badge, label, separator, progress, switch, toggle, toggle-group, tabs, scroll-area, tooltip, sheet, select. Reports are in `.migration/`.
+- Radix to Base UI: all 13 wrappers migrated and the Radix packages removed. Reports are in `.migration/`.
+- Minor and patch updates applied. `npm audit` reports 0 vulnerabilities. The new Geist version redraws letter shapes slightly; layout is unchanged.
 
 ## Next 3 steps
 
-1. Remove the Radix packages.
-2. Remove the Radix packages.
-3. Remaining packages, one commit per major.
+1. Major updates, one per commit: lucide-react, motion, TypeScript 6.0, ESLint 10.
+2. Stop for approval.
+3. Plan Stage 2 (architecture).
 
 ## Half-done files
 
@@ -36,7 +37,7 @@ None.
 
 - Cache Components: not enabled. The upgrade codemod's `instant = false` exports were dropped because they need it.
 - Themes: there are 12 including `default`, not 15+. Preserve those 12.
-- shadcn: keep the current look and rewire the existing files. No `base-default` style exists.
+- shadcn: keep the current look and rewire the existing files. No `base-default` style exists. `shadcn add` will still deliver Radix components while `components.json` says `default`.
 - TypeScript: stay below 6.1, the limit in eslint-config-next 16.5.3.
 
 ## Known bugs (fix in Stage 3)
