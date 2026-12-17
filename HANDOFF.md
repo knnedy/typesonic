@@ -2,7 +2,7 @@
 
 ## Status
 
-Stage 1 (upgrades) complete on `upgrade/modernize`. Waiting for approval to plan Stage 2.
+Stage 2 (architecture) in progress on `upgrade/modernize`.
 
 ## Done
 
@@ -18,12 +18,13 @@ Stage 1 (upgrades) complete on `upgrade/modernize`. Waiting for approval to plan
 - TypeScript 6.0.3, pinned with `~` because the lint config needs a version below 6.1.
 - @types/node 26, matching the installed Node.
 - shadcn switched to `base-nova` and all 16 components reinstalled from stock. `cn` now comes from shadcn's `cn` package, and `tw-animate-css` replaced `tailwindcss-animate`.
+- Stage 2: vitest added (`npm test`), plus a `npm run typecheck` script.
 
 ## Next 3 steps
 
-1. Get approval for the Stage 2 (architecture) plan.
-2. Add vitest and cover the typing logic before moving it.
-3. Extract the typing engine into pure functions.
+1. Pure typing engine in `src/engine`.
+2. Versioned storage, then session, settings and history stores.
+3. Connect the UI and delete the old store.
 
 ## Half-done files
 
