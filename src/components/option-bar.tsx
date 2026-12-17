@@ -130,7 +130,11 @@ export function BarSelect<K extends string>({
         <SelectValue />
         <ChevronDown className="opacity-60" />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent
+        alignItemWithTrigger={false}
+        align="start"
+        sideOffset={8}
+        className="w-auto min-w-44 rounded-xl p-1">
         {(Object.entries(options) as [K, string][]).map(([key, name]) => (
           <SelectItem key={key} value={key}>
             {name}

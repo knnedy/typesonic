@@ -12,8 +12,8 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-md text-[15px] font-semibold tracking-tight">
-          <Mark />
+          className="flex items-center gap-2.5 rounded-md text-lg font-semibold tracking-tight">
+          <Mark className="size-6" />
           TypeSonic
         </Link>
         <nav aria-label="Main" className="flex items-center gap-0.5">

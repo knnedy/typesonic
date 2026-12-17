@@ -131,6 +131,10 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    /* Thin and quiet, in the theme's colours. */
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent)
+      transparent;
   }
   body {
     @apply bg-background text-foreground;
