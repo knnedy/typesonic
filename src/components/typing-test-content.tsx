@@ -17,6 +17,13 @@ import {
 import { useAudio } from "@/hooks/use-audio";
 import { useTypingTestStore } from "@/store/useTypingTestStore";
 
+const DIFFICULTY_LABELS: Record<TextDifficulty, string> = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+  code: "Code",
+};
+
 export default function TypingTestContent() {
   const {
     text,
@@ -110,16 +117,18 @@ export default function TypingTestContent() {
       <div className={`${focusMode && testActive ? "sr-only" : ""}`}>
         <Select
           value={difficulty}
-          onValueChange={(value) => changeDifficulty(value as TextDifficulty)}
+          items={DIFFICULTY_LABELS}
+          onValueChange={(value) => value && changeDifficulty(value)}
           disabled={testActive}>
           <SelectTrigger>
             <SelectValue placeholder="Select difficulty" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="easy">Easy</SelectItem>
-            <SelectItem value="medium">Medium</SelectItem>
-            <SelectItem value="hard">Hard</SelectItem>
-            <SelectItem value="code">Code</SelectItem>
+            {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

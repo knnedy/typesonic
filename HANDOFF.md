@@ -11,11 +11,11 @@ Stage 1 (upgrades) in progress on `upgrade/modernize`.
 - Tailwind 4.3.5. All screenshots match the baseline.
 - `AGENTS.md` points at the docs bundled in `node_modules/next/dist/docs`.
 - Fixed along the way: the React hydration error #418, caused by buttons nested inside tooltip triggers.
-- Radix to Base UI (12 of 13): button, badge, label, separator, progress, switch, toggle, toggle-group, tabs, scroll-area, tooltip, sheet. Reports are in `.migration/`.
+- Radix to Base UI (13 of 13): button, badge, label, separator, progress, switch, toggle, toggle-group, tabs, scroll-area, tooltip, sheet, select. Reports are in `.migration/`.
 
 ## Next 3 steps
 
-1. Radix to Base UI, one component per commit. Next: select.
+1. Remove the Radix packages.
 2. Remove the Radix packages.
 3. Remaining packages, one commit per major.
 

@@ -35,6 +35,13 @@ import { useTypingTestStore } from "@/store/useTypingTestStore";
 import { motion } from "motion/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
+const LAYOUT_LABELS: Record<KeyboardLayout, string> = {
+  standard: "QWERTY",
+  dvorak: "Dvorak",
+  colemak: "Colemak",
+  workman: "Workman",
+};
+
 export default function SettingsPanel() {
   const {
     soundEnabled,
@@ -130,17 +137,17 @@ export default function SettingsPanel() {
                 icon={<Keyboard className="h-4 w-4" />}>
                 <Select
                   value={keyboardLayout}
-                  onValueChange={(value) =>
-                    setKeyboardLayout(value as KeyboardLayout)
-                  }>
+                  items={LAYOUT_LABELS}
+                  onValueChange={(value) => value && setKeyboardLayout(value)}>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select layout" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="standard">QWERTY</SelectItem>
-                    <SelectItem value="dvorak">Dvorak</SelectItem>
-                    <SelectItem value="colemak">Colemak</SelectItem>
-                    <SelectItem value="workman">Workman</SelectItem>
+                    {Object.entries(LAYOUT_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </SettingsSection>
