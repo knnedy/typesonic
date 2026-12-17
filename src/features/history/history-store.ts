@@ -1,0 +1,116 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { DIFFICULTIES, type Difficulty, type Metrics } from "@/engine";
+import { createStorage, isRecord } from "@/lib/storage";
+
+export const MAX_ENTRIES = 500;
+
+export type Mode = { difficulty: Difficulty; duration: number };
+
+export type HistoryEntry = Mode &
+  Metrics & {
+    id: string;
+    /** ISO 8601. */
+    date: string;
+  };
+
+type HistoryState = {
+  /** Newest first. */
+  entries: HistoryEntry[];
+  /** Best WPM per mode, kept even when its entry is deleted. */
+  bests: Record<string, number>;
+  /** New personal bests in a row. */
+  streak: number;
+};
+
+export type Recorded = { isNewBest: boolean; previousBest: number | null };
+
+const EMPTY: HistoryState = { entries: [], bests: {}, streak: 0 };
+
+export const useHistory = create<HistoryState>()(
+  persist(() => EMPTY, {
+    name: "typesonic:history",
+    version: 1,
+    storage: createStorage(parseHistory),
+  })
+);
+
+const modeKey = (mode: Mode) => `${mode.difficulty}-${mode.duration}`;
+
+/** Saves a result. Tests that were stopped early never set a personal best. */
+export function recordResult(
+  metrics: Metrics,
+  mode: Mode,
+  options: { completed: boolean }
+): Recorded {
+  const { entries, bests, streak } = useHistory.getState();
+  const key = modeKey(mode);
+  const previousBest = bests[key] ?? null;
+  const isNewBest = options.completed && metrics.wpm > (previousBest ?? 0);
+
+  const entry: HistoryEntry = {
+    ...metrics,
+    difficulty: mode.difficulty,
+    duration: mode.duration,
+    id: crypto.randomUUID(),
+    date: new Date().toISOString(),
+  };
+  useHistory.setState({
+    entries: [entry, ...entries].slice(0, MAX_ENTRIES),
+    bests: isNewBest ? { ...bests, [key]: metrics.wpm } : bests,
+    streak: isNewBest ? streak + 1 : options.completed ? 0 : streak,
+  });
+  return { isNewBest, previousBest };
+}
+
+export function deleteEntry(id: string) {
+  useHistory.setState(({ entries }) => ({
+    entries: entries.filter((entry) => entry.id !== id),
+  }));
+}
+
+export function clearEntries() {
+  useHistory.setState({ entries: [] });
+}
+
+export function resetBests() {
+  useHistory.setState({ bests: {}, streak: 0 });
+}
+
+/** Drops damaged entries and keeps the rest. */
+export function parseHistory(value: unknown): HistoryState | null {
+  if (!isRecord(value)) return null;
+  const bests = isRecord(value.bests) ? Object.entries(value.bests) : [];
+  return {
+    entries: Array.isArray(value.entries)
+      ? value.entries.filter(isEntry).slice(0, MAX_ENTRIES)
+      : [],
+    bests: Object.fromEntries(
+      bests.filter((best): best is [string, number] => isNumber(best[1]))
+    ),
+    streak: isNumber(value.streak) ? value.streak : 0,
+  };
+}
+
+const isNumber = (value: unknown): value is number => Number.isFinite(value);
+
+function isEntry(value: unknown): value is HistoryEntry {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.date === "string" &&
+    !Number.isNaN(Date.parse(value.date)) &&
+    DIFFICULTIES.includes(value.difficulty as Difficulty) &&
+    [
+      value.duration,
+      value.wpm,
+      value.rawWpm,
+      value.accuracy,
+      value.errors,
+      value.mistakes,
+      value.correctWords,
+      value.elapsedMs,
+    ].every(isNumber) &&
+    (value.consistency === null || isNumber(value.consistency))
+  );
+}

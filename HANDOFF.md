@@ -20,12 +20,13 @@ Stage 2 (architecture) in progress on `upgrade/modernize`.
 - shadcn switched to `base-nova` and all 16 components reinstalled from stock. `cn` now comes from shadcn's `cn` package, and `tw-animate-css` replaced `tailwindcss-animate`.
 - Stage 2: vitest added (`npm test`), plus a `npm run typecheck` script.
 - Stage 2: typing engine in `src/engine`, written test-first. Practice texts cleaned of characters a keyboard can't type. See `docs/adr/0001`.
+- Stage 2: safe versioned storage, plus session, settings and history stores. Not connected to the UI yet. See `docs/adr/0002`.
 
 ## Next 3 steps
 
-1. Versioned storage, then session, settings and history stores.
-2. Connect the UI and delete the old store.
-3. Move files into the feature-based tree.
+1. Connect the UI and delete the old store.
+2. Move files into the feature-based tree.
+3. Next.js conventions and routes.
 
 ## Half-done files
 
