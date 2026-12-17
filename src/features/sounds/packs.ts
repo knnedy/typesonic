@@ -1,10 +1,8 @@
 export const SOUND_PACKS = {
   cream: { name: "Cream", description: "Deep and muted" },
-  topre: { name: "Topre", description: "Soft and rounded" },
   alpaca: { name: "Alpaca", description: "Smooth and quiet" },
   holypanda: { name: "Holy Panda", description: "Full, tactile thock" },
   boxnavy: { name: "Box Navy", description: "Sharp and clicky" },
-  buckling: { name: "Buckling Spring", description: "Classic typewriter feel" },
 } as const;
 
 export type SoundPack = keyof typeof SOUND_PACKS;

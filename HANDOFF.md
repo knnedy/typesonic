@@ -24,14 +24,15 @@ Stage 3 (sounds, feel and correctness) in progress on `upgrade/modernize`.
 - Stage 2: the UI runs on the new engine and stores, and the old store is deleted. This fixed early finishes not being saved, the double-speed timer, the stuck test after a reload, multi-line code tests, WPM scoring, the theme key conflict, the instant feedback setting and history order.
 - Stage 2: files moved into the feature-based tree. See `docs/adr/0003`.
 - Stage 2: `/` opens the test, `/about` has the marketing content. Shared header and footer, error and not-found pages, share image, metadata, and Geist Sans for text with Geist Mono for the prompt.
-- Stage 3: recorded key sounds with six packs, press and release sounds, volume and a mistake knock. See `docs/adr/0004`.
+- Stage 3: recorded key sounds with four packs (Cream is the default; Topre and Buckling Spring were dropped after user feedback), press and release sounds, volume and a mistake knock. See `docs/adr/0004`.
 - Switched from npm to pnpm.
+- Sound packs settled with the user.
 
 ## Next 3 steps
 
-1. Get the user's feedback on the sound packs.
-2. Typing feel: type to start, shortcuts, smooth caret, focus handling, live WPM.
-3. Keyboard layouts and IME, then Playwright smoke tests.
+1. Typing feel: type to start, shortcuts, smooth caret, focus handling, live WPM.
+2. Keyboard layouts and IME.
+3. Playwright smoke tests in the repo.
 
 ## Half-done files
 
