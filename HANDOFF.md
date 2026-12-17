@@ -8,12 +8,13 @@ Stage 1 (upgrades) in progress on `upgrade/modernize`.
 
 - Stage 0: baseline recorded, no pre-existing failures.
 - Next.js 16.5.3, React 19.3.1, ESLint flat config. `npm run lint` now runs `eslint .` without the vendored skills folders.
+- Tailwind 4.3.5. All screenshots match the baseline.
 - `AGENTS.md` points at the docs bundled in `node_modules/next/dist/docs`.
 
 ## Next 3 steps
 
-1. Tailwind 4.3.
-2. Radix to Base UI, starting with button.
+1. Radix to Base UI, one component per commit, starting with button.
+2. Remove the Radix packages.
 3. Remaining packages, one commit per major.
 
 ## Half-done files
