@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
+import { DataTable } from "@/components/data-table";
 import { LineChart } from "@/components/line-chart";
 import { Stat } from "@/components/stat";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -14,14 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useContentLabel } from "@/features/content/texts-store";
 import { KeyboardHeatmap } from "./keyboard-heatmap";
 import { deleteEntry, useHistory, type HistoryEntry } from "./history-store";
@@ -213,61 +206,48 @@ function TestList({ entries }: { entries: HistoryEntry[] }) {
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Tests</h2>
-      <Table className="tabular-nums">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead>Content</TableHead>
-            <TableHead className="text-right">WPM</TableHead>
-            <TableHead className="text-right">Raw</TableHead>
-            <TableHead className="text-right">Accuracy</TableHead>
-            <TableHead className="text-right">Consistency</TableHead>
-            <TableHead className="text-right">Length</TableHead>
-            <TableHead>
-              <span className="sr-only">Delete</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {entries.slice(0, count).map((entry) => {
-            const date = format(new Date(entry.date), "MMM d, yyyy HH:mm");
-            return (
-              <TableRow key={entry.id}>
-                <TableCell>{date}</TableCell>
-                <TableCell>{contentLabel(entry.content)}</TableCell>
-                <TableCell className="text-right font-semibold">
-                  {Math.round(entry.wpm)}
-                </TableCell>
-                <TableCell className="text-right">
-                  {Math.round(entry.rawWpm)}
-                </TableCell>
-                <TableCell className="text-right">
-                  {Math.round(entry.accuracy)}%
-                </TableCell>
-                <TableCell className="text-right">
-                  {entry.consistency === null
-                    ? "–"
-                    : `${Math.round(entry.consistency)}%`}
-                </TableCell>
-                <TableCell className="text-right">
-                  {ranToTheEnd(entry)
-                    ? `${entry.duration}s`
-                    : `${Math.round(entry.elapsedMs / 1000)} of ${entry.duration}s`}
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Delete the test from ${date}`}
-                    onClick={() => deleteEntry(entry.id)}>
-                    <Trash2 />
-                  </Button>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+      <DataTable
+        columns={[
+          { name: "Date" },
+          { name: "Content" },
+          { name: "WPM", numeric: true },
+          { name: "Raw", numeric: true, wide: true },
+          { name: "Accuracy", numeric: true },
+          { name: "Consistency", numeric: true, wide: true },
+          { name: "Length", numeric: true },
+          { name: "Delete", hidden: true },
+        ]}
+        rows={entries.slice(0, count).map((entry) => {
+          const date = format(new Date(entry.date), "MMM d, yyyy HH:mm");
+          return {
+            key: entry.id,
+            cells: [
+              date,
+              contentLabel(entry.content),
+              <span key="wpm" className="font-semibold">
+                {Math.round(entry.wpm)}
+              </span>,
+              Math.round(entry.rawWpm),
+              `${Math.round(entry.accuracy)}%`,
+              entry.consistency === null
+                ? "–"
+                : `${Math.round(entry.consistency)}%`,
+              ranToTheEnd(entry)
+                ? `${entry.duration}s`
+                : `${Math.round(entry.elapsedMs / 1000)} of ${entry.duration}s`,
+              <Button
+                key="delete"
+                variant="ghost"
+                size="icon-sm"
+                className="-my-1.5 align-middle text-muted-foreground hover:text-destructive"
+                aria-label={`Delete the test from ${date}`}
+                onClick={() => deleteEntry(entry.id)}>
+                <Trash2 />
+              </Button>,
+            ],
+          };
+        })}
+      />
       {entries.length > count && (
         <Button variant="outline" onClick={() => setCount(count + PAGE)}>
           Show more
@@ -286,31 +266,26 @@ function Bests({ bests }: { bests: Record<string, number> }) {
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-semibold">Personal bests</h2>
-      <Table className="w-auto tabular-nums">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Content</TableHead>
-            <TableHead className="text-right">Length</TableHead>
-            <TableHead className="text-right">WPM</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map(([kind, wpm]) => {
-            const split = kind.lastIndexOf("-");
-            return (
-              <TableRow key={kind}>
-                <TableCell>{contentLabel(kind.slice(0, split))}</TableCell>
-                <TableCell className="text-right">
-                  {kind.slice(split + 1)}s
-                </TableCell>
-                <TableCell className="text-right font-semibold">
-                  {Math.round(wpm)}
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+      <DataTable
+        columns={[
+          { name: "Content" },
+          { name: "Length", numeric: true },
+          { name: "WPM", numeric: true },
+        ]}
+        rows={rows.map(([kind, wpm]) => {
+          const split = kind.lastIndexOf("-");
+          return {
+            key: kind,
+            cells: [
+              contentLabel(kind.slice(0, split)),
+              `${kind.slice(split + 1)}s`,
+              <span key="wpm" className="font-semibold">
+                {Math.round(wpm)}
+              </span>,
+            ],
+          };
+        })}
+      />
     </section>
   );
 }

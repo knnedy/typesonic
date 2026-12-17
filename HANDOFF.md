@@ -40,11 +40,12 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Quotes and your own texts: two new modes. See `docs/adr/0005` and `docs/adr/0007`.
 - Redesign started: PRODUCT.md written; new typing screen (calm page, sonic violet, live keystroke waveform, results in place, page steps back while typing).
 - Option bar: every test option in one slim row; charts switch to a readable table.
+- History tables share one full-width style; the first key only wakes blurred text.
 
 ## Next 3 steps
 
 1. Settings panel and themes: fewer themes, each a complete look.
-2. History and About pages in the new style.
+2. About, 404 and error pages in the new style.
 3. Three logo ideas, then favicon and app icons.
 
 ## Half-done files

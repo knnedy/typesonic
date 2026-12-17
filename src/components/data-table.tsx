@@ -1,7 +1,13 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type Column = { name: string; numeric?: boolean };
+/** `hidden` keeps the name for screen readers only; `wide` columns skip phones. */
+export type Column = {
+  name: string;
+  numeric?: boolean;
+  hidden?: boolean;
+  wide?: boolean;
+};
 
 /** A plain, readable table: quiet headers, hairline rows, aligned numbers. */
 export function DataTable({
@@ -17,7 +23,7 @@ export function DataTable({
 }) {
   return (
     <div
-      className={cn("overflow-auto [scrollbar-width:thin]", className)}
+      className={cn("overflow-auto", className)}
       style={style}>
       <table className="w-full text-sm tabular-nums">
         <thead className="sticky top-0 bg-background">
@@ -28,9 +34,14 @@ export function DataTable({
                 scope="col"
                 className={cn(
                   "border-b px-3 pt-1 pb-2 text-xs font-medium whitespace-nowrap text-muted-foreground first:pl-0 last:pr-0",
-                  column.numeric ? "text-right" : "text-left"
+                  column.numeric ? "text-right" : "text-left",
+                  column.wide && "max-sm:hidden"
                 )}>
-                {column.name}
+                {column.hidden ? (
+                  <span className="sr-only">{column.name}</span>
+                ) : (
+                  column.name
+                )}
               </th>
             ))}
           </tr>
@@ -44,8 +55,9 @@ export function DataTable({
                 <td
                   key={i}
                   className={cn(
-                    "px-3 py-2 whitespace-nowrap first:pl-0 last:pr-0",
-                    columns[i].numeric && "text-right"
+                    "px-3 py-2 align-middle whitespace-nowrap first:pl-0 last:pr-0",
+                    columns[i].numeric && "text-right",
+                    columns[i].wide && "max-sm:hidden"
                   )}>
                   {cell}
                 </td>

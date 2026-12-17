@@ -147,7 +147,7 @@ function KeyTable({ keys }: { keys: Key[] }) {
   );
   return (
     <DataTable
-      className="max-h-80 max-w-2xl"
+      className="max-h-96"
       columns={[
         { name: "Key" },
         { name: "Accuracy", numeric: true },
