@@ -1,11 +1,10 @@
 import { Trophy } from "lucide-react";
 import { LineChart } from "@/components/line-chart";
-import { Stat } from "@/components/stat";
-import { CardContent } from "@/components/ui/card";
 import type { Source } from "@/features/content/deck";
 import { useSession, type Result } from "@/features/typing-test/session-store";
+import { cn } from "@/lib/utils";
 
-export function Results() {
+export function Results({ className }: { className?: string }) {
   const result = useSession((s) => s.result);
 
   return (
@@ -15,19 +14,50 @@ export function Results() {
           `Test finished. ${Math.round(result.wpm)} words per minute, ${Math.round(result.accuracy)}% accuracy.`}
       </p>
       {result && (
-        <CardContent className="pb-4">
-          <section className="space-y-6 rounded-lg border bg-background p-4 text-foreground sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-semibold">Results</h2>
-              <BestNote result={result} />
+        <section
+          aria-labelledby="results-heading"
+          className={cn(
+            "animate-in duration-500 ease-out fade-in slide-in-from-bottom-2 motion-reduce:animate-none",
+            className
+          )}>
+          <h2 id="results-heading" className="sr-only">
+            Results
+          </h2>
+          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
+            <Headline result={result} />
+            <Details result={result} />
+          </div>
+          {result.timeline.length > 1 && (
+            <div className="mt-12">
+              <SpeedChart result={result} />
             </div>
-            <Numbers result={result} />
-            {result.timeline.length > 1 && <SpeedChart result={result} />}
-            <Sources sources={result.sources} />
-          </section>
-        </CardContent>
+          )}
+          <Sources sources={result.sources} />
+        </section>
       )}
     </>
+  );
+}
+
+function Headline({ result }: { result: Result }) {
+  return (
+    <div>
+      <div className="flex items-end gap-10">
+        <p className="flex items-baseline gap-2">
+          <span className="text-[clamp(4.5rem,11vw,7.5rem)] leading-[0.85] font-semibold tracking-[-0.04em] text-sonic tabular-nums">
+            {Math.round(result.wpm)}
+          </span>
+          <span className="text-lg font-medium text-muted-foreground">wpm</span>
+        </p>
+        <p className="flex items-baseline gap-1.5">
+          <span className="text-[clamp(2.5rem,5vw,3.5rem)] leading-[0.9] font-semibold tracking-[-0.03em] tabular-nums">
+            {Math.round(result.accuracy)}%
+          </span>
+          <span className="text-sm text-muted-foreground">accuracy</span>
+        </p>
+      </div>
+      <BestNote result={result} />
+    </div>
   );
 }
 
@@ -35,52 +65,49 @@ function BestNote({ result }: { result: Result }) {
   const { wpm, isNewBest, previousBest } = result;
   if (isNewBest) {
     return (
-      <p className="flex items-center gap-1.5 text-sm font-medium">
-        <Trophy className="size-4 text-amber-500" />
+      <p className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-sonic/12 px-3 py-1 text-sm font-medium text-sonic">
+        <Trophy className="size-3.5" />
         New personal best
-        {previousBest !== null && `, up from ${Math.round(previousBest)} WPM`}
+        {previousBest !== null && `, up from ${Math.round(previousBest)}`}
       </p>
     );
   }
   if (previousBest === null) return null;
   const away = Math.round(previousBest - wpm);
   return (
-    <p className="text-sm text-muted-foreground">
-      Personal best {Math.round(previousBest)} WPM
+    <p className="mt-5 text-sm text-muted-foreground">
+      Personal best {Math.round(previousBest)} wpm
       {away > 0 && `, ${away} away`}
     </p>
   );
 }
 
-function Numbers({ result }: { result: Result }) {
+function Details({ result }: { result: Result }) {
+  const rows: [string, string, string][] = [
+    ["Raw WPM", `${Math.round(result.rawWpm)}`, "Mistakes included"],
+    [
+      "Consistency",
+      result.consistency === null ? "–" : `${Math.round(result.consistency)}%`,
+      "How even your speed was",
+    ],
+    ["Mistakes", `${result.mistakes}`, `${result.errors} not corrected`],
+    [
+      "Time",
+      `${Math.round(result.elapsedMs / 1000)}s`,
+      `${result.correctWords} correct words`,
+    ],
+  ];
   return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
-      <Stat label="WPM" value={Math.round(result.wpm)} />
-      <Stat label="Accuracy" value={`${Math.round(result.accuracy)}%`} />
-      <Stat
-        label="Raw WPM"
-        value={Math.round(result.rawWpm)}
-        detail="Mistakes included"
-      />
-      <Stat
-        label="Consistency"
-        value={
-          result.consistency === null
-            ? "–"
-            : `${Math.round(result.consistency)}%`
-        }
-        detail="How even your speed was"
-      />
-      <Stat
-        label="Mistakes"
-        value={result.mistakes}
-        detail={`${result.errors} not corrected`}
-      />
-      <Stat
-        label="Time"
-        value={`${Math.round(result.elapsedMs / 1000)}s`}
-        detail={`${result.correctWords} correct words`}
-      />
+    <dl className="grid grid-cols-2 gap-x-10 gap-y-5 sm:grid-cols-4">
+      {rows.map(([label, value, detail]) => (
+        <div key={label} title={detail}>
+          <dt className="text-sm text-muted-foreground">{label}</dt>
+          <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
+            {value}
+          </dd>
+          <dd className="sr-only">{detail}</dd>
+        </div>
+      ))}
     </dl>
   );
 }
@@ -118,7 +145,7 @@ function SpeedChart({ result: { timeline } }: { result: Result }) {
 function Sources({ sources }: { sources: Source[] }) {
   if (sources.length === 0) return null;
   return (
-    <p className="text-sm text-muted-foreground">
+    <p className="mt-8 text-sm text-muted-foreground">
       From{" "}
       {sources.map(({ title, by, url, license }, i) => (
         <span key={url}>
@@ -127,7 +154,7 @@ function Sources({ sources }: { sources: Source[] }) {
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="underline underline-offset-4 hover:text-foreground">
+            className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
             {title}
           </a>{" "}
           by {by} ({license})

@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Set on <html> while a test runs, so everything but the text can step back */
+@custom-variant typing (&:where([data-typing] *));
 
 @theme {
   --font-sans: var(--font-geist-sans);
@@ -10,86 +12,80 @@
 }
 
 :root {
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.871 0.006 286.286);
+  --background: #f7f7f8;
+  --foreground: #0b0b0c;
+  --card: #ffffff;
+  --card-foreground: #0b0b0c;
+  --popover: #ffffff;
+  --popover-foreground: #0b0b0c;
+  --primary: #0b0b0c;
+  --primary-foreground: #fafafa;
+  --secondary: #ececef;
+  --secondary-foreground: #0b0b0c;
+  --muted: #ececef;
+  --muted-foreground: #64646c;
+  --accent: #ececef;
+  --accent-foreground: #0b0b0c;
+  --destructive: #dc3c3d;
+  --destructive-foreground: #dc3c3d;
+  --border: #e2e2e6;
+  --input: #d9d9de;
+  --ring: #6e56ff;
+  /* The brand colour: caret, speed and your own data */
+  --sonic: #6e56ff;
+  /* Text still to type, mistakes, and the ghost of your best */
+  --untyped: #8a8a93;
+  --mistake: #dc3c3d;
+  --ghost: #0f9488;
   /* 1 main series, 2 context series, 3 mistakes */
-  --chart-1: #257de0;
-  --chart-2: #9c9c9c;
+  --chart-1: #6e56ff;
+  --chart-2: #a3a3ab;
   --chart-3: #dc3c3d;
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --chart-4: #0f9488;
+  --chart-5: #d97706;
   /* One hue from good to bad; flipped in dark so bad always stands out */
-  --heat-1: #cce3fd;
-  --heat-2: #84b9f3;
-  --heat-3: #338ced;
-  --heat-4: #1b64be;
-  --heat-5: #0e3d7e;
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.21 0.006 285.885);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.871 0.006 286.286);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --heat-1: #e4defe;
+  --heat-2: #b6a9ff;
+  --heat-3: #8a75ff;
+  --heat-4: #5a40e6;
+  --heat-5: #33208f;
+  --radius: 0.75rem;
 }
 
 .dark {
-  --heat-1: #0e3d7e;
-  --heat-2: #1b64be;
-  --heat-3: #338ced;
-  --heat-4: #84b9f3;
-  --heat-5: #cce3fd;
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.141 0.005 285.823);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.141 0.005 285.823);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.21 0.006 285.885);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.442 0.017 285.786);
-  --chart-1: #338ced;
-  --chart-2: #7a7a7a;
-  --chart-3: #eb6263;
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.274 0.006 286.033);
-  --sidebar-ring: oklch(0.442 0.017 285.786);
+  --background: #0b0b0d;
+  --foreground: #ededf0;
+  --card: #141417;
+  --card-foreground: #ededf0;
+  --popover: #18181c;
+  --popover-foreground: #ededf0;
+  --primary: #ededf0;
+  --primary-foreground: #0b0b0d;
+  --secondary: #1d1d22;
+  --secondary-foreground: #ededf0;
+  --muted: #1d1d22;
+  --muted-foreground: #8e8e98;
+  --accent: #1d1d22;
+  --accent-foreground: #ededf0;
+  --destructive: #ff6369;
+  --destructive-foreground: #ff6369;
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.13);
+  --ring: #9483ff;
+  --sonic: #9483ff;
+  --untyped: #686872;
+  --mistake: #ff6369;
+  --ghost: #2ec4b2;
+  --chart-1: #9483ff;
+  --chart-2: #5f5f69;
+  --chart-3: #ff6369;
+  --chart-4: #2ec4b2;
+  --chart-5: #f59e0b;
+  --heat-1: #33208f;
+  --heat-2: #5a40e6;
+  --heat-3: #8a75ff;
+  --heat-4: #b6a9ff;
+  --heat-5: #e4defe;
 }
 
 @theme inline {
@@ -112,6 +108,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sonic: var(--sonic);
+  --color-untyped: var(--untyped);
+  --color-mistake: var(--mistake);
+  --color-ghost: var(--ghost);
   --color-heat-1: var(--heat-1);
   --color-heat-2: var(--heat-2);
   --color-heat-3: var(--heat-3);
@@ -126,14 +126,6 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
@@ -142,5 +134,19 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--sonic) 22%, transparent);
+  }
+  :focus-visible {
+    outline-color: var(--ring);
+  }
+}
+
+@keyframes bar-in {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0;
   }
 }

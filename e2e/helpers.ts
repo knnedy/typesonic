@@ -14,7 +14,7 @@ export class App {
     await this.page.goto("/about");
     await this.page.evaluate((state) => {
       localStorage.clear();
-      const saved = { state, version: 1 };
+      const saved = { state, version: 2 };
       localStorage.setItem("typesonic:settings", JSON.stringify(saved));
     }, { mode: "words", soundEnabled: false, ...settings });
     await this.page.goto("/");

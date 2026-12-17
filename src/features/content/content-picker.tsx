@@ -38,13 +38,12 @@ export function ContentPicker({
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
       <Tabs
+        className="max-w-full"
         value={mode}
         onValueChange={(value: Mode) => updateSettings({ mode: value })}>
-        <TabsList
-          aria-label="What to type"
-          className="h-auto! flex-wrap justify-start">
+        <TabsList aria-label="What to type" variant="pill">
           {Object.entries(MODES).map(([value, label]) => (
             <TabsTrigger key={value} value={value} disabled={disabled}>
               {label}
@@ -193,10 +192,15 @@ function Toggle({
 }) {
   return (
     <Button
-      variant={on ? "secondary" : "ghost"}
+      variant="ghost"
+      size="sm"
       aria-pressed={on}
       disabled={disabled}
-      className={on ? undefined : "text-muted-foreground"}
+      className={
+        on
+          ? "rounded-full bg-sonic/12 text-sonic hover:bg-sonic/18 hover:text-sonic"
+          : "rounded-full text-muted-foreground"
+      }
       onClick={() => onToggle(!on)}>
       {label}
     </Button>

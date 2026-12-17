@@ -1,3 +1,5 @@
+"use client";
+
 import type React from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,7 +46,6 @@ import {
 import { previewPack } from "@/features/sounds/player";
 import { THEMES, type CardTheme } from "@/features/themes/themes";
 import { motion } from "motion/react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const PACK_LABELS = Object.fromEntries(
   SOUND_PACK_IDS.map((id) => [id, SOUND_PACKS[id].name])
@@ -62,20 +63,9 @@ export default function SettingsPanel() {
   return (
     <Sheet>
       <SheetTrigger
-        render={
-          <Button
-            variant="outline"
-            size="icon"
-            className="relative overflow-hidden group text-foreground"
-          />
-        }>
-        <Tooltip>
-          <TooltipTrigger render={<span className="flex" />}>
-            <Settings className="h-4 w-4 transition-transform group-hover:scale-110" />
-          </TooltipTrigger>
-          <TooltipContent>Settings</TooltipContent>
-        </Tooltip>
-        <span className="sr-only">Open settings</span>
+        render={<Button variant="ghost" size="icon" title="Settings" />}>
+        <Settings />
+        <span className="sr-only">Settings</span>
       </SheetTrigger>
       <SheetContent className="w-full md:w-[600px] p-0 overflow-hidden">
         <div className="h-full flex flex-col">
@@ -110,7 +100,7 @@ export default function SettingsPanel() {
                 icon={<Zap className="h-4 w-4" />}>
                 <SettingsToggle
                   id="focus"
-                  label="Focus Mode"
+                  label="Hide everything but the text while typing"
                   checked={focusMode}
                   onCheckedChange={(on) => updateSettings({ focusMode: on })}
                   icon={<Eye className="h-4 w-4" />}

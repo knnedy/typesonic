@@ -1,16 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
-import Confetti from "react-confetti";
-import { Card } from "@/components/ui/card";
+import { useEffect, useRef } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { contentKey } from "@/features/content/choices";
 import { useCustomText } from "@/features/content/texts-store";
 import { remapKey } from "@/features/layouts/layouts";
 import { useSettings } from "@/features/settings/settings-store";
 import { soundKeyDown } from "@/features/sounds/key-sounds";
-import { THEMES } from "@/features/themes/themes";
 import { enterCharacter } from "@/features/typing-test/enter-text";
 import {
   discardTest,
@@ -23,20 +19,16 @@ import {
   startsTyping,
 } from "@/features/typing-test/typing-keys";
 import { removeLegacyData } from "@/lib/storage";
-import { cn } from "@/lib/utils";
 import { Results } from "./results";
-import TypingTestContent from "./typing-test-content";
+import TypingArea, { TestOptions } from "./typing-test-content";
 import TypingTestFooter from "./typing-test-footer";
-import TypingTestHeader from "./typing-test-header";
 
 export default function TypingTest() {
-  const theme = useSettings((s) => s.theme);
   const content = useSettings(contentKey);
   const duration = useSettings((s) => s.duration);
   const ghost = useSettings((s) => s.ghost);
   const customText = useCustomText()?.text;
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const [fullscreen, setFullscreen] = useState(false);
 
   const focusInput = () => inputRef.current?.focus({ preventScroll: true });
 
@@ -60,7 +52,6 @@ export default function TypingTest() {
 
       if (event.key === "Escape") {
         if (status === "running") stopTest();
-        else setFullscreen(false);
         return;
       }
       const onControl = event.target !== document.body;
@@ -82,70 +73,53 @@ export default function TypingTest() {
     return () => document.removeEventListener("keydown", handleKey);
   }, []);
 
-  useEffect(() => {
-    if (!fullscreen) return;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [fullscreen]);
+
+  useTypingFocus();
 
   return (
     <TooltipProvider>
-      <div
-        className={cn(
-          fullscreen &&
-            "fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-xl"
-        )}>
-        <div
-          className={cn(
-            fullscreen &&
-              "max-h-[95vh] w-full max-w-7xl overflow-auto [scrollbar-width:none]"
-          )}>
-          <Card
-            className={cn(
-              "border-2 shadow-lg transition-all duration-300",
-              THEMES[theme],
-              fullscreen && "border-primary/20 shadow-2xl"
-            )}>
-            <TypingTestHeader
-              fullscreen={fullscreen}
-              onToggleFullscreen={() => {
-                setFullscreen((on) => !on);
-                focusInput();
-              }}
-            />
-            <TypingTestContent inputRef={inputRef} />
-            <TypingTestFooter
-              onNewTest={() => {
-                startTest();
-                focusInput();
-              }}
-            />
-            {/* After the buttons, so Tab reaches "New test" first. */}
-            <Results />
-          </Card>
-        </div>
+      <div className="mx-auto flex w-full max-w-5xl flex-col px-4 sm:px-8">
+        <TestOptions inputRef={inputRef} />
+        <TypingArea inputRef={inputRef} className="order-1 mt-[clamp(3rem,10vh,7rem)]" />
+        <TypingTestFooter
+          className="order-3 mt-10"
+          onNewTest={() => {
+            startTest();
+            focusInput();
+          }}
+        />
+        {/* After the buttons in the page, so Tab reaches "New test" first. */}
+        <Results className="order-2 mt-[clamp(2rem,6vh,4rem)]" />
       </div>
-      <Celebration />
     </TooltipProvider>
   );
 }
 
-function Celebration() {
-  const isNewBest = useSession((s) => s.result?.isNewBest ?? false);
-  const reducedMotion = useReducedMotion();
-  if (!isNewBest || reducedMotion) return null;
+/**
+ * Marks the page while a test runs, so everything but the text steps back.
+ * Moving the pointer brings it back until the next key.
+ */
+function useTypingFocus() {
+  const running = useSession((s) => s.session?.status === "running");
+  const focusMode = useSettings((s) => s.focusMode);
 
-  return (
-    <div className="pointer-events-none fixed inset-0 z-60">
-      <Confetti
-        width={window.innerWidth}
-        height={window.innerHeight}
-        recycle={false}
-        numberOfPieces={200}
-        gravity={0.15}
-      />
-    </div>
-  );
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!running || !focusMode) return;
+    // Only touched when it changes: it restyles the whole page.
+    const hide = () => {
+      if (!("typing" in root.dataset)) root.dataset.typing = "";
+    };
+    const show = () => {
+      if ("typing" in root.dataset) delete root.dataset.typing;
+    };
+    hide();
+    window.addEventListener("keydown", hide);
+    window.addEventListener("pointermove", show);
+    return () => {
+      window.removeEventListener("keydown", hide);
+      window.removeEventListener("pointermove", show);
+      show();
+    };
+  }, [running, focusMode]);
 }

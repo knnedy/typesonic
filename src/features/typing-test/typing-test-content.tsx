@@ -4,24 +4,27 @@ import {
   type RefObject,
   type SyntheticEvent,
 } from "react";
-import { Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ContentPicker } from "@/features/content/content-picker";
 import { TextDialog } from "@/features/content/text-dialog";
 import { useCustomText } from "@/features/content/texts-store";
-import { useGhost } from "@/features/typing-test/use-ghost";
-import { hiddenWhen } from "@/features/typing-test/focus-mode";
-import { PromptText } from "@/features/typing-test/prompt-text";
-import { Button } from "@/components/ui/button";
-import { CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DURATIONS,
   updateSettings,
   useSettings,
 } from "@/features/settings/settings-store";
+import {
+  soundKeyDown,
+  soundKeyUp,
+  useSoundPack,
+} from "@/features/sounds/key-sounds";
 import { enterText } from "@/features/typing-test/enter-text";
+import { stepsBackWhileTyping } from "@/features/typing-test/focus-mode";
+import { PromptText } from "@/features/typing-test/prompt-text";
 import { startTest, useSession } from "@/features/typing-test/session-store";
-import { soundKeyDown, soundKeyUp, useSoundPack } from "@/features/sounds/key-sounds";
+import { useGhost } from "@/features/typing-test/use-ghost";
+import { WaveformStrip } from "@/features/typing-test/waveform-strip";
 import { cn } from "@/lib/utils";
 
 /** A caret in the middle would let edits rewrite text already typed. */
@@ -32,15 +35,52 @@ function keepCaretAtEnd(event: SyntheticEvent<HTMLTextAreaElement>) {
   }
 }
 
-export default function TypingTestContent({
+/** What to type and for how long. */
+export function TestOptions({
   inputRef,
 }: {
   inputRef: RefObject<HTMLTextAreaElement | null>;
 }) {
+  const duration = useSettings((s) => s.duration);
+  const running = useSession((s) => s.session?.status === "running");
+
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-center gap-x-3 gap-y-3",
+        stepsBackWhileTyping
+      )}>
+      <ContentPicker
+        disabled={running}
+        onRestart={startTest}
+        typingInput={inputRef}
+      />
+      <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
+      <Tabs
+        value={duration}
+        onValueChange={(value) => updateSettings({ duration: value })}>
+        <TabsList aria-label="Test length" variant="pill">
+          {DURATIONS.map((seconds) => (
+            <TabsTrigger key={seconds} value={seconds} disabled={running}>
+              {seconds}s
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  );
+}
+
+export default function TypingArea({
+  inputRef,
+  className,
+}: {
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  className?: string;
+}) {
   const { session, loadFailed, secondsLeft, liveWpm, pace } = useSession();
   const ghost = useGhost(session, pace);
-  const { mode, duration, focusMode, instantFeedback, showLiveWpm } =
-    useSettings();
+  const { mode, duration, instantFeedback, showLiveWpm } = useSettings();
   const customText = useCustomText();
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
@@ -49,7 +89,6 @@ export default function TypingTestContent({
   const running = session?.status === "running";
   const finished = session?.status === "finished";
   const paused = session !== null && !finished && !focused;
-  const optionsClass = hiddenWhen(focusMode && running);
 
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const { value } = event.target;
@@ -65,77 +104,44 @@ export default function TypingTestContent({
   };
 
   return (
-    <CardContent className="space-y-4">
-      <div className={optionsClass}>
-        <Tabs
-          value={duration}
-          onValueChange={(value) => updateSettings({ duration: value })}
-          className="w-full">
-          <TabsList className="w-full" aria-label="Test length">
-            {DURATIONS.map((seconds) => (
-              <TabsTrigger key={seconds} value={seconds} disabled={running}>
-                <Clock />
-                {seconds}s
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+    // Stays in the page after a test, so focus and Tab then Enter keep working.
+    <div className={cn(finished && "sr-only", className)}>
+      <div
+        aria-hidden
+        className="mb-5 flex items-baseline justify-between font-mono tabular-nums">
+        <span className="text-2xl font-medium text-sonic">{secondsLeft}</span>
+        {ghost !== null && session && (
+          <Lead characters={session.input.length - ghost} />
+        )}
+        <span
+          className={cn(
+            "text-sm text-muted-foreground transition-opacity",
+            !showLiveWpm && "invisible"
+          )}>
+          <span className="text-2xl font-medium text-foreground">
+            {liveWpm === null ? "–" : Math.round(liveWpm)}
+          </span>{" "}
+          wpm
+        </span>
       </div>
-
-      <div className={optionsClass}>
-        <ContentPicker
-          disabled={running}
-          onRestart={startTest}
-          typingInput={inputRef}
-        />
+      <div
+        role="timer"
+        aria-label={`${secondsLeft} seconds left`}
+        className="sr-only">
+        {secondsLeft}
       </div>
-
-      {!finished && (
-        <div className="space-y-2">
-          <div
-            aria-hidden
-            className="flex items-baseline justify-between font-mono tabular-nums">
-            <span className="text-2xl font-semibold">{secondsLeft}</span>
-            {ghost !== null && session && (
-              <Lead characters={session.input.length - ghost} />
-            )}
-            {showLiveWpm && (
-              <span className="text-muted-foreground">
-                <span className="text-2xl font-semibold text-foreground">
-                  {liveWpm === null ? "–" : Math.round(liveWpm)}
-                </span>{" "}
-                wpm
-              </span>
-            )}
-          </div>
-          <div
-            role="timer"
-            aria-label={`${secondsLeft} seconds left`}
-            className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-            <div
-              className={cn(
-                "h-full bg-primary",
-                running && "transition-all duration-1000 ease-linear"
-              )}
-              style={{
-                width: `${(secondsLeft / duration) * 100}%`,
-              }}
-            />
-          </div>
-        </div>
-      )}
 
       <div
         className={cn(
-          "relative rounded-md bg-gray-50 p-4 font-mono text-lg leading-relaxed dark:bg-gray-900",
+          "relative font-mono text-[clamp(1.2rem,2.3vw,1.75rem)] leading-[1.9] tracking-[-0.01em]",
           // A fixed height, because the text grows while you type.
-          mode === "code" ? "h-80" : "h-52"
+          mode === "code" ? "h-[calc(7*1.9em)]" : "h-[calc(3*1.9em)]"
         )}>
         {session && (
           <div
             className={cn(
-              "h-full transition-opacity duration-150",
-              paused && "opacity-40 delay-150"
+              "h-full transition-[opacity,filter] duration-300",
+              paused && "opacity-35 blur-[3px] delay-150"
             )}>
             <PromptText
               text={session.text}
@@ -151,17 +157,13 @@ export default function TypingTestContent({
         <p
           aria-hidden
           className={cn(
-            "absolute inset-0 flex items-center justify-center p-4 text-center font-sans text-base font-medium transition-opacity duration-150",
+            "pointer-events-none absolute inset-0 flex items-center justify-center font-sans text-base font-medium transition-opacity duration-300",
             paused ? "opacity-100 delay-150" : "opacity-0"
           )}>
-          <span className="rounded-md border bg-background px-4 py-2 text-foreground shadow-sm">
-            <span className="pointer-coarse:hidden">
-              Click here or press any key to type
-            </span>
-            <span className="hidden pointer-coarse:inline">
-              Tap here to type
-            </span>
+          <span className="pointer-coarse:hidden">
+            Click or press any key to type
           </span>
+          <span className="hidden pointer-coarse:inline">Tap to type</span>
         </p>
         {/* Covers the text, so a click or tap anywhere on it starts typing. */}
         <textarea
@@ -190,17 +192,34 @@ export default function TypingTestContent({
           spellCheck={false}
           aria-label="Typing input"
         />
-        {mode === "custom" && !customText && <NoText typingInput={inputRef} />}
+        {mode === "custom" && !customText && (
+          <NoText typingInput={inputRef} />
+        )}
         {loadFailed && <LoadFailed />}
       </div>
-    </CardContent>
+
+      <div className="mt-6">
+        <WaveformStrip session={session} />
+        <div
+          aria-hidden
+          className="mt-2 h-0.5 overflow-hidden rounded-full bg-border/60">
+          <div
+            className={cn(
+              "h-full origin-left rounded-full bg-foreground/25",
+              running && "transition-transform duration-1000 ease-linear"
+            )}
+            style={{ transform: `scaleX(${1 - secondsLeft / duration})` }}
+          />
+        </div>
+      </div>
+    </div>
   );
 }
 
 function Lead({ characters }: { characters: number }) {
   return (
-    <span className="flex items-center gap-2 text-sm text-muted-foreground">
-      <span className="h-4 w-0.5 rounded-full bg-chart-1" />
+    <span className="flex items-center gap-2 font-sans text-sm text-muted-foreground">
+      <span className="h-4 w-0.5 rounded-full bg-ghost" />
       {characters === 0
         ? "Level with your best"
         : `${Math.abs(characters)} ${characters > 0 ? "ahead of" : "behind"} your best`}
@@ -214,8 +233,10 @@ function NoText({
   typingInput: RefObject<HTMLElement | null>;
 }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-md bg-background p-4 text-center font-sans text-base">
-      <p>Practise with a text of your own: an article, a speech, your notes.</p>
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background text-center font-sans text-base">
+      <p className="text-muted-foreground">
+        Practise with a text of your own: an article, a speech, your notes.
+      </p>
       <TextDialog
         typingInput={typingInput}
         trigger={<Button>Add a text</Button>}
@@ -228,7 +249,7 @@ function LoadFailed() {
   return (
     <div
       role="alert"
-      className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-md bg-background p-4 text-center font-sans text-base">
+      className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background text-center font-sans text-base">
       <p>The texts could not be downloaded. Check your connection.</p>
       <div className="flex gap-2">
         <Button onClick={startTest}>Try again</Button>

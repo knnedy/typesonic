@@ -40,8 +40,8 @@ it("loads saved history on startup", async () => {
 });
 
 it("loads saved settings on startup", async () => {
-  const state = { duration: 60, theme: "vaporwave" };
-  saved.set("typesonic:settings", JSON.stringify({ state, version: 1 }));
+  const state = { duration: 60, theme: "vaporwave", focusMode: false };
+  saved.set("typesonic:settings", JSON.stringify({ state, version: 2 }));
   const { useSettings } = await import("./settings/settings-store");
   expect(useSettings.getState()).toMatchObject(state);
 });
@@ -56,4 +56,11 @@ it("starts over with history from before the new texts", async () => {
     paces: {},
     streak: 0,
   });
+});
+
+it("turns focus mode on for settings saved before the redesign", async () => {
+  const state = { duration: 60, focusMode: false };
+  saved.set("typesonic:settings", JSON.stringify({ state, version: 1 }));
+  const { useSettings } = await import("./settings/settings-store");
+  expect(useSettings.getState()).toMatchObject({ duration: 60, focusMode: true });
 });

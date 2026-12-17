@@ -62,7 +62,7 @@ export function PromptText({
           ref={ghostRef}
           aria-hidden
           data-slot="ghost"
-          className="pointer-events-none absolute top-0 left-0 w-0.5 rounded-full bg-chart-1 opacity-70 transition-transform duration-100 ease-linear motion-reduce:transition-none"
+          className="pointer-events-none absolute top-0 left-0 w-0.5 rounded-full bg-ghost opacity-80 transition-transform duration-100 ease-linear motion-reduce:transition-none"
         />
       )}
       <span
@@ -72,7 +72,7 @@ export function PromptText({
         aria-hidden
         data-slot="caret"
         className={cn(
-          "pointer-events-none absolute top-0 left-0 w-0.5 rounded-full bg-primary transition-transform duration-100 ease-out motion-reduce:transition-none",
+          "pointer-events-none absolute top-0 left-0 w-0.5 rounded-full bg-sonic transition-transform duration-[90ms] ease-out motion-reduce:transition-none",
           caret === "hidden" && "invisible",
           caret === "waiting" && "animate-pulse motion-reduce:animate-none"
         )}
@@ -103,17 +103,26 @@ const Word = memo(function Word({
             key={i}
             data-index={start + i}
             className={cn(
-              "text-gray-400",
-              done && "text-primary",
-              wrong && "bg-red-100 text-red-500 dark:bg-red-900/30"
+              "text-untyped",
+              done && "text-foreground",
+              wrong && "rounded-[3px] bg-mistake/12 text-mistake"
             )}>
-            {char === "\n" ? "↵\n" : char}
+            {char === "\n" ? <NewLine /> : char}
           </span>
         );
       })}
     </span>
   );
 });
+
+function NewLine() {
+  return (
+    <>
+      <span className="opacity-50">↵</span>
+      {"\n"}
+    </>
+  );
+}
 
 /** Splits after each run of whitespace, keeping every character. */
 function splitWords(text: string) {

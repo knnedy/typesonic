@@ -1,25 +1,32 @@
 import Link from "next/link";
-import { ChartLine, Keyboard } from "lucide-react";
+import { ChartLine } from "lucide-react";
+import { Mark } from "@/components/mark";
 import { buttonVariants } from "@/components/ui/button";
+import SettingsPanel from "@/features/settings/settings-panel";
+import { SoundToggle } from "@/features/sounds/sound-toggle";
 import ThemeToggle from "@/features/themes/theme-toggle";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Keyboard className="size-5" />
-          </span>
-          <span className="text-xl font-bold">TypeSonic</span>
+    <header className="relative z-40 transition-opacity duration-500 typing:pointer-events-none typing:opacity-0">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link
+          href="/"
+          className="flex items-center gap-2 rounded-md text-[15px] font-semibold tracking-tight">
+          <Mark />
+          TypeSonic
         </Link>
-        <div className="flex items-center gap-2">
-          <Link href="/history" className={buttonVariants({ variant: "ghost" })}>
+        <nav aria-label="Main" className="flex items-center gap-0.5">
+          <Link
+            href="/history"
+            className={buttonVariants({ variant: "ghost", className: "mr-1" })}>
             <ChartLine />
             History
           </Link>
+          <SoundToggle />
+          <SettingsPanel />
           <ThemeToggle />
-        </div>
+        </nav>
       </div>
     </header>
   );

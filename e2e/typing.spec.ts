@@ -106,7 +106,7 @@ test("pasting is blocked", async ({ app, context, page }) => {
 
 test("an accent being composed is not counted yet", async ({ app, page }) => {
   await app.open();
-  const typed = page.locator("[data-index].text-primary, [data-index].text-red-500");
+  const typed = page.locator("[data-index].text-foreground, [data-index].text-mistake");
   const client = await page.context().newCDPSession(page);
   await client.send("Input.imeSetComposition", {
     text: "´",

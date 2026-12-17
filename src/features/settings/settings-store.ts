@@ -21,6 +21,7 @@ export type Settings = ContentChoice & {
   /** 0-100. */
   volume: number;
   mistakeSound: boolean;
+  /** Everything but the text steps back while a test runs. */
   focusMode: boolean;
   instantFeedback: boolean;
   showLiveWpm: boolean;
@@ -42,7 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   soundPack: "cream",
   volume: 70,
   mistakeSound: true,
-  focusMode: false,
+  focusMode: true,
   instantFeedback: true,
   showLiveWpm: true,
   ghost: false,
@@ -53,7 +54,9 @@ export const DEFAULT_SETTINGS: Settings = {
 export const useSettings = create<Settings>()(
   persist(() => DEFAULT_SETTINGS, {
     name: "typesonic:settings",
-    version: 1,
+    version: 2,
+    // Version 1 saved focus mode off by default; the redesign turns it on.
+    migrate: (saved) => ({ ...(saved as Settings), focusMode: true }),
     storage: createStorage(parseSettings),
   })
 );
