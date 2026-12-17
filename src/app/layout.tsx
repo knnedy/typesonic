@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
-import { ThemeProvider } from "@/providers/theme-provider";
+import { ThemeProvider } from "@/features/themes/theme-provider";
 
 export const metadata: Metadata = {
   title: "🚀 TypeSonic - The Ultimate Typing Speed & Accuracy Application",

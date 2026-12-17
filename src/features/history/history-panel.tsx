@@ -25,7 +25,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { format } from "date-fns";
-import { getWPMGrade } from "@/lib/get-wpm-grade";
+import { getWPMGrade } from "@/features/history/get-wpm-grade";
 import {
   clearEntries,
   deleteEntry,
@@ -33,7 +33,7 @@ import {
 } from "@/features/history/history-store";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function HistoryPanel() {
   const history = useHistory((s) => s.entries);

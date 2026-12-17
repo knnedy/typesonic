@@ -3,14 +3,14 @@
 import { Button } from "@/components/ui/button";
 import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Volume2, VolumeX, Maximize, Minimize } from "lucide-react";
-import SettingsPanel from "./settings-panel";
-import HistoryPanel from "./history-panel";
+import SettingsPanel from "@/features/settings/settings-panel";
+import HistoryPanel from "@/features/history/history-panel";
 import {
   updateSettings,
   useSettings,
 } from "@/features/settings/settings-store";
 import { useSession } from "@/features/typing-test/session-store";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function TypingTestHeader({
   fullscreen,

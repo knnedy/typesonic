@@ -22,12 +22,13 @@ Stage 2 (architecture) in progress on `upgrade/modernize`.
 - Stage 2: typing engine in `src/engine`, written test-first. Practice texts cleaned of characters a keyboard can't type. See `docs/adr/0001`.
 - Stage 2: safe versioned storage, plus session, settings and history stores. Not connected to the UI yet. See `docs/adr/0002`.
 - Stage 2: the UI runs on the new engine and stores, and the old store is deleted. This fixed early finishes not being saved, the double-speed timer, the stuck test after a reload, multi-line code tests, WPM scoring, the theme key conflict, the instant feedback setting and history order.
+- Stage 2: files moved into the feature-based tree. See `docs/adr/0003`.
 
 ## Next 3 steps
 
-1. Move files into the feature-based tree.
-2. Next.js conventions and routes.
-3. Stop for approval, then plan Stage 3.
+1. Next.js conventions and routes.
+2. Stop for approval, then plan Stage 3.
+3. Issue tracker setup before Stage 4 (`/setup-matt-pocock-skills`).
 
 ## Half-done files
 

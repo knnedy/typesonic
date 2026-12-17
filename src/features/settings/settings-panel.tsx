@@ -38,7 +38,7 @@ import {
 } from "@/features/settings/settings-store";
 import { THEMES, type CardTheme } from "@/features/themes/themes";
 import { motion } from "motion/react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const LAYOUT_LABELS: Record<KeyboardLayout, string> = {
   standard: "QWERTY",

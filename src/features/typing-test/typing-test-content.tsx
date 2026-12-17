@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Award, Clock } from "lucide-react";
-import { PromptText } from "@/components/render-text";
-import TestStats from "@/components/test-stats";
+import { PromptText } from "@/features/typing-test/prompt-text";
+import TestStats from "@/features/typing-test/test-stats";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import {
@@ -23,7 +23,7 @@ import {
   typeInput,
   useSession,
 } from "@/features/typing-test/session-store";
-import { useAudio } from "@/hooks/use-audio";
+import { useAudio } from "@/features/typing-test/use-audio";
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   easy: "Easy",

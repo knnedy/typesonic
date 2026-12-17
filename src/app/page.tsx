@@ -1,4 +1,4 @@
-import TypingTest from "@/components/typing-test";
+import TypingTest from "@/features/typing-test/typing-test";
 import {
   Keyboard,
   Trophy,
@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GithubIcon } from "@/components/github-icon";
-import ThemeToggle from "@/components/theme-toggle";
+import ThemeToggle from "@/features/themes/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
