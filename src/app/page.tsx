@@ -4,13 +4,13 @@ import {
   Trophy,
   Star,
   Activity,
-  Github,
   Heart,
   Zap,
   Target,
   BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GithubIcon } from "@/components/github-icon";
 import ThemeToggle from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -307,7 +307,7 @@ export default function Home() {
                 variant="ghost"
                 size="sm"
                 className="text-muted-foreground hover:text-foreground hover:bg-accent">
-                <Github className="h-4 w-4 mr-2" />
+                <GithubIcon className="h-4 w-4 mr-2" />
                 GitHub
               </Button>
             </div>

@@ -13,10 +13,11 @@ Stage 1 (upgrades) in progress on `upgrade/modernize`.
 - Fixed along the way: the React hydration error #418, caused by buttons nested inside tooltip triggers.
 - Radix to Base UI: all 13 wrappers migrated and the Radix packages removed. Reports are in `.migration/`.
 - Minor and patch updates applied. `npm audit` reports 0 vulnerabilities. The new Geist version redraws letter shapes slightly; layout is unchanged.
+- lucide-react 1.94. Brand icons are gone from it, so `src/components/github-icon.tsx` holds the GitHub one.
 
 ## Next 3 steps
 
-1. Major updates, one per commit: lucide-react, motion, TypeScript 6.0, ESLint 10.
+1. Major updates, one per commit: motion, TypeScript 6.0, @types/node.
 2. Stop for approval.
 3. Plan Stage 2 (architecture).
 
