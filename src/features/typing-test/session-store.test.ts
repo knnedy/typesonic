@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useHistory } from "@/features/history/history-store";
 import { updateSettings } from "@/features/settings/settings-store";
-import { startTest, stopTest, typeInput, useSession } from "./session-store";
+import { discardTest, startTest, stopTest, typeInput, useSession } from "./session-store";
 
 const state = () => useSession.getState();
 const entries = () => useHistory.getState().entries;
@@ -66,10 +66,23 @@ describe("typing test", () => {
     expect(entries()).toHaveLength(1);
   });
 
-  it("cancels without a result when stopped before typing", () => {
+  it("ignores a stop before typing", () => {
     startTest();
+    const { session } = state();
     stopTest();
-    expect(state()).toMatchObject({ session: null, result: null });
+    expect(state()).toMatchObject({ session, result: null });
+    expect(entries()).toHaveLength(0);
+  });
+
+  it("saves nothing when a running test is replaced or discarded", () => {
+    for (const leave of [startTest, discardTest]) {
+      startTest();
+      typeInput("x");
+      leave();
+      expect(vi.getTimerCount()).toBe(0);
+      vi.advanceTimersByTime(60_000);
+    }
+    expect(state().session).toBeNull();
     expect(entries()).toHaveLength(0);
   });
 });

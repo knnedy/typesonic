@@ -27,10 +27,11 @@ Stage 3 (sounds, feel and correctness) in progress on `upgrade/modernize`.
 - Stage 3: recorded key sounds with four packs (Cream is the default; Topre and Buckling Spring were dropped after user feedback), press and release sounds, volume and a mistake knock. See `docs/adr/0004`.
 - Switched from npm to pnpm.
 - Sound packs settled with the user.
+- Typing starts the test: no Start button, Tab then Enter for a new test, Escape to end, and a message when the text loses focus. Focus mode hides controls only while typing.
 
 ## Next 3 steps
 
-1. Typing feel: type to start, shortcuts, smooth caret, focus handling, live WPM.
+1. Smooth caret and live WPM.
 2. Keyboard layouts and IME.
 3. Playwright smoke tests in the repo.
 

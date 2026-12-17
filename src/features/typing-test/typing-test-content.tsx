@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useState, type RefObject, type SyntheticEvent } from "react";
 import { Award, Clock } from "lucide-react";
+import { hiddenWhen } from "@/features/typing-test/focus-mode";
 import { PromptText } from "@/features/typing-test/prompt-text";
 import TestStats from "@/features/typing-test/test-stats";
-import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import {
   Select,
@@ -18,12 +18,9 @@ import {
   updateSettings,
   useSettings,
 } from "@/features/settings/settings-store";
-import {
-  startTest,
-  typeInput,
-  useSession,
-} from "@/features/typing-test/session-store";
+import { typeInput, useSession } from "@/features/typing-test/session-store";
 import { useKeySounds } from "@/features/sounds/use-key-sounds";
+import { cn } from "@/lib/utils";
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   easy: "Easy",
@@ -32,23 +29,29 @@ const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   code: "Code",
 };
 
+/** A caret in the middle would let edits rewrite text already typed. */
+function keepCaretAtEnd(event: SyntheticEvent<HTMLTextAreaElement>) {
+  const { value, selectionStart } = event.currentTarget;
+  if (selectionStart !== value.length) {
+    event.currentTarget.setSelectionRange(value.length, value.length);
+  }
+}
+
 export default function TypingTestContent({
-  fullscreen,
+  inputRef,
 }: {
-  fullscreen: boolean;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
 }) {
   const { session, secondsLeft, result } = useSession();
   const { difficulty, duration, focusMode, instantFeedback } =
     useSettings();
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  const { onTyped, ...keyHandlers } = useKeySounds();
+  const [focused, setFocused] = useState(false);
+  const { onTyped, onKeyDown, onKeyUp } = useKeySounds();
 
-  const active = session !== null && session.status !== "finished";
-  const optionsClass = focusMode && active ? "sr-only" : undefined;
-
-  useEffect(() => {
-    if (active) inputRef.current?.focus();
-  }, [active, fullscreen]);
+  const running = session?.status === "running";
+  const finished = session?.status === "finished";
+  const paused = session !== null && !finished && !focused;
+  const optionsClass = hiddenWhen(focusMode && running);
 
   const handleInput = (value: string) => {
     const before = session?.keystrokes.length ?? 0;
@@ -68,7 +71,7 @@ export default function TypingTestContent({
           className="w-full">
           <TabsList className="w-full" aria-label="Test length">
             {DURATIONS.map((seconds) => (
-              <TabsTrigger key={seconds} value={seconds} disabled={active}>
+              <TabsTrigger key={seconds} value={seconds} disabled={running}>
                 <Clock />
                 {seconds}s
               </TabsTrigger>
@@ -84,7 +87,7 @@ export default function TypingTestContent({
           onValueChange={(value) =>
             value && updateSettings({ difficulty: value })
           }
-          disabled={active}>
+          disabled={running}>
           <SelectTrigger aria-label="Difficulty">
             <SelectValue />
           </SelectTrigger>
@@ -98,51 +101,74 @@ export default function TypingTestContent({
         </Select>
       </div>
 
-      {active && (
+      {session && !finished && (
         <div
           role="timer"
           aria-label={`${secondsLeft} seconds left`}
           className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
           <div
-            className="h-full bg-primary transition-all duration-1000 ease-linear"
-            style={{ width: `${(secondsLeft / duration) * 100}%` }}
+            className={cn(
+              "h-full bg-primary",
+              running && "transition-all duration-1000 ease-linear"
+            )}
+            style={{ width: `${((secondsLeft * 1000) / session.durationMs) * 100}%` }}
           />
         </div>
       )}
 
-      <div
-        className="relative min-h-[150px] rounded-md bg-gray-50 p-4 font-mono text-lg leading-relaxed dark:bg-gray-900"
-        onClick={() => inputRef.current?.focus()}>
-        {session ? (
-          <PromptText
-            text={session.text}
-            input={session.input}
-            showMistakes={instantFeedback}
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center rounded-md bg-black/5 dark:bg-white/5">
-            <Button onClick={startTest} className="px-8 py-6 text-lg">
-              Start Typing Test
-            </Button>
+      <div className="relative min-h-[150px] rounded-md bg-gray-50 p-4 font-mono text-lg leading-relaxed dark:bg-gray-900">
+        {session && (
+          <div
+            className={cn(
+              "transition-opacity duration-150",
+              paused && "opacity-40 delay-150"
+            )}>
+            <PromptText
+              text={session.text}
+              input={session.input}
+              showMistakes={instantFeedback}
+            />
           </div>
         )}
+        <p
+          aria-hidden
+          className={cn(
+            "absolute inset-0 flex items-center justify-center p-4 text-center font-sans text-base font-medium transition-opacity duration-150",
+            paused ? "opacity-100 delay-150" : "opacity-0"
+          )}>
+          <span className="rounded-md border bg-background px-4 py-2 text-foreground shadow-sm">
+            <span className="pointer-coarse:hidden">
+              Click here or press any key to type
+            </span>
+            <span className="hidden pointer-coarse:inline">
+              Tap here to type
+            </span>
+          </span>
+        </p>
+        {/* Covers the text, so a click or tap anywhere on it starts typing. */}
+        <textarea
+          ref={inputRef}
+          value={session?.input ?? ""}
+          readOnly={!session || finished}
+          onChange={(event) => handleInput(event.target.value)}
+          onKeyDown={finished ? undefined : onKeyDown}
+          onKeyUp={onKeyUp}
+          onSelect={keepCaretAtEnd}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onPaste={(event) => event.preventDefault()}
+          onDrop={(event) => event.preventDefault()}
+          className={cn(
+            "absolute inset-0 size-full cursor-text resize-none overflow-hidden opacity-0",
+            finished && "pointer-events-none"
+          )}
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-label="Typing input"
+        />
       </div>
-
-      <textarea
-        ref={inputRef}
-        value={session?.input ?? ""}
-        onChange={(event) => handleInput(event.target.value)}
-        {...keyHandlers}
-        onPaste={(event) => event.preventDefault()}
-        onDrop={(event) => event.preventDefault()}
-        className="sr-only"
-        autoComplete="off"
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-        aria-label="Typing input"
-        disabled={!active}
-      />
 
       {result && (
         <div className="mt-4 space-y-4">

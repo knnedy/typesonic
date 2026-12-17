@@ -1,13 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import Confetti from "react-confetti";
 import { Card } from "@/components/ui/card";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useSettings } from "@/features/settings/settings-store";
 import { THEMES } from "@/features/themes/themes";
-import { useSession } from "@/features/typing-test/session-store";
+import {
+  discardTest,
+  startTest,
+  stopTest,
+  useSession,
+} from "@/features/typing-test/session-store";
+import {
+  handlesOwnKeys,
+  startsTyping,
+} from "@/features/typing-test/typing-keys";
 import { removeLegacyData } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import TypingTestContent from "./typing-test-content";
@@ -16,21 +25,50 @@ import TypingTestHeader from "./typing-test-header";
 
 export default function TypingTest() {
   const theme = useSettings((s) => s.theme);
+  const difficulty = useSettings((s) => s.difficulty);
+  const duration = useSettings((s) => s.duration);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
 
-  useEffect(() => removeLegacyData(), []);
+  const focusInput = () => inputRef.current?.focus({ preventScroll: true });
+
+  useEffect(() => {
+    removeLegacyData();
+    focusInput();
+  }, []);
+
+  // Picking another length or difficulty deals a fresh text.
+  useEffect(() => {
+    startTest();
+    return discardTest;
+  }, [difficulty, duration]);
+
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
+      const status = useSession.getState().session?.status;
+      const inInput = event.target === inputRef.current;
+      if (!inInput && handlesOwnKeys(event.target)) return;
+
+      if (event.key === "Escape") {
+        if (status === "running") stopTest();
+        else setFullscreen(false);
+        return;
+      }
+      const onControl = event.target !== document.body;
+      if (!inInput && status !== "finished" && startsTyping(event, onControl)) {
+        // Focus moves before the browser inserts the character.
+        focusInput();
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, []);
 
   useEffect(() => {
     if (!fullscreen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) {
-        setFullscreen(false);
-      }
-    };
-    document.addEventListener("keydown", handleEscape);
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", handleEscape);
       document.body.style.overflow = "";
     };
   }, [fullscreen]);
@@ -55,10 +93,18 @@ export default function TypingTest() {
             )}>
             <TypingTestHeader
               fullscreen={fullscreen}
-              onToggleFullscreen={() => setFullscreen((on) => !on)}
+              onToggleFullscreen={() => {
+                setFullscreen((on) => !on);
+                focusInput();
+              }}
             />
-            <TypingTestContent fullscreen={fullscreen} />
-            <TypingTestFooter />
+            <TypingTestContent inputRef={inputRef} />
+            <TypingTestFooter
+              onNewTest={() => {
+                startTest();
+                focusInput();
+              }}
+            />
           </Card>
         </div>
       </div>

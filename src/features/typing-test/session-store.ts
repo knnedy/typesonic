@@ -46,6 +46,12 @@ export function startTest() {
   });
 }
 
+/** Drops the current test without saving anything. */
+export function discardTest() {
+  clearInterval(ticker);
+  useSession.setState(useSession.getInitialState(), true);
+}
+
 export function typeInput(value: string) {
   const { session } = useSession.getState();
   if (!session) return;
@@ -56,14 +62,10 @@ export function typeInput(value: string) {
   commit(session, next, { completed: true });
 }
 
-/** Ends the test now. Stopping before the first keystroke just cancels it. */
+/** Ends a running test now and saves its result. */
 export function stopTest() {
   const { session } = useSession.getState();
-  if (!session) return;
-  if (session.status === "ready") {
-    useSession.setState({ session: null });
-    return;
-  }
+  if (session?.status !== "running") return;
   commit(session, finish(session, performance.now()), { completed: false });
 }
 

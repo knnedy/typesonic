@@ -7,6 +7,7 @@ import {
   updateSettings,
   useSettings,
 } from "@/features/settings/settings-store";
+import { hiddenWhen } from "@/features/typing-test/focus-mode";
 import { useSession } from "@/features/typing-test/session-store";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -18,15 +19,13 @@ export default function TypingTestHeader({
   onToggleFullscreen: () => void;
 }) {
   const { soundEnabled, focusMode } = useSettings();
-  const active = useSession(
-    (s) => s.session !== null && s.session.status !== "finished"
-  );
+  const running = useSession((s) => s.session?.status === "running");
 
   return (
     <CardHeader
-      className={`pb-2 flex flex-row items-center justify-between ${
-        focusMode && active ? "sr-only" : ""
-      }`}>
+      className={`flex flex-row items-center justify-between pb-2 ${hiddenWhen(
+        focusMode && running
+      )}`}>
       <div>
         <CardTitle>Speed Typing Test</CardTitle>
         <CardDescription>Test your typing speed and accuracy</CardDescription>
