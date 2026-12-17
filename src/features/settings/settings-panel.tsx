@@ -67,7 +67,13 @@ export default function SettingsPanel() {
         <Settings />
         <span className="sr-only">Settings</span>
       </SheetTrigger>
-      <SheetContent className="w-full md:w-[600px] p-0 overflow-hidden">
+      <SheetContent
+        className="w-full md:w-[600px] p-0 overflow-hidden"
+        // Back to typing, when there is a test to type.
+        finalFocus={() =>
+          document.querySelector<HTMLElement>("[aria-label='Typing input']") ??
+          true
+        }>
         <div className="h-full flex flex-col">
           <SheetHeader className="p-6 border-b">
             <SheetTitle className="text-xl">Settings</SheetTitle>

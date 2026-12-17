@@ -6,7 +6,6 @@ import { contentKey } from "@/features/content/choices";
 import { useCustomText } from "@/features/content/texts-store";
 import { remapKey } from "@/features/layouts/layouts";
 import { useSettings } from "@/features/settings/settings-store";
-import { soundKeyDown } from "@/features/sounds/key-sounds";
 import { enterCharacter } from "@/features/typing-test/enter-text";
 import {
   discardTest,
@@ -59,9 +58,10 @@ export default function TypingTest() {
         return;
       }
       if (!inInput) {
-        // Focus moves before the browser inserts the character.
+        // While the text is blurred, a key only wakes it: no mistake to start.
+        event.preventDefault();
         focusInput();
-        soundKeyDown(event);
+        return;
       }
       const char = remapKey(useSettings.getState().keyboardLayout, event);
       if (char !== null) {

@@ -79,10 +79,12 @@ test("tab then enter restarts, escape ends", async ({ app, page }) => {
   await expect(app.input).toHaveValue("ab");
 });
 
-test("a key resumes typing after the text loses focus", async ({ app }) => {
+test("the key that wakes blurred text is not typed", async ({ app }) => {
   await app.open();
   await app.type("a");
   await app.input.blur();
+  await app.type("x");
+  await expect(app.input).toBeFocused();
   await app.type("b");
   await expect(app.input).toHaveValue("ab");
 });
