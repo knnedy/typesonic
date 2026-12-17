@@ -146,4 +146,14 @@ describe("typing test", () => {
     updateSettings({ ghost: false });
     expect(play()).toBeNull();
   });
+
+  it("keeps practice out of the personal bests", () => {
+    updateSettings({ mode: "practice" });
+    startTest();
+    typeInput(state().session!.text.slice(0, 50));
+    vi.advanceTimersByTime(15_000);
+    expect(state().result?.isNewBest).toBe(false);
+    expect(useHistory.getState().bests).toEqual({});
+    expect(entries()[0].content).toBe("practice");
+  });
 });

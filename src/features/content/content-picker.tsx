@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { kindKey, useHistory } from "@/features/history/history-store";
+import { useKeyStats } from "@/features/history/key-stats-store";
 import { updateSettings, useSettings } from "@/features/settings/settings-store";
 import {
   contentKey,
@@ -16,6 +17,7 @@ import {
   MODES,
   type Mode,
 } from "./choices";
+import { findWeakKeys } from "./weak-keys";
 
 export function ContentPicker({ disabled }: { disabled: boolean }) {
   const settings = useSettings();
@@ -72,6 +74,7 @@ export function ContentPicker({ disabled }: { disabled: boolean }) {
           onChange={(value) => updateSettings({ language: value })}
         />
       )}
+      {mode === "practice" && <WeakKeys />}
       {hasPace && (
         <Toggle
           label="Race your best"
@@ -81,6 +84,25 @@ export function ContentPicker({ disabled }: { disabled: boolean }) {
         />
       )}
     </div>
+  );
+}
+
+function WeakKeys() {
+  const keys = useKeyStats((s) => s.keys);
+  const weak = findWeakKeys(keys);
+  return (
+    <p className="text-sm text-muted-foreground">
+      {weak ? (
+        <>
+          Practising{" "}
+          <span className="font-mono font-semibold text-foreground">
+            {weak.join(" ")}
+          </span>
+        </>
+      ) : (
+        "Type a few more tests and this will focus on your weakest keys."
+      )}
+    </p>
   );
 }
 

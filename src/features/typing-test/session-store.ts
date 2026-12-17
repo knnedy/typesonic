@@ -182,7 +182,8 @@ function commit(before: Session, after: Session, how: { completed: boolean }) {
     metrics,
     { content, duration },
     {
-      completed: how.completed,
+      // Practice follows your weak keys, so its speeds don't compare.
+      completed: how.completed && content !== "practice",
       pace: getPace(timeline),
     }
   );

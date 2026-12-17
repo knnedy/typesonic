@@ -39,6 +39,29 @@ export function makeWords(count: number, options: Options): string {
   return result.join(" ");
 }
 
+/** Common words, favouring those that contain the given letters. */
+export function makePractice(
+  count: number,
+  letters: readonly string[],
+  random: () => number = Math.random
+): string {
+  const result: string[] = [];
+  for (let i = 0; i < count; i++) {
+    // Rare letters need words chosen for them, so take the letters in turn.
+    const letter = letters[Math.floor(random() * letters.length)];
+    const choices =
+      letter !== undefined && random() < 0.8
+        ? words.filter((word) => word.includes(letter))
+        : words;
+    let word: string;
+    let tries = 0;
+    do word = pick(choices.length ? choices : words, random);
+    while (word === result.at(-1) && ++tries < 10);
+    result.push(word);
+  }
+  return result.join(" ");
+}
+
 function punctuate(word: string, endsSentence: boolean, random: () => number) {
   if (endsSentence) return word + pick([".", ".", ".", "?", "!"], random);
   const chance = random();

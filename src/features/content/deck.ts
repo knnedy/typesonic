@@ -1,7 +1,9 @@
 import { contentKey, type ContentChoice } from "./choices";
-import { makeWords } from "./common-words";
+import { useKeyStats } from "@/features/history/key-stats-store";
+import { makePractice, makeWords } from "./common-words";
 import manifest from "./manifest.json";
 import { locate } from "./order";
+import { findWeakKeys } from "./weak-keys";
 import { setUsed, useProgress } from "./progress-store";
 
 export type Source = { title: string; by: string; url: string; license: string };
@@ -25,16 +27,23 @@ const WORDS_PER_PIECE = 50;
 const chunks = new Map<string, Chunk>();
 
 export function openDeck(choice: ContentChoice): Deck {
-  return choice.mode === "words" ? wordsDeck(choice) : libraryDeck(choice);
+  switch (choice.mode) {
+    case "words":
+      return endlessDeck(() => makeWords(WORDS_PER_PIECE, choice));
+    case "practice": {
+      const weak = findWeakKeys(useKeyStats.getState().keys);
+      return endlessDeck(() => makePractice(WORDS_PER_PIECE, weak ?? []));
+    }
+    default:
+      return libraryDeck(choice);
+  }
 }
 
-function wordsDeck({ punctuation, numbers }: ContentChoice): Deck {
+/** Texts made on the spot, so there is nothing to download or remember. */
+function endlessDeck(make: () => string): Deck {
   return {
     separator: " ",
-    next: () => ({
-      text: makeWords(WORDS_PER_PIECE, { punctuation, numbers }),
-      source: null,
-    }),
+    next: () => ({ text: make(), source: null }),
     load: async () => {},
     markUsed: () => {},
   };

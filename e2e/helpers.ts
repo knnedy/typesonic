@@ -53,3 +53,20 @@ export const test = base.extend<{ app: App }>({
 });
 
 export { expect };
+
+/** Saves key totals where v and k are clearly the weakest. */
+export const seedKeys = (page: Page) =>
+  page.evaluate(() => {
+    const keys = Object.fromEntries(
+      "abcdefghijklmnopqrstuvwxyz"
+        .split("")
+        .map((key) => [
+          key,
+          "vk".includes(key) ? [60, 15, 40, 16_000] : [200, 4, 190, 26_000],
+        ])
+    );
+    localStorage.setItem(
+      "typesonic:keys",
+      JSON.stringify({ state: { keys }, version: 1 })
+    );
+  });
