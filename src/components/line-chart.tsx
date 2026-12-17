@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { DataTable, ViewSwitch } from "@/components/data-table";
 import { cn } from "@/lib/utils";
 
 type Tone = "main" | "context";
@@ -59,6 +60,7 @@ export function LineChart({
   const frameRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
+  const [view, setView] = useState<"chart" | "table">("chart");
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
@@ -111,6 +113,7 @@ export function LineChart({
     <figure className="space-y-2">
       <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
         <span className="font-medium">{title}</span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {(series.length > 1 || marks) && (
           <span className="flex flex-wrap gap-4 text-muted-foreground">
             {series.map((s) => (
@@ -129,15 +132,24 @@ export function LineChart({
             )}
           </span>
         )}
+        <ViewSwitch
+          value={view}
+          options={{ chart: "Chart", table: "Table" }}
+          onChange={setView}
+        />
+        </span>
       </figcaption>
 
-      <div ref={frameRef} className="relative" style={{ height: HEIGHT }}>
+      <div
+        ref={frameRef}
+        className={cn("relative", view === "table" && "hidden")}
+        style={{ height: HEIGHT }}>
         {width > 0 && (
           <svg
             width={width}
             height={HEIGHT}
             role="img"
-            aria-label={`${title}. Use the left and right arrow keys to read values, or open the table below.`}
+            aria-label={`${title}. Use the left and right arrow keys to read values, or switch to the table.`}
             tabIndex={0}
             className="touch-pan-y rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             onPointerMove={follow}
@@ -253,42 +265,24 @@ export function LineChart({
         )}
       </div>
 
-      <details className="text-sm">
-        <summary className="w-fit cursor-pointer text-muted-foreground hover:text-foreground">
-          Show as a table
-        </summary>
-        <div className="mt-2 max-h-60 overflow-auto rounded-md border">
-          <table className="w-full tabular-nums">
-            <thead className="sticky top-0 bg-background">
-              <tr className="text-left">
-                <th className="px-3 py-1.5 font-medium">{labelName}</th>
-                {series.map((s) => (
-                  <th key={s.name} className="px-3 py-1.5 font-medium">
-                    {s.name}
-                  </th>
-                ))}
-                {marks && (
-                  <th className="px-3 py-1.5 font-medium">{marks.name}</th>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {positions.map((_, i) => (
-                <tr key={i} className="border-t">
-                  <td className="px-3 py-1.5">{label(i)}</td>
-                  {series.map((s) => (
-                    <td key={s.name} className="px-3 py-1.5">
-                      {Math.round(s.values[i])}
-                      {unit}
-                    </td>
-                  ))}
-                  {marks && <td className="px-3 py-1.5">{marks.counts[i]}</td>}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+      {view === "table" && (
+        <DataTable
+          style={{ height: HEIGHT }}
+          columns={[
+            { name: labelName },
+            ...series.map((s) => ({ name: s.name, numeric: true })),
+            ...(marks ? [{ name: marks.name, numeric: true }] : []),
+          ]}
+          rows={positions.map((_, i) => ({
+            key: i,
+            cells: [
+              label(i),
+              ...series.map((s) => `${Math.round(s.values[i])}${unit}`),
+              ...(marks ? [marks.counts[i]] : []),
+            ],
+          }))}
+        />
+      )}
     </figure>
   );
 }

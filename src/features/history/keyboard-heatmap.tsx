@@ -7,6 +7,7 @@ import {
 } from "@/features/content/weak-keys";
 import { keyboardRows } from "@/features/layouts/layouts";
 import { useSettings } from "@/features/settings/settings-store";
+import { DataTable, ViewSwitch } from "@/components/data-table";
 import { cn } from "@/lib/utils";
 import { useKeyStats } from "./key-stats-store";
 
@@ -35,6 +36,7 @@ export function KeyboardHeatmap() {
   const keys = useKeyStats((s) => s.keys);
   const layout = useSettings((s) => s.keyboardLayout);
   const [measure, setMeasure] = useState<Measure>("accuracy");
+  const [view, setView] = useState<"keyboard" | "table">("keyboard");
   const [picked, setPicked] = useState<Key | null>(null);
 
   const rows = keyboardRows(layout).map((row) =>
@@ -53,8 +55,9 @@ export function KeyboardHeatmap() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">Your keys</h2>
+        <h2 className="mr-auto text-xl font-semibold">Your keys</h2>
         <Tabs
+          className={cn(view === "table" && "invisible")}
           value={measure}
           onValueChange={(value: Measure) => setMeasure(value)}>
           <TabsList aria-label="Colour keys by">
@@ -62,11 +65,18 @@ export function KeyboardHeatmap() {
             <TabsTrigger value="speed">Speed</TabsTrigger>
           </TabsList>
         </Tabs>
+        <ViewSwitch
+          value={view}
+          options={{ keyboard: "Keyboard", table: "Table" }}
+          onChange={setView}
+        />
       </div>
       {known.length === 0 ? (
         <p className="text-muted-foreground">
           Type a few more tests to see how you do on each key.
         </p>
+      ) : view === "table" ? (
+        <KeyTable keys={known} />
       ) : (
         <>
           <div
@@ -102,7 +112,6 @@ export function KeyboardHeatmap() {
             </span>
             <span aria-hidden>{picked ? describe(picked) : "Point at a key for details"}</span>
           </div>
-          <KeyTable keys={known} />
         </>
       )}
     </section>
@@ -137,35 +146,25 @@ function KeyTable({ keys }: { keys: Key[] }) {
     (a, b) => a.summary!.accuracy - b.summary!.accuracy
   );
   return (
-    <details className="text-sm">
-      <summary className="w-fit cursor-pointer text-muted-foreground hover:text-foreground">
-        Show as a table
-      </summary>
-      <div className="mt-2 max-h-60 max-w-2xl overflow-auto rounded-md border">
-        <table className="w-full text-left tabular-nums">
-          <thead className="sticky top-0 bg-background">
-            <tr>
-              {["Key", "Accuracy", "Speed", "Typed"].map((name) => (
-                <th key={name} className="px-3 py-1.5 font-medium">
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map(({ name, summary }) => (
-              <tr key={name} className="border-t">
-                <td className="px-3 py-1.5 font-mono">{name}</td>
-                <td className="px-3 py-1.5">{Math.round(summary!.accuracy)}%</td>
-                <td className="px-3 py-1.5">
-                  {summary!.ms === null ? "–" : `${Math.round(summary!.ms)} ms`}
-                </td>
-                <td className="px-3 py-1.5">{summary!.typed}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
+    <DataTable
+      className="max-h-80 max-w-2xl"
+      columns={[
+        { name: "Key" },
+        { name: "Accuracy", numeric: true },
+        { name: "Speed", numeric: true },
+        { name: "Typed", numeric: true },
+      ]}
+      rows={sorted.map(({ name, summary }) => ({
+        key: name,
+        cells: [
+          <span key="key" className="font-mono">
+            {name}
+          </span>,
+          `${Math.round(summary!.accuracy)}%`,
+          summary!.ms === null ? "–" : `${Math.round(summary!.ms)} ms`,
+          summary!.typed,
+        ],
+      }))}
+    />
   );
 }

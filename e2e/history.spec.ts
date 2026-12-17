@@ -38,7 +38,9 @@ test("results show numbers and a chart that can be read by keyboard", async ({
   const chart = page.getByRole("img", { name: "Speed during the test" });
   await chart.focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.locator("figure").getByText("WPM so far")).toHaveCount(3);
+  await expect(page.locator("figure").getByText("WPM so far")).toHaveCount(2);
+  await page.getByRole("button", { name: "Table" }).click();
+  await expect(page.getByRole("columnheader", { name: "WPM so far" })).toBeVisible();
 
   await app.input.focus();
   await page.keyboard.press("Tab");
@@ -124,6 +126,6 @@ test("the keyboard shows how each key is doing", async ({ app, page }) => {
   await expect(section.getByText("V: 75% accurate, 400 ms")).toBeVisible();
   await section.getByRole("tab", { name: "Speed" }).click();
   await expect(section.getByText("Over 280 ms")).toBeVisible();
-  await section.getByText("Show as a table").click();
+  await section.getByRole("button", { name: "Table" }).click();
   await expect(section.getByRole("row")).toHaveCount(27);
 });
