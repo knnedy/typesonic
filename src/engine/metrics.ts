@@ -1,4 +1,4 @@
-import { getElapsedMs, type Session } from "./session";
+import { getElapsedMs, isIndent, type Session } from "./session";
 
 const CHARS_PER_WORD = 5;
 
@@ -26,8 +26,10 @@ export function getMetrics(session: Session, now = 0): Metrics {
   const mistakes = typed.filter((k) => !k.correct).length;
 
   let correctChars = 0;
+  let errors = 0;
   for (let i = 0; i < session.input.length; i++) {
-    if (session.input[i] === session.text[i]) correctChars++;
+    if (session.input[i] !== session.text[i]) errors++;
+    else if (!isIndent(session.text, i)) correctChars++;
   }
 
   return {
@@ -40,7 +42,7 @@ export function getMetrics(session: Session, now = 0): Metrics {
       typed.map((k) => k.at),
       elapsedMs
     ),
-    errors: session.input.length - correctChars,
+    errors,
     mistakes,
     correctWords: countCorrectWords(session.text, session.input),
     elapsedMs,

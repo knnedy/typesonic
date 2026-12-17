@@ -44,7 +44,7 @@ export function type(session: Session, value: string, now: number): Session {
   const current = advance(session, now);
   if (current.status === "finished") return current;
 
-  const input = plainText(value).slice(0, current.text.length);
+  const input = skipIndent(current, plainText(value));
   if (input === current.input) return current;
 
   const startedAt = current.startedAt ?? now;
@@ -60,6 +60,33 @@ export function type(session: Session, value: string, now: number): Session {
     ],
   };
   return input.length === current.text.length ? finish(next, now) : next;
+}
+
+/** Adds text to the end, so a fast typist never runs out. */
+export function extend(session: Session, more: string): Session {
+  if (session.status === "finished" || !more) return session;
+  return { ...session, text: session.text + more };
+}
+
+/** Whether a character is indentation, which is filled in automatically. */
+export function isIndent(text: string, index: number): boolean {
+  if (text[index] !== " " && text[index] !== "\n") return false;
+  let before = index - 1;
+  while (text[before] === " ") before--;
+  return text[before] === "\n";
+}
+
+/** Like an editor: Enter adds the indentation, Backspace removes it all. */
+function skipIndent({ text, input: before }: Session, value: string): string {
+  let input = value.slice(0, text.length);
+  if (input.length > before.length) {
+    while (isIndent(text, input.length)) input += text[input.length];
+  } else if (input.length < before.length && isIndent(text, input.length)) {
+    let end = input.length;
+    while (isIndent(text, end)) end--;
+    input = input.slice(0, end);
+  }
+  return input;
 }
 
 /** Phones turn straight quotes into curly ones, which no text here uses. */
@@ -94,9 +121,10 @@ function diff(before: string, after: string, text: string, at: number) {
 
   const keystrokes: Keystroke[] = [];
   for (let index = before.length - 1; index >= same; index--) {
-    keystrokes.push({ at, kind: "delete", index });
+    if (!isIndent(text, index)) keystrokes.push({ at, kind: "delete", index });
   }
   for (let index = same; index < after.length; index++) {
+    if (isIndent(text, index)) continue;
     const char = after[index];
     const correct = char === text[index];
     keystrokes.push({ at, kind: "insert", index, char, correct });

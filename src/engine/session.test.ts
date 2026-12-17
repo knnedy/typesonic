@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { advance, createSession, finish, secondsLeft, type } from "./session";
+import { getMetrics } from "./metrics";
+import {
+  advance,
+  createSession,
+  extend,
+  finish,
+  isIndent,
+  secondsLeft,
+  type,
+} from "./session";
 
 const start = (text = "the cat", durationMs = 30_000) =>
   createSession({ text, durationMs });
@@ -116,4 +125,52 @@ it("accepts the curly quotes and hard spaces phones insert", () => {
   const done = type(ready, "\u201cit\u2019s\u201d\u00a0ok", 0);
   expect(done.input).toBe(text);
   expect(done.status).toBe("finished");
+});
+
+describe("extend", () => {
+  it("adds text to a running test, which then keeps going", () => {
+    let session = type(createSession({ text: "abc", durationMs: 1000 }), "ab", 0);
+    session = type(extend(session, " de"), "abc", 100);
+    expect(session.status).toBe("running");
+    expect(type(session, "abc de", 200).status).toBe("finished");
+  });
+
+  it("leaves a finished test alone", () => {
+    const done = type(createSession({ text: "a", durationMs: 1000 }), "a", 0);
+    expect(extend(done, "b")).toBe(done);
+  });
+});
+
+describe("indentation", () => {
+  const text = "if x:\n    y\n\n  z";
+  const start = createSession({ text, durationMs: 60_000 });
+  const typed = (...values: string[]) =>
+    values.reduce((session, value, i) => type(session, value, i * 1000), start);
+
+  it("fills in after enter, including blank lines", () => {
+    expect(typed("if x:\n").input).toBe("if x:\n    ");
+    expect(typed("if x:\n", "if x:\n    y\n").input).toBe("if x:\n    y\n\n  ");
+  });
+
+  it("fills in after a wrong key at the end of a line too", () => {
+    expect(typed("if x:k").input).toBe("if x:k    ");
+  });
+
+  it("is removed with its line break by one backspace", () => {
+    expect(typed("if x:\n", "if x:\n   ").input).toBe("if x:");
+    expect(typed("if x:\n", "if x:\n    y\n", "if x:\n    y\n\n ").input).toBe("if x:\n    y");
+  });
+
+  it("is not logged as typing and does not raise the speed", () => {
+    const session = typed("if x:\n");
+    expect(session.keystrokes).toHaveLength(6);
+    const { wpm, rawWpm, errors } = getMetrics(session, 60_000);
+    expect([wpm, rawWpm, errors]).toEqual([1.2, 1.2, 0]);
+  });
+
+  it("leaves ordinary spaces alone", () => {
+    expect(isIndent("a b", 1)).toBe(false);
+    expect(isIndent("a\n b", 1)).toBe(false);
+    expect(isIndent("a\n b", 2)).toBe(true);
+  });
 });
