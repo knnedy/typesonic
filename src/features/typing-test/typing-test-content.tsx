@@ -5,35 +5,23 @@ import {
   type SyntheticEvent,
 } from "react";
 import { Award, Clock } from "lucide-react";
+import { ContentPicker } from "@/features/content/content-picker";
+import type { Source } from "@/features/content/deck";
 import { hiddenWhen } from "@/features/typing-test/focus-mode";
 import { PromptText } from "@/features/typing-test/prompt-text";
 import TestStats from "@/features/typing-test/test-stats";
+import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { Difficulty } from "@/engine";
 import {
   DURATIONS,
   updateSettings,
   useSettings,
 } from "@/features/settings/settings-store";
 import { enterText } from "@/features/typing-test/enter-text";
-import { useSession } from "@/features/typing-test/session-store";
+import { startTest, useSession } from "@/features/typing-test/session-store";
 import { soundKeyDown, soundKeyUp, useSoundPack } from "@/features/sounds/key-sounds";
 import { cn } from "@/lib/utils";
-
-const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  easy: "Easy",
-  medium: "Medium",
-  hard: "Hard",
-  code: "Code",
-};
 
 /** A caret in the middle would let edits rewrite text already typed. */
 function keepCaretAtEnd(event: SyntheticEvent<HTMLTextAreaElement>) {
@@ -48,8 +36,8 @@ export default function TypingTestContent({
 }: {
   inputRef: RefObject<HTMLTextAreaElement | null>;
 }) {
-  const { session, secondsLeft, liveWpm, result } = useSession();
-  const { difficulty, duration, focusMode, instantFeedback, showLiveWpm } =
+  const { session, loadFailed, secondsLeft, liveWpm, result } = useSession();
+  const { mode, duration, focusMode, instantFeedback, showLiveWpm } =
     useSettings();
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
@@ -92,27 +80,10 @@ export default function TypingTestContent({
       </div>
 
       <div className={optionsClass}>
-        <Select
-          value={difficulty}
-          items={DIFFICULTY_LABELS}
-          onValueChange={(value) =>
-            value && updateSettings({ difficulty: value })
-          }
-          disabled={running}>
-          <SelectTrigger aria-label="Difficulty">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(DIFFICULTY_LABELS).map(([value, label]) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ContentPicker disabled={running} />
       </div>
 
-      {session && !finished && (
+      {!finished && (
         <div className="space-y-2">
           <div
             aria-hidden
@@ -121,7 +92,7 @@ export default function TypingTestContent({
             {showLiveWpm && (
               <span className="text-muted-foreground">
                 <span className="text-2xl font-semibold text-foreground">
-                  {liveWpm ?? "–"}
+                  {liveWpm === null ? "–" : Math.round(liveWpm)}
                 </span>{" "}
                 wpm
               </span>
@@ -137,18 +108,23 @@ export default function TypingTestContent({
                 running && "transition-all duration-1000 ease-linear"
               )}
               style={{
-                width: `${((secondsLeft * 1000) / session.durationMs) * 100}%`,
+                width: `${(secondsLeft / duration) * 100}%`,
               }}
             />
           </div>
         </div>
       )}
 
-      <div className="relative min-h-[150px] rounded-md bg-gray-50 p-4 font-mono text-lg leading-relaxed dark:bg-gray-900">
+      <div
+        className={cn(
+          "relative rounded-md bg-gray-50 p-4 font-mono text-lg leading-relaxed dark:bg-gray-900",
+          // A fixed height, because the text grows while you type.
+          mode === "code" ? "h-80" : "h-52"
+        )}>
         {session && (
           <div
             className={cn(
-              "transition-opacity duration-150",
+              "h-full transition-opacity duration-150",
               paused && "opacity-40 delay-150"
             )}>
             <PromptText
@@ -203,6 +179,7 @@ export default function TypingTestContent({
           spellCheck={false}
           aria-label="Typing input"
         />
+        {loadFailed && <LoadFailed />}
       </div>
 
       {result && (
@@ -217,8 +194,49 @@ export default function TypingTestContent({
             )}
           </div>
           <TestStats result={result} />
+          <Sources sources={result.sources} />
         </div>
       )}
     </CardContent>
+  );
+}
+
+function LoadFailed() {
+  return (
+    <div
+      role="alert"
+      className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-md bg-background p-4 text-center font-sans text-base">
+      <p>The texts could not be downloaded. Check your connection.</p>
+      <div className="flex gap-2">
+        <Button onClick={startTest}>Try again</Button>
+        <Button
+          variant="outline"
+          onClick={() => updateSettings({ mode: "words" })}>
+          Type common words
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Sources({ sources }: { sources: Source[] }) {
+  if (sources.length === 0) return null;
+  return (
+    <p className="text-sm text-muted-foreground">
+      From{" "}
+      {sources.map(({ title, by, url, license }, i) => (
+        <span key={url}>
+          {i > 0 && ", "}
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-4 hover:text-foreground">
+            {title}
+          </a>{" "}
+          by {by} ({license})
+        </span>
+      ))}
+    </p>
   );
 }

@@ -1,18 +1,55 @@
 import { expect, test } from "./helpers";
 
-test("typing starts the test, and finishing the text saves a result", async ({
+test("typing starts the test, and ending it saves a result", async ({
   app,
   page,
 }) => {
-  await app.open({ difficulty: "code", duration: 120 });
-  const text = await app.text();
-  expect(text).toContain("\n");
-  await app.type(text);
-
+  await app.open();
+  await app.type((await app.text()).slice(0, 100));
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { name: "Results" })).toBeVisible();
   const { entries } = await app.history();
   expect(entries).toHaveLength(1);
-  expect(entries[0]).toMatchObject({ accuracy: 100, errors: 0 });
+  expect(entries[0]).toMatchObject({ content: "words", accuracy: 100, errors: 0 });
+});
+
+test("the text keeps going for a fast typist", async ({ app }) => {
+  await app.open({ mode: "prose", difficulty: "easy" });
+  for (let i = 0; i < 4; i++) {
+    const typed = (await app.input.inputValue()).length;
+    await app.type((await app.text()).slice(typed, typed + 150));
+  }
+  await expect(app.input).toHaveJSProperty("readOnly", false);
+  expect((await app.text()).length).toBeGreaterThanOrEqual(800);
+});
+
+test("code fills in its own indentation", async ({ app, page }) => {
+  await app.open({ mode: "code", language: "python", duration: 60 });
+  const text = await app.text();
+  const part = text.slice(0, text.search(/\n +\S/) + 1);
+  const indent = text.slice(part.length).match(/^ +/)![0];
+  await app.type(part);
+  await expect(app.input).toHaveValue(part + indent);
+  await page.keyboard.press("Backspace");
+  await expect(app.input).toHaveValue(part.trimEnd());
+});
+
+test("results credit the source of the text", async ({ app, page }) => {
+  await app.open({ mode: "prose" });
+  await app.type("ab");
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(/^From .+ by .+ \(.+\)/)).toBeVisible();
+});
+
+test("a failed download offers common words instead", async ({ app, page }) => {
+  await app.open();
+  await page.route("**/content/**", (route) => route.abort());
+  await page.getByRole("tab", { name: "Prose" }).click();
+  await expect(page.getByRole("alert").getByText("downloaded")).toBeVisible();
+  await page.getByRole("button", { name: "Type common words" }).click();
+  await app.input.focus();
+  await app.type("a");
+  await expect(app.input).toHaveValue("a");
 });
 
 test("running out of time saves once", async ({ app, page }) => {

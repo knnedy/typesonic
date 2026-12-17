@@ -16,7 +16,7 @@ export class App {
       localStorage.clear();
       const saved = { state, version: 1 };
       localStorage.setItem("typesonic:settings", JSON.stringify(saved));
-    }, { difficulty: "easy", soundEnabled: false, ...settings });
+    }, { mode: "words", soundEnabled: false, ...settings });
     await this.page.goto("/");
     await expect(this.input).toBeFocused();
     await expect(this.page.locator("[data-index]").first()).toBeVisible();
@@ -29,8 +29,9 @@ export class App {
     return (shown ?? "").replaceAll("↵", "");
   }
 
+  /** The app fills in indentation itself, like an editor. */
   type(text: string) {
-    return this.page.keyboard.type(text);
+    return this.page.keyboard.type(text.replace(/\n\s+/g, "\n"));
   }
 
   history(): Promise<{ entries: Saved[]; bests: Saved }> {

@@ -22,7 +22,7 @@ it("loads saved history on startup", async () => {
   const entry = {
     id: "1",
     date: "2026-12-17T10:00:00.000Z",
-    difficulty: "easy",
+    content: "prose-easy",
     duration: 30,
     wpm: 50,
     rawWpm: 55,
@@ -33,8 +33,8 @@ it("loads saved history on startup", async () => {
     correctWords: 20,
     elapsedMs: 30_000,
   };
-  const state = { entries: [entry], bests: { "easy-30": 50 }, streak: 1 };
-  saved.set("typesonic:history", JSON.stringify({ state, version: 1 }));
+  const state = { entries: [entry], bests: { "prose-easy-30": 50 }, streak: 1 };
+  saved.set("typesonic:history", JSON.stringify({ state, version: 2 }));
   const { useHistory } = await import("./history/history-store");
   expect(useHistory.getState()).toEqual(state);
 });
@@ -44,4 +44,11 @@ it("loads saved settings on startup", async () => {
   saved.set("typesonic:settings", JSON.stringify({ state, version: 1 }));
   const { useSettings } = await import("./settings/settings-store");
   expect(useSettings.getState()).toMatchObject(state);
+});
+
+it("starts over with history from before the new texts", async () => {
+  const state = { entries: [], bests: { "easy-30": 90 }, streak: 3 };
+  saved.set("typesonic:history", JSON.stringify({ state, version: 1 }));
+  const { useHistory } = await import("./history/history-store");
+  expect(useHistory.getState()).toEqual({ entries: [], bests: {}, streak: 0 });
 });

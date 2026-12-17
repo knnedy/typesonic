@@ -1,13 +1,18 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { DIFFICULTIES, type Difficulty, type Metrics } from "@/engine";
+import type { Metrics } from "@/engine";
 import { createStorage, isRecord } from "@/lib/storage";
 
 export const MAX_ENTRIES = 500;
 
-export type Mode = { difficulty: Difficulty; duration: number };
+/** Results only compare within the same content and length. */
+export type TestKind = {
+  /** See `contentKey`. */
+  content: string;
+  duration: number;
+};
 
-export type HistoryEntry = Mode &
+export type HistoryEntry = TestKind &
   Metrics & {
     id: string;
     /** ISO 8601. */
@@ -17,7 +22,7 @@ export type HistoryEntry = Mode &
 type HistoryState = {
   /** Newest first. */
   entries: HistoryEntry[];
-  /** Best WPM per mode, kept even when its entry is deleted. */
+  /** Best WPM per kind of test, kept even when its entry is deleted. */
   bests: Record<string, number>;
   /** New personal bests in a row. */
   streak: number;
@@ -30,28 +35,30 @@ const EMPTY: HistoryState = { entries: [], bests: {}, streak: 0 };
 export const useHistory = create<HistoryState>()(
   persist(() => EMPTY, {
     name: "typesonic:history",
-    version: 1,
+    version: 2,
+    // Version 1 scores came from easier, shorter texts and don't compare.
+    migrate: () => EMPTY,
     storage: createStorage(parseHistory),
   })
 );
 
-const modeKey = (mode: Mode) => `${mode.difficulty}-${mode.duration}`;
+const kindKey = (kind: TestKind) => `${kind.content}-${kind.duration}`;
 
 /** Saves a result. Tests that were stopped early never set a personal best. */
 export function recordResult(
   metrics: Metrics,
-  mode: Mode,
+  kind: TestKind,
   options: { completed: boolean }
 ): Recorded {
   const { entries, bests, streak } = useHistory.getState();
-  const key = modeKey(mode);
+  const key = kindKey(kind);
   const previousBest = bests[key] ?? null;
   const isNewBest = options.completed && metrics.wpm > (previousBest ?? 0);
 
   const entry: HistoryEntry = {
     ...metrics,
-    difficulty: mode.difficulty,
-    duration: mode.duration,
+    content: kind.content,
+    duration: kind.duration,
     id: crypto.randomUUID(),
     date: new Date().toISOString(),
   };
@@ -103,7 +110,7 @@ function isEntry(value: unknown): value is HistoryEntry {
     typeof value.id === "string" &&
     typeof value.date === "string" &&
     !Number.isNaN(Date.parse(value.date)) &&
-    DIFFICULTIES.includes(value.difficulty as Difficulty) &&
+    typeof value.content === "string" &&
     [
       value.duration,
       value.wpm,

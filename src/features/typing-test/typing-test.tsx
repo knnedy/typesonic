@@ -5,6 +5,7 @@ import { useReducedMotion } from "motion/react";
 import Confetti from "react-confetti";
 import { Card } from "@/components/ui/card";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { contentKey } from "@/features/content/choices";
 import { remapKey } from "@/features/layouts/layouts";
 import { useSettings } from "@/features/settings/settings-store";
 import { soundKeyDown } from "@/features/sounds/key-sounds";
@@ -28,7 +29,7 @@ import TypingTestHeader from "./typing-test-header";
 
 export default function TypingTest() {
   const theme = useSettings((s) => s.theme);
-  const difficulty = useSettings((s) => s.difficulty);
+  const content = useSettings(contentKey);
   const duration = useSettings((s) => s.duration);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -40,11 +41,11 @@ export default function TypingTest() {
     focusInput();
   }, []);
 
-  // Picking another length or difficulty deals a fresh text.
+  // Picking other texts or another length deals a fresh text.
   useEffect(() => {
     startTest();
     return discardTest;
-  }, [difficulty, duration]);
+  }, [content, duration]);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {

@@ -10,7 +10,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   useHistory.setState(useHistory.getInitialState(), true);
   useSession.setState(useSession.getInitialState(), true);
-  updateSettings({ difficulty: "easy", duration: 15 });
+  updateSettings({ mode: "words", numbers: false, duration: 15 });
 });
 afterEach(() => vi.useRealTimers());
 
@@ -33,16 +33,25 @@ describe("typing test", () => {
     expect(entries()).toHaveLength(1);
   });
 
-  it("saves the result when the text is finished early", () => {
+  it("never runs out of text, however fast the typing", () => {
     startTest();
-    const { text } = state().session!;
-    typeInput(text.slice(0, -1));
-    vi.advanceTimersByTime(6_000);
-    typeInput(text);
-    expect(state().result).toMatchObject({ elapsedMs: 6_000, accuracy: 100, isNewBest: true });
+    for (let i = 0; i < 100; i++) {
+      const { text, input } = state().session!;
+      expect(text.length - input.length).toBeGreaterThanOrEqual(200);
+      typeInput(text.slice(0, input.length + 100));
+    }
+    expect(state().session?.status).toBe("running");
+    vi.advanceTimersByTime(15_000);
+    expect(state().result?.accuracy).toBe(100);
     expect(entries()).toHaveLength(1);
-    vi.advanceTimersByTime(60_000);
-    expect(entries()).toHaveLength(1);
+  });
+
+  it("saves the kind of content with the result", () => {
+    updateSettings({ numbers: true });
+    startTest();
+    typeInput("x");
+    vi.advanceTimersByTime(15_000);
+    expect(entries()[0]).toMatchObject({ content: "words-numbers", duration: 15 });
   });
 
   it("updates the live speed once a second", () => {
@@ -95,5 +104,31 @@ describe("typing test", () => {
     }
     expect(state().session).toBeNull();
     expect(entries()).toHaveLength(0);
+  });
+
+  it("waits for texts to load, and can recover from a failure", async () => {
+    const fetchTexts = vi.fn().mockRejectedValueOnce(new Error("offline"));
+    vi.stubGlobal("fetch", fetchTexts);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    updateSettings({ mode: "prose" });
+    startTest();
+    expect(state().session).toBeNull();
+    await vi.waitFor(() => expect(state().loadFailed).toBe(true));
+
+    const source = { title: "Book", by: "Author", url: "/book", license: "-" };
+    fetchTexts.mockImplementation(async () =>
+      Response.json({
+        sources: [source],
+        passages: Array.from({ length: 50 }, (_, i) => [`Text ${i}. `.repeat(30).trim(), 0]),
+      })
+    );
+    startTest();
+    expect(state().loadFailed).toBe(false);
+    await vi.waitFor(() => expect(state().session).not.toBeNull());
+
+    typeInput(state().session!.text.slice(0, 10));
+    vi.advanceTimersByTime(15_000);
+    expect(state().result?.sources).toEqual([source]);
+    vi.unstubAllGlobals();
   });
 });

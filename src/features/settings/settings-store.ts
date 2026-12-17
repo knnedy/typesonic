@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { DIFFICULTIES, type Difficulty } from "@/engine";
+import {
+  DIFFICULTIES,
+  LANGUAGES,
+  MODES,
+  type ContentChoice,
+} from "@/features/content/choices";
 import { KEYBOARD_LAYOUTS, type KeyboardLayout } from "@/features/layouts/layouts";
 import { SOUND_PACK_IDS, type SoundPack } from "@/features/sounds/packs";
 import { THEMES, type CardTheme } from "@/features/themes/themes";
@@ -8,8 +13,7 @@ import { createStorage, isRecord } from "@/lib/storage";
 
 export const DURATIONS = [15, 30, 60, 120] as const;
 export type Duration = (typeof DURATIONS)[number];
-export type Settings = {
-  difficulty: Difficulty;
+export type Settings = ContentChoice & {
   /** Seconds. */
   duration: Duration;
   soundEnabled: boolean;
@@ -25,7 +29,11 @@ export type Settings = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
+  mode: "words",
   difficulty: "medium",
+  language: "typescript",
+  punctuation: false,
+  numbers: false,
   duration: 30,
   soundEnabled: true,
   soundPack: "cream",
@@ -56,7 +64,11 @@ export function parseSettings(value: unknown): Settings | null {
   const d = DEFAULT_SETTINGS;
   const themes = Object.keys(THEMES) as CardTheme[];
   return {
-    difficulty: oneOf(DIFFICULTIES, value.difficulty, d.difficulty),
+    mode: oneOf(keysOf(MODES), value.mode, d.mode),
+    difficulty: oneOf(keysOf(DIFFICULTIES), value.difficulty, d.difficulty),
+    language: oneOf(keysOf(LANGUAGES), value.language, d.language),
+    punctuation: oneOf([true, false], value.punctuation, d.punctuation),
+    numbers: oneOf([true, false], value.numbers, d.numbers),
     duration: oneOf(DURATIONS, value.duration, d.duration),
     soundEnabled: oneOf([true, false], value.soundEnabled, d.soundEnabled),
     soundPack: oneOf(SOUND_PACK_IDS, value.soundPack, d.soundPack),
@@ -70,7 +82,7 @@ export function parseSettings(value: unknown): Settings | null {
       d.instantFeedback
     ),
     keyboardLayout: oneOf(
-      Object.keys(KEYBOARD_LAYOUTS) as KeyboardLayout[],
+      keysOf(KEYBOARD_LAYOUTS),
       value.keyboardLayout,
       d.keyboardLayout
     ),
@@ -86,4 +98,8 @@ function percent(value: unknown, fallback: number): number {
   return typeof value === "number" && value >= 0 && value <= 100
     ? value
     : fallback;
+}
+
+function keysOf<K extends string>(record: Record<K, unknown>): K[] {
+  return Object.keys(record) as K[];
 }

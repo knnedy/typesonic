@@ -36,7 +36,7 @@ export function PromptText({
   return (
     <p
       ref={textRef}
-      className="relative max-h-[400px] overflow-auto whitespace-pre-wrap">
+      className="relative h-full overflow-auto whitespace-pre-wrap [scrollbar-width:none]">
       {words.map(({ word, start }) => (
         <Word
           key={start}

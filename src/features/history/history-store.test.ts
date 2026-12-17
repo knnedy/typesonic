@@ -19,14 +19,14 @@ const metrics = (wpm: number): Metrics => ({
   correctWords: 10,
   elapsedMs: 30_000,
 });
-const easy30 = { difficulty: "easy", duration: 30 } as const;
-const hard30 = { difficulty: "hard", duration: 30 } as const;
+const easy30 = { content: "prose-easy", duration: 30 } as const;
+const hard30 = { content: "prose-hard", duration: 30 } as const;
 const done = { completed: true };
 
 beforeEach(() => useHistory.setState(useHistory.getInitialState(), true));
 
 describe("recordResult", () => {
-  it("tracks a separate best for each mode", () => {
+  it("tracks a separate best for each kind of test", () => {
     expect(recordResult(metrics(50), easy30, done)).toEqual({
       isNewBest: true,
       previousBest: null,
@@ -65,7 +65,7 @@ describe("recordResult", () => {
     expect(useHistory.getState().entries).toEqual([]);
     recordResult(metrics(40), easy30, done);
     clearEntries();
-    expect(useHistory.getState().bests).toEqual({ "easy-30": 50 });
+    expect(useHistory.getState().bests).toEqual({ "prose-easy-30": 50 });
   });
 });
 
@@ -76,11 +76,11 @@ describe("parseHistory", () => {
     expect(parseHistory(saved)).toEqual(saved);
     const damaged = {
       entries: [...saved.entries, { id: "x" }, null, { ...saved.entries[0], date: "nope" }],
-      bests: { "easy-30": 50, "hard-30": "fast" },
+      bests: { "prose-easy-30": 50, "prose-hard-30": "fast" },
     };
     expect(parseHistory(damaged)).toEqual({
       entries: saved.entries,
-      bests: { "easy-30": 50 },
+      bests: { "prose-easy-30": 50 },
       streak: 0,
     });
   });

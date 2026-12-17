@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "What TypeSonic offers: timed typing tests, four difficulty levels, history, personal bests and themes.",
+    "What TypeSonic offers: timed typing tests with common words, prose and real code, history, personal bests and themes.",
 };
 
 export default function AboutPage() {
@@ -83,12 +83,12 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <Card className="text-center p-8 bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:border-primary/20">
             <CardContent className="pt-6">
-              <div className="text-4xl font-bold text-primary mb-2">4</div>
+              <div className="text-4xl font-bold text-primary mb-2">6</div>
               <div className="text-card-foreground font-medium">
-                Difficulty Levels
+                Kinds of Code
               </div>
               <div className="text-sm text-muted-foreground mt-2">
-                Easy to Code challenges
+                Plus common words and prose
               </div>
             </CardContent>
           </Card>
@@ -229,8 +229,8 @@ export default function AboutPage() {
               Ready to Improve Your Typing?
             </h2>
             <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
-              Join thousands of users who have improved their typing speed and
-              accuracy with TypeSonic
+              Pick something to type and press a key. There is nothing to sign
+              up for.
             </p>
             <Link
               href="/"

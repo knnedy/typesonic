@@ -2,7 +2,7 @@
 
 ## Status
 
-Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Waiting for approval to start Stage 4.
+Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 (content, stats, features) in progress.
 
 ## Done
 
@@ -32,17 +32,13 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Waiting 
 - Time left and live WPM above the text, with a switch to hide WPM.
 - Keyboard layouts: Dvorak, Colemak and Workman remap a US-style keyboard. Accents, IME input and phone punctuation no longer cause false mistakes.
 - Playwright smoke tests in `e2e/` (`pnpm test:e2e`, uses the installed Chrome). Stage 3 is complete.
+- Stage 4, content: text never runs out. Modes are common words (default, with punctuation and numbers), 4,500 prose passages in three levels, and 3,200 code snippets in six languages. Enter fills in code indentation.
 
 ## Next 3 steps
 
-1. Get approval for Stage 4.
-2. Issue tracker setup (`/setup-matt-pocock-skills`).
-3. Install the missing grilling, domain-modeling and tdd skills.
-
-## Roadmap
-
-- **Stage 4:** better typing content first (texts that never run out, common words mode, new prose, meaningful difficulty, more code languages). Then stats and history, then choose the big features.
-- **Stage 5:** design direction with impeccable, then a new logo and favicon set (the favicon is still the Next.js default), then polish of every surface.
+1. Results screen: raw WPM, consistency and a speed chart.
+2. Save per-key results in a compact form.
+3. History page with progress chart, filters, export and import.
 
 ## Half-done files
 
@@ -61,6 +57,7 @@ None.
 
 - `pnpm add` can create a `pnpm-workspace.yaml` that exempts packages from the one-day release age rule. Don't commit it without asking.
 - The project uses pnpm. Do not add `packageManager` to `package.json`: pnpm 12 then writes a lockfile that pnpm 9 cannot read, which can break deploys.
+- Content is collected ahead of time (`pnpm content`); see `docs/adr/0005`. Results from before it are deleted (user decision).
 - Results from before Stage 2 are deleted, not migrated (user decision).
 - `/` is the typing test and `/about` holds the marketing content.
 - The whole UI will be redesigned on stock shadcn, so the current look is temporary.
@@ -76,5 +73,4 @@ None.
 
 ## Noticed (settle before launch)
 
-- The about page says "Join thousands of users". Check the claim or remove it.
 - The footer no longer links to a leaderboard, because none exists.
