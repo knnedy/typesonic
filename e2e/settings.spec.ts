@@ -18,8 +18,10 @@ test("history survives a reload", async ({ app, page }) => {
   await app.type("ab");
   await page.keyboard.press("Escape");
   await page.reload();
-  await page.getByRole("button", { name: "History" }).click();
-  await expect(page.getByRole("dialog").getByText("Test #1")).toBeVisible();
+  await page.getByRole("link", { name: "History" }).click();
+  await expect(
+    page.getByRole("button", { name: /^Delete the test from/ })
+  ).toHaveCount(1);
 });
 
 test("damaged saved data falls back to defaults", async ({ app, page }) => {

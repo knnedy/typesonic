@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Keyboard } from "lucide-react";
+import { ChartLine, Keyboard } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import ThemeToggle from "@/features/themes/theme-toggle";
 
 export function SiteHeader() {
@@ -12,7 +13,13 @@ export function SiteHeader() {
           </span>
           <span className="text-xl font-bold">TypeSonic</span>
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <Link href="/history" className={buttonVariants({ variant: "ghost" })}>
+            <ChartLine />
+            History
+          </Link>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

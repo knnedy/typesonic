@@ -33,12 +33,13 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Keyboard layouts: Dvorak, Colemak and Workman remap a US-style keyboard. Accents, IME input and phone punctuation no longer cause false mistakes.
 - Playwright smoke tests in `e2e/` (`pnpm test:e2e`, uses the installed Chrome). Stage 3 is complete.
 - Stage 4, content: text never runs out. Modes are common words (default, with punctuation and numbers), 4,500 prose passages in three levels, and 3,200 code snippets in six languages. Enter fills in code indentation.
+- Stage 4, statistics: results with raw WPM, consistency and a speed chart. History page with filters, charts, personal bests, export and import. Per-key totals are saved for the next features. See `docs/adr/0006`.
 
 ## Next 3 steps
 
-1. Results screen: raw WPM, consistency and a speed chart.
-2. Save per-key results in a compact form.
-3. History page with progress chart, filters, export and import.
+1. Decide whether the redesign (Stage 5) comes before the big features.
+2. Issue tracker setup (`/setup-matt-pocock-skills`) and the missing planning skills.
+3. Choose the big features together.
 
 ## Half-done files
 
@@ -55,6 +56,7 @@ None.
 
 ## Decisions
 
+- User feedback: the current look is an eyesore. Keep new screens plain until the redesign in Stage 5.
 - `pnpm add` can create a `pnpm-workspace.yaml` that exempts packages from the one-day release age rule. Don't commit it without asking.
 - The project uses pnpm. Do not add `packageManager` to `package.json`: pnpm 12 then writes a lockfile that pnpm 9 cannot read, which can break deploys.
 - Content is collected ahead of time (`pnpm content`); see `docs/adr/0005`. Results from before it are deleted (user decision).

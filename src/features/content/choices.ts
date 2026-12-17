@@ -29,6 +29,13 @@ export type ContentChoice = {
   numbers: boolean;
 };
 
+/** The readable form of a `contentKey`. */
+export function contentLabel(key: string): string {
+  const [mode, ...options] = key.split("-");
+  const names: Record<string, string> = { ...MODES, ...DIFFICULTIES, ...LANGUAGES };
+  return [mode, ...options].map((part) => names[part] ?? part).join(", ");
+}
+
 /** Names one kind of content, such as "prose-easy". Results compare within it. */
 export function contentKey(choice: ContentChoice): string {
   switch (choice.mode) {

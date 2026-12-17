@@ -25,14 +25,12 @@ import {
   Gauge,
   Play,
   Settings,
-  Trash2,
   Palette,
   Keyboard,
   Eye,
   Volume2,
   Zap,
 } from "lucide-react";
-import { clearEntries, resetBests } from "@/features/history/history-store";
 import {
   updateSettings,
   useSettings,
@@ -163,27 +161,6 @@ export default function SettingsPanel() {
                   Practise another layout without changing your system. Expects
                   a US-style keyboard.
                 </p>
-              </SettingsSection>
-
-              <SettingsSection
-                title="Reset Data"
-                icon={<Trash2 className="h-4 w-4" />}>
-                <div className="space-y-2">
-                  <Button
-                    variant="destructive"
-                    onClick={resetBests}
-                    className="w-full justify-start">
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Reset Personal Best
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    onClick={clearEntries}
-                    className="w-full justify-start">
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Clear History
-                  </Button>
-                </div>
               </SettingsSection>
             </div>
           </div>

@@ -23,7 +23,7 @@ export function setUsed(set: string, count: number) {
   useProgress.setState(({ used }) => ({ used: { ...used, [set]: count } }));
 }
 
-function parseProgress(value: unknown): Progress | null {
+export function parseProgress(value: unknown): Progress | null {
   if (!isRecord(value) || !Number.isInteger(value.seed)) return null;
   const used = isRecord(value.used) ? Object.entries(value.used) : [];
   return {

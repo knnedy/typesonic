@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { contentKey, type ContentChoice } from "./choices";
+import { contentKey, contentLabel, type ContentChoice } from "./choices";
 
 const choice: ContentChoice = {
   mode: "words",
@@ -16,4 +16,10 @@ it("names each kind of content by the options that matter to it", () => {
   );
   expect(contentKey({ ...choice, mode: "prose", numbers: true })).toBe("prose-easy");
   expect(contentKey({ ...choice, mode: "code" })).toBe("code-go");
+});
+
+it("turns the name back into words", () => {
+  expect(contentLabel("words-punctuation-numbers")).toBe("Words, punctuation, numbers");
+  expect(contentLabel("prose-easy")).toBe("Prose, Easy");
+  expect(contentLabel("code-web")).toBe("Code, HTML and CSS");
 });

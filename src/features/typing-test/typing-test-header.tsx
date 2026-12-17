@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Volume2, VolumeX, Maximize, Minimize } from "lucide-react";
 import SettingsPanel from "@/features/settings/settings-panel";
-import HistoryPanel from "@/features/history/history-panel";
 import {
   updateSettings,
   useSettings,
@@ -32,7 +31,6 @@ export default function TypingTestHeader({
       </div>
       <div className="flex gap-2">
         <SettingsPanel />
-        <HistoryPanel />
 
         <Tooltip>
           <TooltipTrigger
