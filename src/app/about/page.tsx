@@ -1,246 +1,170 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Activity,
-  BarChart3,
-  Keyboard,
-  Star,
-  Target,
-  Trophy,
-  Zap,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Key } from "@/components/key";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "What TypeSonic offers: timed typing tests with common words, prose and real code, history, personal bests and themes.",
+    "A typing test with real books, quotes and code, recorded keyboard sounds, and a clear view of how you improve. No account.",
 };
+
+const PILLARS = [
+  {
+    title: "It feels good to type",
+    text: "Recorded mechanical keyboards, a caret that glides to the next letter, and a page that steps back while you type.",
+    facts: [
+      "Four recorded keyboards",
+      "Eight themes, each with its own fonts",
+      "Light and dark",
+    ],
+  },
+  {
+    title: "Real things to type",
+    text: "Passages from books and Wikipedia, quotes and real code, not only word lists. Every passage names its source.",
+    facts: [
+      "4,500 prose passages in three levels",
+      "1,850 quotes",
+      "3,200 code snippets in six languages",
+      "Your own texts",
+    ],
+  },
+  {
+    title: "See how to get better",
+    text: "A score tells you how you did. TypeSonic also shows where you lose time, then lets you practise exactly that.",
+    facts: [
+      "A heatmap of every key",
+      "Practice on your weakest keys",
+      "Race the ghost of your best",
+      "Progress charts and personal bests",
+    ],
+  },
+  {
+    title: "No account",
+    text: "Nothing to sign up for. Your results stay in this browser, and a backup file moves them to another device.",
+    facts: ["Works on the first key", "Export and import", "Delete it all any time"],
+  },
+];
+
+// A made-up stretch of keystrokes for the sample's waveform.
+const BARS = Array.from(
+  { length: 40 },
+  (_, i) => 6 + Math.round(10 * Math.abs(Math.sin(i * 1.7) + Math.sin(i * 0.6)))
+);
 
 export default function AboutPage() {
   return (
-    <main className="container mx-auto md:px-12 py-12 max-w-7xl">
-      {/* Hero Section */}
-      <section className="text-center mb-16 space-y-8">
-        <div className="space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary border border-primary/20">
-            <Zap className="h-4 w-4" />
-            <span className="text-sm font-medium">
-              The Ultimate Typing Experience
-            </span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tight text-foreground">
-            Master Your{" "}
-            <span className="bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text text-transparent">
-              Typing Speed
-            </span>
-          </h1>
-
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Test and improve your typing speed and accuracy with our
-            interactive challenges. Track your progress, beat your personal
-            best, and become a typing master with real-time feedback.
-          </p>
-        </div>
-
-        {/* Feature Pills */}
-        <div className="flex flex-wrap justify-center gap-4">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-card text-card-foreground border border-border rounded-full hover:bg-accent hover:text-accent-foreground transition-colors">
-            <Trophy className="h-4 w-4 text-yellow-500 dark:text-yellow-400" />
-            <span className="text-sm font-medium">Track Progress</span>
-          </div>
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-card text-card-foreground border border-border rounded-full hover:bg-accent hover:text-accent-foreground transition-colors">
-            <Star className="h-4 w-4 text-blue-500 dark:text-blue-400" />
-            <span className="text-sm font-medium">Beat Personal Best</span>
-          </div>
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-card text-card-foreground border border-border rounded-full hover:bg-accent hover:text-accent-foreground transition-colors">
-            <Activity className="h-4 w-4 text-green-500 dark:text-green-400" />
-            <span className="text-sm font-medium">Improve Skills</span>
-          </div>
-        </div>
+    <main className="mx-auto w-full max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
+      <section className="max-w-3xl">
+        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+          A typing test that feels good to type in.
+        </h1>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
+          Real books, quotes and code to type, recorded keyboard sounds, and a
+          clear picture of how you are improving. There is no account: it all
+          stays in your browser.
+        </p>
+        <Link
+          href="/"
+          className={cn(buttonVariants({ size: "lg" }), "group mt-8 gap-2 px-5")}>
+          Start typing
+          <ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+        </Link>
       </section>
 
-      {/* Stats Section */}
-      <section className="mb-20">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-foreground mb-4">
-            Powerful Features
-          </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Everything you need to become a faster, more accurate typist
-          </p>
-        </div>
+      <Sample />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <Card className="text-center p-8 bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:border-primary/20">
-            <CardContent className="pt-6">
-              <div className="text-4xl font-bold text-primary mb-2">6</div>
-              <div className="text-card-foreground font-medium">
-                Kinds of Code
-              </div>
-              <div className="text-sm text-muted-foreground mt-2">
-                Plus common words and prose
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="text-center p-8 bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:border-primary/20">
-            <CardContent className="pt-6">
-              <div className="text-4xl font-bold text-primary mb-2">12</div>
-              <div className="text-card-foreground font-medium">
-                Beautiful Themes
-              </div>
-              <div className="text-sm text-muted-foreground mt-2">
-                Customize your experience
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="text-center p-8 bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:border-primary/20">
-            <CardContent className="pt-6">
-              <div className="text-4xl font-bold text-primary mb-2">∞</div>
-              <div className="text-card-foreground font-medium">
-                Practice Texts
-              </div>
-              <div className="text-sm text-muted-foreground mt-2">
-                Endless variety
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-
-      {/* Features Grid */}
-      <section className="mb-20">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-foreground mb-4">
-            Why Choose TypeSonic?
-          </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Advanced features designed to accelerate your typing improvement
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <Card className="bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:scale-105 hover:border-primary/20">
-            <CardHeader>
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 dark:bg-blue-400/10 flex items-center justify-center mb-4">
-                <Activity className="h-6 w-6 text-blue-500 dark:text-blue-400" />
-              </div>
-              <CardTitle className="text-card-foreground">
-                Real-time Feedback
-              </CardTitle>
-              <CardDescription className="text-muted-foreground">
-                Get instant feedback on your typing with live WPM and accuracy
-                tracking as you type
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card className="bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:scale-105 hover:border-primary/20">
-            <CardHeader>
-              <div className="w-12 h-12 rounded-xl bg-green-500/10 dark:bg-green-400/10 flex items-center justify-center mb-4">
-                <BarChart3 className="h-6 w-6 text-green-500 dark:text-green-400" />
-              </div>
-              <CardTitle className="text-card-foreground">
-                Progress Tracking
-              </CardTitle>
-              <CardDescription className="text-muted-foreground">
-                Monitor your improvement over time with detailed statistics,
-                history, and performance analytics
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card className="bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:scale-105 hover:border-primary/20">
-            <CardHeader>
-              <div className="w-12 h-12 rounded-xl bg-purple-500/10 dark:bg-purple-400/10 flex items-center justify-center mb-4">
-                <Star className="h-6 w-6 text-purple-500 dark:text-purple-400" />
-              </div>
-              <CardTitle className="text-card-foreground">
-                Multiple Themes
-              </CardTitle>
-              <CardDescription className="text-muted-foreground">
-                Choose from 12 beautiful themes including cosmic gradients and
-                aurora effects
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card className="bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:scale-105 hover:border-primary/20">
-            <CardHeader>
-              <div className="w-12 h-12 rounded-xl bg-amber-500/10 dark:bg-amber-400/10 flex items-center justify-center mb-4">
-                <Trophy className="h-6 w-6 text-amber-500 dark:text-amber-400" />
-              </div>
-              <CardTitle className="text-card-foreground">
-                Achievement System
-              </CardTitle>
-              <CardDescription className="text-muted-foreground">
-                Celebrate your progress with streaks, personal bests, and
-                achievement badges
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card className="bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:scale-105 hover:border-primary/20">
-            <CardHeader>
-              <div className="w-12 h-12 rounded-xl bg-red-500/10 dark:bg-red-400/10 flex items-center justify-center mb-4">
-                <Target className="h-6 w-6 text-red-500 dark:text-red-400" />
-              </div>
-              <CardTitle className="text-card-foreground">
-                Focus Mode
-              </CardTitle>
-              <CardDescription className="text-muted-foreground">
-                Distraction-free typing environment with customizable settings
-                and audio feedback
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <Card className="bg-card text-card-foreground border-border hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:scale-105 hover:border-primary/20">
-            <CardHeader>
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 dark:bg-cyan-400/10 flex items-center justify-center mb-4">
-                <Keyboard className="h-6 w-6 text-cyan-500 dark:text-cyan-400" />
-              </div>
-              <CardTitle className="text-card-foreground">
-                Multiple Layouts
-              </CardTitle>
-              <CardDescription className="text-muted-foreground">
-                Support for QWERTY, Dvorak, Colemak, and Workman keyboard
-                layouts
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="text-center py-16">
-        <Card className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 border-primary/20 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300">
-          <CardContent className="pt-12 pb-12">
-            <h2 className="text-3xl font-bold text-foreground mb-4">
-              Ready to Improve Your Typing?
+      <section aria-label="What TypeSonic does" className="mt-24 border-t">
+        {PILLARS.map((pillar) => (
+          <div
+            key={pillar.title}
+            className="grid gap-4 border-b py-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12">
+            <h2 className="text-xl font-semibold tracking-tight">
+              {pillar.title}
             </h2>
-            <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
-              Pick something to type and press a key. There is nothing to sign
-              up for.
-            </p>
-            <Link
-              href="/"
-              className={cn(buttonVariants({ size: "lg" }), "px-8 py-6 text-lg")}>
-              <Zap />
-              Start Typing Test
-            </Link>
-          </CardContent>
-        </Card>
+            <div className="space-y-5">
+              <p className="max-w-prose leading-relaxed text-muted-foreground">
+                {pillar.text}
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {pillar.facts.map((fact) => (
+                  <li
+                    key={fact}
+                    className="rounded-full bg-secondary/70 px-3 py-1 text-sm">
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
       </section>
+
+      <section className="grid gap-4 border-b py-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12">
+        <h2 className="text-xl font-semibold tracking-tight">
+          Made for the keyboard
+        </h2>
+        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 text-sm">
+          <dt>Any key</dt>
+          <dd className="text-muted-foreground">Starts the test</dd>
+          <dt className="flex items-center gap-1">
+            <Key>Tab</Key> <Key>Enter</Key>
+          </dt>
+          <dd className="text-muted-foreground">A new test</dd>
+          <dt>
+            <Key>Esc</Key>
+          </dt>
+          <dd className="text-muted-foreground">Ends the test</dd>
+        </dl>
+      </section>
+
+      <p className="mt-10 text-sm text-muted-foreground">
+        Texts come from Project Gutenberg, Wikipedia, Wikiquote and open source projects.{" "}
+        <a
+          href="/content/LICENSES.md"
+          className="rounded-sm text-foreground underline underline-offset-4 hover:text-sonic">
+          See every source and licence
+        </a>
+        .
+      </p>
     </main>
+  );
+}
+
+/** The typing screen in miniature, drawn with the current theme. */
+function Sample() {
+  return (
+    <figure
+      aria-hidden
+      className="mt-16 overflow-hidden rounded-2xl border bg-card px-6 py-8 sm:px-10 sm:py-12">
+      <p className="font-type text-xl leading-[1.9] sm:text-2xl">
+        <span className="text-foreground">The sea was calm, and the </span>
+        <span className="text-mistake underline decoration-mistake/50 underline-offset-4">
+          w
+        </span>
+        <span className="text-foreground">ind </span>
+        <span className="relative text-untyped">
+          <span className="absolute -inset-y-[0.1em] -left-px w-0.5 animate-pulse rounded-full bg-sonic motion-reduce:animate-none" />
+          c
+        </span>
+        <span className="text-untyped">
+          ame softly from the west, over the low hills.
+        </span>
+      </p>
+      <div className="mt-8 flex h-8 items-end gap-[3px]">
+        {BARS.map((height, i) => (
+          <span
+            key={i}
+            className={cn(
+              "w-[3px] rounded-full",
+              i === 23 ? "bg-mistake" : "bg-sonic"
+            )}
+            style={{ height }}
+          />
+        ))}
+      </div>
+    </figure>
   );
 }

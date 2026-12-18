@@ -44,10 +44,11 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Seven complete themes (colours for light and dark, typing font, caret shape, corners) in `src/app/themes.css`, with live previews in a new settings panel. Old theme names fall back to Sonic.
 - Eight themes, each with its own interface and typing font (`src/app/fonts.ts`), Dusk added. Dark mode is the default. Theme cards show a typing sample with the theme's own caret.
 - Settings: key sounds and keyboard layout are picked from tiles instead of dropdowns.
+- About page rewritten from PRODUCT.md (the old one claimed badges and 12 themes). Shortcut keys share `src/components/key.tsx`.
 
 ## Next 3 steps
 
-1. About, 404 and error pages in the new style.
+1. 404 and error pages in the new style.
 2. Three logo ideas, then favicon and app icons.
 3. Polish pass: impeccable critique and audit, motion details.
 
