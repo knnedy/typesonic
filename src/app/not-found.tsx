@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StatusPage } from "@/components/status-page";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-24 text-center">
-      <h1 className="text-2xl font-bold">Page not found</h1>
-      <p className="text-muted-foreground">There is nothing at this address.</p>
+    <StatusPage
+      typed="this page "
+      missed="doesnt exsit"
+      title="Page not found"
+      description="There is nothing at this address. It may have moved, or the link has a typo.">
       <Link href="/" className={buttonVariants()}>
-        Go to the typing test
+        Back to typing
       </Link>
-    </main>
+      <Link href="/history" className={buttonVariants({ variant: "ghost" })}>
+        Your history
+      </Link>
+    </StatusPage>
   );
 }
