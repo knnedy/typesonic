@@ -1,7 +1,8 @@
 # TypeSonic
 
-Typing speed test: WPM/accuracy, easy/medium/hard/code modes, 15-120s tests,
-15+ themes, history/stats, focus mode, keyboard layouts, optional key sounds.
+Typing test and trainer: words, prose, quotes, code, weak keys and your own
+texts; 15-120s tests, 8 themes, history/stats, focus mode, keyboard layouts,
+recorded key sounds.
 Next.js (App Router) + React + TypeScript + Tailwind + Zustand + shadcn/ui (Base UI).
 
 ## Commands (adjust to package.json)
@@ -20,7 +21,9 @@ Next.js (App Router) + React + TypeScript + Tailwind + Zustand + shadcn/ui (Base
 
 ## UI
 
-- Existing theme tokens are the starting point: reuse them, improve them, add new ones when needed. All 15+ themes must keep working.
+- 8 themes, each a complete look (colours for light and dark, interface and
+  typing fonts, caret, corners) in `src/app/themes.css`. Reuse the tokens;
+  every theme must keep working and pass contrast in light and dark.
 - impeccable: design direction, critique, audit, polish. emil-design-eng: motion and interaction detail.
 - PRODUCT.md and DESIGN.md (created by impeccable init) are the source of truth if the two skills disagree.
 - Tailwind v4 canonical classes. Respect prefers-reduced-motion.
