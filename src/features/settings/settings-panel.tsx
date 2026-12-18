@@ -2,17 +2,10 @@
 
 import type { ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { Play, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 import { ViewSwitch } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -23,7 +16,10 @@ import {
 } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { KEYBOARD_LAYOUTS } from "@/features/layouts/layouts";
+import {
+  KEYBOARD_LAYOUTS,
+  type KeyboardLayout,
+} from "@/features/layouts/layouts";
 import {
   updateSettings,
   useSettings,
@@ -43,9 +39,7 @@ import {
 } from "@/features/themes/themes";
 import { cn } from "@/lib/utils";
 
-const PACK_LABELS = Object.fromEntries(
-  SOUND_PACK_IDS.map((id) => [id, SOUND_PACKS[id].name])
-) as Record<SoundPack, string>;
+const KEYBOARD_LAYOUT_IDS = Object.keys(KEYBOARD_LAYOUTS) as KeyboardLayout[];
 
 const playSample = (pack: SoundPack) => void previewPack(pack).catch(() => {});
 
@@ -197,44 +191,25 @@ function Sound() {
       />
       {soundEnabled && (
         <>
-          <Row label="Keyboard" htmlFor="key-sound">
-            <div className="flex items-center gap-1.5">
-              <Select
-                value={soundPack}
-                items={PACK_LABELS}
-                onValueChange={(id) => {
-                  if (!id) return;
-                  updateSettings({ soundPack: id });
-                  playSample(id);
-                }}>
-                <SelectTrigger
-                  id="key-sound"
-                  size="sm"
-                  className="w-36"
-                  aria-label="Key sound">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="end" alignItemWithTrigger={false}>
-                  {SOUND_PACK_IDS.map((id) => (
-                    <SelectItem key={id} value={id}>
-                      <span className="flex flex-col">
-                        {SOUND_PACKS[id].name}
-                        <span className="text-xs text-muted-foreground">
-                          {SOUND_PACKS[id].description}
-                        </span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Play a sample"
-                onClick={() => playSample(soundPack)}>
-                <Play />
-              </Button>
-            </div>
+          <Row
+            label="Keyboard"
+            labelId="key-sound-label"
+            description="Pick one to hear it."
+            stacked>
+            <Choices
+              labelledBy="key-sound-label"
+              value={soundPack}
+              columns="grid-cols-2"
+              options={SOUND_PACK_IDS.map((id) => ({
+                value: id,
+                label: SOUND_PACKS[id].name,
+                hint: SOUND_PACKS[id].description,
+              }))}
+              onChange={(id) => {
+                updateSettings({ soundPack: id });
+                playSample(id);
+              }}
+            />
           </Row>
           <Row label="Volume" labelId="volume-label">
             <Slider
@@ -266,29 +241,19 @@ function Keyboard() {
     <Section title="Keyboard">
       <Row
         label="Layout"
-        htmlFor="keyboard-layout"
-        description="Practise another layout without changing your system. Expects a US-style keyboard.">
-        <Select
+        labelId="keyboard-layout-label"
+        description="Practise another layout without changing your system. Expects a US-style keyboard."
+        stacked>
+        <Choices
+          labelledBy="keyboard-layout-label"
           value={keyboardLayout}
-          items={KEYBOARD_LAYOUTS}
-          onValueChange={(value) =>
-            value && updateSettings({ keyboardLayout: value })
-          }>
-          <SelectTrigger
-            id="keyboard-layout"
-            size="sm"
-            className="w-36"
-            aria-label="Keyboard layout">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent align="end" alignItemWithTrigger={false}>
-            {Object.entries(KEYBOARD_LAYOUTS).map(([value, label]) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          columns="grid-cols-4"
+          options={KEYBOARD_LAYOUT_IDS.map((id) => ({
+            value: id,
+            label: id === "standard" ? "Standard" : KEYBOARD_LAYOUTS[id],
+          }))}
+          onChange={(id) => updateSettings({ keyboardLayout: id })}
+        />
       </Row>
     </Section>
   );
@@ -319,16 +284,23 @@ function Row({
   description,
   htmlFor,
   labelId,
+  stacked,
   children,
 }: {
   label: string;
   description?: string;
   htmlFor?: string;
   labelId?: string;
+  /** Puts the control on its own line below the label. */
+  stacked?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3",
+        stacked && "flex-col items-stretch gap-y-3"
+      )}>
       <div className="min-w-48 flex-1 space-y-0.5">
         <Label id={labelId} htmlFor={htmlFor} className="text-sm font-medium">
           {label}
@@ -367,5 +339,44 @@ function ToggleRow({
         onCheckedChange={(checked) => updateSettings({ [setting]: checked })}
       />
     </Row>
+  );
+}
+
+/** One choice from a few, each shown at once: a row of pressable tiles. */
+function Choices<V extends string>({
+  value,
+  options,
+  columns,
+  labelledBy,
+  onChange,
+}: {
+  value: V;
+  options: { value: V; label: string; hint?: string }[];
+  columns: string;
+  labelledBy: string;
+  onChange: (value: V) => void;
+}) {
+  return (
+    <div role="group" aria-labelledby={labelledBy} className={cn("grid gap-1.5", columns)}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={cn(
+            "rounded-lg border px-3 py-2 text-left text-sm font-medium text-foreground transition-colors outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring/60",
+            value === option.value &&
+              "border-sonic bg-sonic/10 hover:bg-sonic/10"
+          )}>
+          {option.label}
+          {option.hint && (
+            <span className="block text-xs font-normal text-muted-foreground">
+              {option.hint}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
   );
 }

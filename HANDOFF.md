@@ -43,6 +43,7 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - History tables share one full-width style; the first key only wakes blurred text.
 - Seven complete themes (colours for light and dark, typing font, caret shape, corners) in `src/app/themes.css`, with live previews in a new settings panel. Old theme names fall back to Sonic.
 - Eight themes, each with its own interface and typing font (`src/app/fonts.ts`), Dusk added. Dark mode is the default. Theme cards show a typing sample with the theme's own caret.
+- Settings: key sounds and keyboard layout are picked from tiles instead of dropdowns.
 
 ## Next 3 steps
 

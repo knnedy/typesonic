@@ -39,8 +39,7 @@ test("damaged saved data falls back to defaults", async ({ app, page }) => {
 test("a chosen layout remaps the keyboard", async ({ app, page }) => {
   await app.open();
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("combobox", { name: "Keyboard layout" }).click();
-  await page.getByRole("option", { name: "Dvorak" }).click();
+  await page.getByRole("button", { name: "Dvorak" }).click();
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   for (const key of ["KeyJ", "KeyD", "KeyP", "KeyP", "KeyS"]) {
