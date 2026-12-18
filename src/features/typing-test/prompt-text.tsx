@@ -146,6 +146,9 @@ function placeCaret(
 
   const { offsetLeft: x, offsetTop: y, offsetHeight: height } = letter;
   caret.style.height = `${height}px`;
+  // Block and underline carets take the letter's size.
+  caret.style.setProperty("--letter-w", `${letter.offsetWidth}px`);
+  caret.style.setProperty("--letter-h", `${height}px`);
   caret.style.transform = `translate(${Math.max(x - 1, 0)}px, ${y}px)`;
   return letter;
 }

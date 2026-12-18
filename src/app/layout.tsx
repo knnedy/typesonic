@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/features/themes/theme-provider";
+import { themeFonts } from "./fonts";
 import "./globals.css";
 
 const description =
@@ -25,7 +26,15 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      className={`${GeistSans.variable} ${GeistMono.variable} ${themeFonts}`}>
+      <head>
+        {/* The saved theme, before the first paint. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=JSON.parse(localStorage.getItem("typesonic:settings")).state.theme;if(typeof t=="string")document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <SiteHeader />

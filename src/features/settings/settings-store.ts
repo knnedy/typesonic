@@ -8,7 +8,7 @@ import {
 } from "@/features/content/choices";
 import { KEYBOARD_LAYOUTS, type KeyboardLayout } from "@/features/layouts/layouts";
 import { SOUND_PACK_IDS, type SoundPack } from "@/features/sounds/packs";
-import { THEMES, type CardTheme } from "@/features/themes/themes";
+import { THEME_IDS, type ThemeId } from "@/features/themes/themes";
 import { createStorage, isRecord } from "@/lib/storage";
 
 export const DURATIONS = [15, 30, 60, 120] as const;
@@ -28,7 +28,7 @@ export type Settings = ContentChoice & {
   /** Shows a second caret moving at the pace of your best. */
   ghost: boolean;
   keyboardLayout: KeyboardLayout;
-  theme: CardTheme;
+  theme: ThemeId;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -48,7 +48,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showLiveWpm: true,
   ghost: false,
   keyboardLayout: "standard",
-  theme: "default",
+  theme: "sonic",
 };
 
 export const useSettings = create<Settings>()(
@@ -69,7 +69,6 @@ export function updateSettings(patch: Partial<Settings>) {
 export function parseSettings(value: unknown): Settings | null {
   if (!isRecord(value)) return null;
   const d = DEFAULT_SETTINGS;
-  const themes = Object.keys(THEMES) as CardTheme[];
   return {
     mode: oneOf(keysOf(MODES), value.mode, d.mode),
     difficulty: oneOf(keysOf(DIFFICULTIES), value.difficulty, d.difficulty),
@@ -95,7 +94,8 @@ export function parseSettings(value: unknown): Settings | null {
       value.keyboardLayout,
       d.keyboardLayout
     ),
-    theme: oneOf(themes, value.theme, d.theme),
+    // Themes from before the redesign fall back to the default.
+    theme: oneOf(THEME_IDS, value.theme, d.theme),
   };
 }
 

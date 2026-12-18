@@ -104,7 +104,7 @@ export default function TypingArea({
     <div className={cn(finished && "sr-only", className)}>
       <div
         aria-hidden
-        className="mb-5 flex items-baseline justify-between font-mono tabular-nums">
+        className="mb-5 flex items-baseline justify-between font-type tabular-nums">
         <span className="text-2xl font-medium text-sonic">{secondsLeft}</span>
         {ghost !== null && session && (
           <Lead characters={session.input.length - ghost} />
@@ -129,7 +129,7 @@ export default function TypingArea({
 
       <div
         className={cn(
-          "relative font-mono text-[clamp(1.2rem,2.3vw,1.75rem)] leading-[1.9] tracking-[-0.01em]",
+          "relative font-type text-[clamp(1.2rem,2.3vw,1.75rem)] leading-[1.9] tracking-[-0.01em]",
           // A fixed height, because the text grows while you type.
           mode === "code" ? "h-[calc(7*1.9em)]" : "h-[calc(3*1.9em)]"
         )}>

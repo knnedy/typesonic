@@ -54,9 +54,9 @@ export function WaveformStrip({ session }: { session: Session | null }) {
     draw();
     const observer = new ResizeObserver(draw);
     observer.observe(canvas);
-    // Light and dark use other colours.
+    // Light, dark and each theme use other colours.
     const themes = new MutationObserver(draw);
-    themes.observe(document.documentElement, { attributeFilter: ["class"] });
+    themes.observe(document.documentElement, { attributeFilter: ["class", "data-theme"] });
     return () => {
       observer.disconnect();
       themes.disconnect();

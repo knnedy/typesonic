@@ -1,16 +1,11 @@
 "use client";
 
-import type React from "react";
+import type { ReactNode } from "react";
+import { useTheme } from "next-themes";
+import { Play, Settings } from "lucide-react";
+import { ViewSwitch } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -18,48 +13,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import {
-  CircleAlert,
-  Gauge,
-  Play,
-  Settings,
-  Palette,
-  Keyboard,
-  Eye,
-  Volume2,
-  Zap,
-} from "lucide-react";
+import { KEYBOARD_LAYOUTS } from "@/features/layouts/layouts";
 import {
   updateSettings,
   useSettings,
+  type Settings as SettingsState,
 } from "@/features/settings/settings-store";
-import { KEYBOARD_LAYOUTS } from "@/features/layouts/layouts";
 import {
   SOUND_PACK_IDS,
   SOUND_PACKS,
   type SoundPack,
 } from "@/features/sounds/packs";
 import { previewPack } from "@/features/sounds/player";
-import { THEMES, type CardTheme } from "@/features/themes/themes";
-import { motion } from "motion/react";
+import { THEME_IDS, THEMES, type ThemeId } from "@/features/themes/themes";
+import { cn } from "@/lib/utils";
 
 const PACK_LABELS = Object.fromEntries(
   SOUND_PACK_IDS.map((id) => [id, SOUND_PACKS[id].name])
 ) as Record<SoundPack, string>;
 
-export default function SettingsPanel() {
-  const {
-    theme,
-    focusMode,
-    keyboardLayout,
-    instantFeedback,
-    showLiveWpm,
-  } = useSettings();
+const playSample = (pack: SoundPack) => void previewPack(pack).catch(() => {});
 
+export default function SettingsPanel() {
   return (
     <Sheet>
       <SheetTrigger
@@ -68,230 +53,299 @@ export default function SettingsPanel() {
         <span className="sr-only">Settings</span>
       </SheetTrigger>
       <SheetContent
-        className="w-full md:w-[600px] p-0 overflow-hidden"
+        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md"
         // Back to typing, when there is a test to type.
         finalFocus={() =>
           document.querySelector<HTMLElement>("[aria-label='Typing input']") ??
           true
         }>
-        <div className="h-full flex flex-col">
-          <SheetHeader className="p-6 border-b">
-            <SheetTitle className="text-xl">Settings</SheetTitle>
-            <SheetDescription className="text-sm mt-1">
-              Customize your typing test experience
-            </SheetDescription>
-          </SheetHeader>
-
-          <div className="flex-1 overflow-auto">
-            <div className="p-6 space-y-6">
-              <SettingsSection
-                title="Appearance"
-                icon={<Palette className="h-4 w-4" />}>
-                <div className="grid grid-cols-2 gap-2">
-                  {(Object.keys(THEMES) as CardTheme[]).map((themeOption) => (
-                    <Button
-                      key={themeOption}
-                      variant={theme === themeOption ? "default" : "outline"}
-                      className={`justify-start ${THEMES[themeOption]}`}
-                      onClick={() => updateSettings({ theme: themeOption })}>
-                      {themeOption.charAt(0).toUpperCase() +
-                        themeOption.slice(1)}
-                    </Button>
-                  ))}
-                </div>
-              </SettingsSection>
-
-              <SettingsSection
-                title="Test Options"
-                icon={<Zap className="h-4 w-4" />}>
-                <SettingsToggle
-                  id="focus"
-                  label="Hide everything but the text while typing"
-                  checked={focusMode}
-                  onCheckedChange={(on) => updateSettings({ focusMode: on })}
-                  icon={<Eye className="h-4 w-4" />}
-                />
-                <SettingsToggle
-                  id="feedback"
-                  label="Instant Feedback"
-                  checked={instantFeedback}
-                  onCheckedChange={(on) =>
-                    updateSettings({ instantFeedback: on })
-                  }
-                  icon={<Zap className="h-4 w-4" />}
-                />
-                <SettingsToggle
-                  id="live-wpm"
-                  label="Live WPM"
-                  checked={showLiveWpm}
-                  onCheckedChange={(on) => updateSettings({ showLiveWpm: on })}
-                  icon={<Gauge className="h-4 w-4" />}
-                />
-              </SettingsSection>
-
-              <SoundSettings />
-
-              <SettingsSection
-                title="Keyboard Layout"
-                icon={<Keyboard className="h-4 w-4" />}>
-                <Select
-                  value={keyboardLayout}
-                  items={KEYBOARD_LAYOUTS}
-                  onValueChange={(value) =>
-                    value && updateSettings({ keyboardLayout: value })
-                  }>
-                  <SelectTrigger
-                    className="w-full"
-                    aria-label="Keyboard layout">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(KEYBOARD_LAYOUTS).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Practise another layout without changing your system. Expects
-                  a US-style keyboard.
-                </p>
-              </SettingsSection>
-            </div>
-          </div>
-
-          <div className="p-6 border-t">
-            <SheetClose render={<Button className="w-full" />}>
-              Close Settings
-            </SheetClose>
-          </div>
+        <SheetHeader className="px-6 pt-5 pb-4">
+          <SheetTitle className="text-base">Settings</SheetTitle>
+          <SheetDescription className="sr-only">
+            Theme, typing, sound and keyboard
+          </SheetDescription>
+        </SheetHeader>
+        <div className="flex-1 space-y-8 overflow-y-auto px-6 pb-8">
+          <Appearance />
+          <Typing />
+          <Sound />
+          <Keyboard />
         </div>
       </SheetContent>
     </Sheet>
   );
 }
 
-function SoundSettings() {
-  const { soundEnabled, soundPack, volume, mistakeSound } = useSettings();
-
+function Appearance() {
+  const theme = useSettings((s) => s.theme);
+  const { theme: mode = "system", setTheme } = useTheme();
   return (
-    <SettingsSection title="Sound" icon={<Volume2 className="h-4 w-4" />}>
-      <SettingsToggle
-        id="sound"
-        label="Key Sounds"
-        checked={soundEnabled}
-        onCheckedChange={(on) => updateSettings({ soundEnabled: on })}
-        icon={<Keyboard className="h-4 w-4" />}
+    <Section
+      title="Theme"
+      action={
+        <ViewSwitch
+          value={mode as "light" | "dark" | "system"}
+          options={{ light: "Light", dark: "Dark", system: "Auto" }}
+          onChange={setTheme}
+        />
+      }>
+      <div className="grid grid-cols-2 gap-2.5 pt-1">
+        {THEME_IDS.map((id) => (
+          <ThemeCard key={id} id={id} on={theme === id} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+const BARS = [5, 9, 7, 12, 8, 14, 10, 6, 11, 8];
+
+/** A small live sample of the theme, drawn with its own tokens. */
+function ThemeCard({ id, on }: { id: ThemeId; on: boolean }) {
+  return (
+    <button
+      type="button"
+      data-theme={id}
+      aria-pressed={on}
+      aria-label={`${THEMES[id].name}: ${THEMES[id].description}`}
+      onClick={() => updateSettings({ theme: id })}
+      className={cn(
+        "group relative flex flex-col gap-3 rounded-xl border bg-background p-3 text-left transition-[box-shadow,translate] duration-150 outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-sonic motion-reduce:hover:translate-y-0",
+        on && "ring-2 ring-sonic"
+      )}>
+      <span className="font-type text-[13px] leading-none whitespace-nowrap">
+        <span className="text-foreground">type</span>
+        <span className="relative">
+          <span className="absolute -left-px h-full w-0.5 rounded-full bg-sonic" />
+          <span className="text-untyped">sonic</span>
+        </span>
+      </span>
+      <span aria-hidden className="flex h-3.5 items-end gap-0.5">
+        {BARS.map((height, i) => (
+          <span
+            key={i}
+            className={cn(
+              "w-[3px] rounded-full",
+              i === 6 ? "bg-mistake" : "bg-sonic"
+            )}
+            style={{ height }}
+          />
+        ))}
+      </span>
+      <span className="text-xs font-medium text-foreground">
+        {THEMES[id].name}
+      </span>
+    </button>
+  );
+}
+
+function Typing() {
+  const { focusMode, instantFeedback, showLiveWpm } = useSettings();
+  return (
+    <Section title="Typing">
+      <ToggleRow
+        setting="focusMode"
+        on={focusMode}
+        label="Hide everything but the text"
+        description="While a test runs. Move the mouse to bring it back."
+      />
+      <ToggleRow
+        setting="instantFeedback"
+        on={instantFeedback}
+        label="Show mistakes as you type"
+        description="Wrong letters turn red straight away."
+      />
+      <ToggleRow
+        setting="showLiveWpm"
+        on={showLiveWpm}
+        label="Live WPM"
+        description="Your speed above the text while you type."
+      />
+    </Section>
+  );
+}
+
+function Sound() {
+  const { soundEnabled, soundPack, volume, mistakeSound } = useSettings();
+  return (
+    <Section title="Sound">
+      <ToggleRow
+        setting="soundEnabled"
+        on={soundEnabled}
+        label="Key sounds"
+        description="Recorded keyboards, played as you type."
       />
       {soundEnabled && (
         <>
-          <div className="flex items-center gap-2 py-2">
-            <Select
-              value={soundPack}
-              items={PACK_LABELS}
-              onValueChange={(id) => {
-                if (!id) return;
-                updateSettings({ soundPack: id });
-                void previewPack(id).catch(() => {});
-              }}>
-              <SelectTrigger className="w-full" aria-label="Key sound">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SOUND_PACK_IDS.map((id) => (
-                  <SelectItem key={id} value={id}>
-                    {SOUND_PACKS[id].name}
-                    <span className="text-muted-foreground">
-                      {SOUND_PACKS[id].description}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="Play a sample"
-              onClick={() => void previewPack(soundPack).catch(() => {})}>
-              <Play />
-            </Button>
-          </div>
-          <div className="flex items-center gap-4 py-2">
-            <span id="volume-label" className="text-sm font-medium">
-              Volume
-            </span>
+          <Row label="Keyboard" htmlFor="key-sound">
+            <div className="flex items-center gap-1.5">
+              <Select
+                value={soundPack}
+                items={PACK_LABELS}
+                onValueChange={(id) => {
+                  if (!id) return;
+                  updateSettings({ soundPack: id });
+                  playSample(id);
+                }}>
+                <SelectTrigger
+                  id="key-sound"
+                  size="sm"
+                  className="w-36"
+                  aria-label="Key sound">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="end" alignItemWithTrigger={false}>
+                  {SOUND_PACK_IDS.map((id) => (
+                    <SelectItem key={id} value={id}>
+                      <span className="flex flex-col">
+                        {SOUND_PACKS[id].name}
+                        <span className="text-xs text-muted-foreground">
+                          {SOUND_PACKS[id].description}
+                        </span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Play a sample"
+                onClick={() => playSample(soundPack)}>
+                <Play />
+              </Button>
+            </div>
+          </Row>
+          <Row label="Volume" labelId="volume-label">
             <Slider
+              className="w-36"
               aria-labelledby="volume-label"
               value={[volume]}
               step={5}
               onValueChange={(value) =>
                 updateSettings({ volume: [value].flat()[0] })
               }
-              onValueCommitted={() =>
-                void previewPack(soundPack).catch(() => {})
-              }
+              onValueCommitted={() => playSample(soundPack)}
             />
-          </div>
-          <SettingsToggle
-            id="mistake-sound"
-            label="Knock on Mistakes"
-            checked={mistakeSound}
-            onCheckedChange={(on) => updateSettings({ mistakeSound: on })}
-            icon={<CircleAlert className="h-4 w-4" />}
+          </Row>
+          <ToggleRow
+            setting="mistakeSound"
+            on={mistakeSound}
+            label="Knock on mistakes"
+            description="A duller sound for a wrong key."
           />
         </>
       )}
-    </SettingsSection>
+    </Section>
   );
 }
 
-function SettingsSection({
+function Keyboard() {
+  const keyboardLayout = useSettings((s) => s.keyboardLayout);
+  return (
+    <Section title="Keyboard">
+      <Row
+        label="Layout"
+        htmlFor="keyboard-layout"
+        description="Practise another layout without changing your system. Expects a US-style keyboard.">
+        <Select
+          value={keyboardLayout}
+          items={KEYBOARD_LAYOUTS}
+          onValueChange={(value) =>
+            value && updateSettings({ keyboardLayout: value })
+          }>
+          <SelectTrigger
+            id="keyboard-layout"
+            size="sm"
+            className="w-36"
+            aria-label="Keyboard layout">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="end" alignItemWithTrigger={false}>
+            {Object.entries(KEYBOARD_LAYOUTS).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Row>
+    </Section>
+  );
+}
+
+function Section({
   title,
+  action,
   children,
-  icon,
 }: {
   title: string;
-  children: React.ReactNode;
-  icon: React.ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}>
-      <div className="flex items-center gap-2 mb-4">
-        {icon}
-        <h3 className="text-sm font-medium">{title}</h3>
+    <section className="space-y-2">
+      <div className="flex min-h-7 items-center justify-between">
+        <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+        {action}
       </div>
-      {children}
-      <Separator className="mt-4" />
-    </motion.div>
+      <div className="divide-y divide-border/70">{children}</div>
+    </section>
   );
 }
 
-function SettingsToggle({
-  id,
+function Row({
   label,
-  checked,
-  onCheckedChange,
-  icon,
+  description,
+  htmlFor,
+  labelId,
+  children,
 }: {
-  id: string;
   label: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  icon: React.ReactNode;
+  description?: string;
+  htmlFor?: string;
+  labelId?: string;
+  children: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between py-2">
-      <div className="flex items-center gap-2">
-        {icon}
-        <Label htmlFor={id} className="text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
+      <div className="min-w-48 flex-1 space-y-0.5">
+        <Label id={labelId} htmlFor={htmlFor} className="text-sm font-medium">
           {label}
         </Label>
+        {description && (
+          <p className="text-[13px] leading-snug text-muted-foreground">
+            {description}
+          </p>
+        )}
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+      {children}
     </div>
+  );
+}
+
+type Toggle = {
+  [K in keyof SettingsState]: SettingsState[K] extends boolean ? K : never;
+}[keyof SettingsState];
+
+function ToggleRow({
+  setting,
+  on,
+  label,
+  description,
+}: {
+  setting: Toggle;
+  on: boolean;
+  label: string;
+  description: string;
+}) {
+  return (
+    <Row label={label} description={description} htmlFor={setting}>
+      <Switch
+        id={setting}
+        checked={on}
+        onCheckedChange={(checked) => updateSettings({ [setting]: checked })}
+      />
+    </Row>
   );
 }

@@ -40,7 +40,7 @@ it("loads saved history on startup", async () => {
 });
 
 it("loads saved settings on startup", async () => {
-  const state = { duration: 60, theme: "vaporwave", focusMode: false };
+  const state = { duration: 60, theme: "ember", focusMode: false };
   saved.set("typesonic:settings", JSON.stringify({ state, version: 2 }));
   const { useSettings } = await import("./settings/settings-store");
   expect(useSettings.getState()).toMatchObject(state);

@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, parseSettings } from "./settings-store";
 
 describe("parseSettings", () => {
   it("accepts saved settings", () => {
-    const saved = { ...DEFAULT_SETTINGS, duration: 60, theme: "vaporwave" };
+    const saved = { ...DEFAULT_SETTINGS, duration: 60, theme: "ember" };
     expect(parseSettings(saved)).toEqual(saved);
   });
 

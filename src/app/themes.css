@@ -1,0 +1,283 @@
+/* Generated from one table: every theme sets every token, light and dark. */
+
+:root,
+[data-theme="sonic"] {
+  --background: #f7f7f8;
+  --foreground: #0b0b0c;
+  --card: #ffffff;
+  --secondary: #ececef;
+  --muted-foreground: #64646c;
+  --border: #e2e2e6;
+  --sonic: #6449f5;
+  --untyped: #8a8a93;
+  --mistake: #d03334;
+  --ghost: #0f9488;
+  --chart-2: #a3a3ab;
+  --type-font: var(--font-geist-mono);
+  --radius: 0.75rem;
+}
+
+.dark,
+.dark [data-theme="sonic"],
+[data-theme="sonic"].dark {
+  --background: #0b0b0d;
+  --foreground: #ededf0;
+  --card: #141417;
+  --secondary: #1d1d22;
+  --muted-foreground: #8e8e98;
+  --border: rgb(255 255 255 / 0.08);
+  --sonic: #9483ff;
+  --untyped: #686872;
+  --mistake: #ff6369;
+  --ghost: #2ec4b2;
+  --chart-2: #5f5f69;
+}
+
+[data-theme="graphite"] {
+  --background: #fafafa;
+  --foreground: #111111;
+  --card: #ffffff;
+  --secondary: #efefef;
+  --muted-foreground: #666666;
+  --border: #e4e4e4;
+  --sonic: #111111;
+  --untyped: #8f8f8f;
+  --mistake: #d92d20;
+  --ghost: #2563eb;
+  --chart-2: #b0b0b0;
+  --type-font: var(--font-jetbrains);
+  --radius: 0.375rem;
+}
+
+.dark [data-theme="graphite"],
+[data-theme="graphite"].dark {
+  --background: #0a0a0a;
+  --foreground: #f2f2f2;
+  --card: #141414;
+  --secondary: #1f1f1f;
+  --muted-foreground: #8f8f8f;
+  --border: rgb(255 255 255 / 0.09);
+  --sonic: #ffffff;
+  --untyped: #666666;
+  --mistake: #ff5a4e;
+  --ghost: #60a5fa;
+  --chart-2: #555555;
+}
+
+[data-theme="ember"] {
+  --background: #faf8f6;
+  --foreground: #1c1410;
+  --card: #ffffff;
+  --secondary: #f1ece7;
+  --muted-foreground: #76675c;
+  --border: #e9e1da;
+  --sonic: #c2410c;
+  --untyped: #978679;
+  --mistake: #c81e3a;
+  --ghost: #0e7490;
+  --chart-2: #c4b5a8;
+  --type-font: var(--font-plex);
+  --radius: 0.5rem;
+}
+
+.dark [data-theme="ember"],
+[data-theme="ember"].dark {
+  --background: #14100d;
+  --foreground: #f3ebe4;
+  --card: #1c1713;
+  --secondary: #28211c;
+  --muted-foreground: #a39182;
+  --border: rgb(255 235 220 / 0.09);
+  --sonic: #ff7a3d;
+  --untyped: #7a6a5e;
+  --mistake: #ff5c7a;
+  --ghost: #22b8cf;
+  --chart-2: #5e5048;
+}
+
+[data-theme="lagoon"] {
+  --background: #f4f8f9;
+  --foreground: #0c1a1f;
+  --card: #ffffff;
+  --secondary: #e5eef0;
+  --muted-foreground: #55707a;
+  --border: #d7e4e7;
+  --sonic: #0a7590;
+  --untyped: #7a949c;
+  --mistake: #d61a43;
+  --ghost: #9333ea;
+  --chart-2: #a9bfc5;
+  --type-font: var(--font-redhat);
+  --radius: 0.75rem;
+}
+
+.dark [data-theme="lagoon"],
+[data-theme="lagoon"].dark {
+  --background: #071216;
+  --foreground: #e3f1f4;
+  --card: #0d1c21;
+  --secondary: #13272d;
+  --muted-foreground: #7f9aa2;
+  --border: rgb(200 240 255 / 0.08);
+  --sonic: #22d3ee;
+  --untyped: #4f6f79;
+  --mistake: #fb7185;
+  --ghost: #c084fc;
+  --chart-2: #3e5a62;
+}
+
+[data-theme="bloom"] {
+  --background: #fbf7f9;
+  --foreground: #24121b;
+  --card: #ffffff;
+  --secondary: #f4e8ee;
+  --muted-foreground: #83647a;
+  --border: #efdee7;
+  --sonic: #d02f7c;
+  --untyped: #9d8392;
+  --mistake: #c2410c;
+  --ghost: #0d9488;
+  --chart-2: #d4bfca;
+  --type-font: var(--font-dm);
+  --radius: 1.1rem;
+}
+
+.dark [data-theme="bloom"],
+[data-theme="bloom"].dark {
+  --background: #150b10;
+  --foreground: #f8e8f0;
+  --card: #1f1118;
+  --secondary: #2b1822;
+  --muted-foreground: #b08da0;
+  --border: rgb(255 220 240 / 0.09);
+  --sonic: #ff6bb0;
+  --untyped: #7c5d6d;
+  --mistake: #fb923c;
+  --ghost: #2dd4bf;
+  --chart-2: #5e4452;
+}
+
+[data-theme="moss"] {
+  --background: #f6f7f3;
+  --foreground: #151a12;
+  --card: #ffffff;
+  --secondary: #e9ece3;
+  --muted-foreground: #646d5a;
+  --border: #dce1d3;
+  --sonic: #4a7a0c;
+  --untyped: #858e79;
+  --mistake: #cf2222;
+  --ghost: #7c3aed;
+  --chart-2: #bcc4b0;
+  --type-font: var(--font-fira);
+  --radius: 0.5rem;
+}
+
+.dark [data-theme="moss"],
+[data-theme="moss"].dark {
+  --background: #0d100b;
+  --foreground: #e9eee2;
+  --card: #151a12;
+  --secondary: #1f2619;
+  --muted-foreground: #929b86;
+  --border: rgb(230 255 210 / 0.08);
+  --sonic: #a3e635;
+  --untyped: #5f6956;
+  --mistake: #f87171;
+  --ghost: #a78bfa;
+  --chart-2: #4b5443;
+}
+
+[data-theme="midnight"] {
+  --background: #f5f6fa;
+  --foreground: #0f1630;
+  --card: #ffffff;
+  --secondary: #e8ebf4;
+  --muted-foreground: #5b6485;
+  --border: #dce0ee;
+  --sonic: #a15c07;
+  --untyped: #838aa6;
+  --mistake: #cf2222;
+  --ghost: #2563eb;
+  --chart-2: #b6bcd2;
+  --type-font: var(--font-space);
+  --radius: 0.875rem;
+}
+
+.dark [data-theme="midnight"],
+[data-theme="midnight"].dark {
+  --background: #0a0f24;
+  --foreground: #e8ebf7;
+  --card: #111834;
+  --secondary: #19213f;
+  --muted-foreground: #8a93b8;
+  --border: rgb(200 210 255 / 0.09);
+  --sonic: #f5c451;
+  --untyped: #5c6690;
+  --mistake: #ff6b6b;
+  --ghost: #60a5fa;
+  --chart-2: #3c4570;
+}
+
+/* Tokens that follow from the ones above, worked out where each theme starts. */
+:root,
+[data-theme] {
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--mistake);
+  --destructive-foreground: var(--mistake);
+  --input: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --ring: var(--sonic);
+  --chart-1: var(--sonic);
+  --chart-3: var(--mistake);
+  --chart-4: var(--ghost);
+  --chart-5: #d97706;
+  /* One hue from good to bad */
+  --heat-1: color-mix(in oklab, var(--sonic) 18%, var(--background));
+  --heat-2: color-mix(in oklab, var(--sonic) 40%, var(--background));
+  --heat-3: color-mix(in oklab, var(--sonic) 65%, var(--background));
+  --heat-4: var(--sonic);
+  --heat-5: color-mix(in oklab, var(--sonic) 60%, var(--foreground));
+}
+/* In dark, bad keys are the bright ones, so they still stand out. */
+.dark,
+.dark [data-theme] {
+  --heat-1: color-mix(in oklab, var(--sonic) 60%, var(--background));
+  --heat-2: var(--sonic);
+  --heat-3: color-mix(in oklab, var(--sonic) 70%, var(--foreground));
+  --heat-4: color-mix(in oklab, var(--sonic) 45%, var(--foreground));
+  --heat-5: color-mix(in oklab, var(--sonic) 20%, var(--foreground));
+}
+
+/* Caret shapes. The caret's letter size comes from prompt-text. */
+
+[data-theme="graphite"] [data-slot="caret"] {
+  width: var(--letter-w);
+  border-radius: 2px;
+  opacity: 0.32;
+}
+
+[data-theme="moss"] [data-slot="caret"] {
+  width: var(--letter-w);
+  border-radius: 2px;
+  opacity: 0.32;
+}
+
+[data-theme="ember"] [data-slot="caret"] {
+  width: var(--letter-w);
+  height: 2px !important;
+  margin-top: calc(var(--letter-h) - 0.35em);
+}
+
+[data-theme="bloom"] [data-slot="caret"] {
+  width: var(--letter-w);
+  height: 2px !important;
+  margin-top: calc(var(--letter-h) - 0.35em);
+}

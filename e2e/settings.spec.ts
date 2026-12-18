@@ -41,7 +41,7 @@ test("a chosen layout remaps the keyboard", async ({ app, page }) => {
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("combobox", { name: "Keyboard layout" }).click();
   await page.getByRole("option", { name: "Dvorak" }).click();
-  await page.getByRole("button", { name: "Close Settings" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   for (const key of ["KeyJ", "KeyD", "KeyP", "KeyP", "KeyS"]) {
     await page.keyboard.press(key);
@@ -67,4 +67,15 @@ test("key sounds play, and stay off when disabled", async ({ app, page }) => {
   await page.waitForLoadState("networkidle");
   await app.type("a");
   await expect(html).toHaveAttribute("data-sounds", "played");
+});
+
+test("a theme applies at once and after a reload", async ({ app, page }) => {
+  await app.open({ theme: "vaporwave" });
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "sonic");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: /^Ember/ }).click();
+  await expect(html).toHaveAttribute("data-theme", "ember");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "ember");
 });

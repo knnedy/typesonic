@@ -47,7 +47,7 @@ describe("backup", () => {
   it("brings everything to another browser", () => {
     play(50);
     play(60);
-    updateSettings({ theme: "vaporwave", volume: 20 });
+    updateSettings({ theme: "ember", volume: 20 });
     setUsed("prose-easy", 12);
     recordKeys({ a: [5, 1, 4, 400] });
     saveText({ title: "Mine", text: "My own text" });

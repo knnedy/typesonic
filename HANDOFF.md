@@ -41,12 +41,13 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Redesign started: PRODUCT.md written; new typing screen (calm page, sonic violet, live keystroke waveform, results in place, page steps back while typing).
 - Option bar: every test option in one slim row; charts switch to a readable table.
 - History tables share one full-width style; the first key only wakes blurred text.
+- Seven complete themes (colours for light and dark, typing font, caret shape, corners) in `src/app/themes.css`, with live previews in a new settings panel. Old theme names fall back to Sonic.
 
 ## Next 3 steps
 
-1. Settings panel and themes: fewer themes, each a complete look.
-2. About, 404 and error pages in the new style.
-3. Three logo ideas, then favicon and app icons.
+1. About, 404 and error pages in the new style.
+2. Three logo ideas, then favicon and app icons.
+3. Polish pass: impeccable critique and audit, motion details.
 
 ## Half-done files
 
@@ -64,7 +65,6 @@ None.
 ## Decisions
 
 - User feedback: the old look was an eyesore, and borrowed retro themes (crosswords, stations, books) read as 2017. The redesign aims at modern products (Linear, Vercel, Raycast, Apple) with its own character: the sound waveform.
-- Card themes are not applied while the redesign is under way; they come back as fewer, complete looks.
 - `pnpm add` can create a `pnpm-workspace.yaml` that exempts packages from the one-day release age rule. Don't commit it without asking.
 - The project uses pnpm. Do not add `packageManager` to `package.json`: pnpm 12 then writes a lockfile that pnpm 9 cannot read, which can break deploys.
 - Content is collected ahead of time (`pnpm content`); see `docs/adr/0005`. Results from before it are deleted (user decision).

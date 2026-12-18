@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./themes.css";
 
 @custom-variant dark (&:is(.dark *));
 /* Set on <html> while a test runs, so everything but the text can step back */
@@ -11,84 +12,9 @@
   --font-mono: var(--font-geist-mono);
 }
 
-:root {
-  --background: #f7f7f8;
-  --foreground: #0b0b0c;
-  --card: #ffffff;
-  --card-foreground: #0b0b0c;
-  --popover: #ffffff;
-  --popover-foreground: #0b0b0c;
-  --primary: #0b0b0c;
-  --primary-foreground: #fafafa;
-  --secondary: #ececef;
-  --secondary-foreground: #0b0b0c;
-  --muted: #ececef;
-  --muted-foreground: #64646c;
-  --accent: #ececef;
-  --accent-foreground: #0b0b0c;
-  --destructive: #dc3c3d;
-  --destructive-foreground: #dc3c3d;
-  --border: #e2e2e6;
-  --input: #d9d9de;
-  --ring: #6e56ff;
-  /* The brand colour: caret, speed and your own data */
-  --sonic: #6e56ff;
-  /* Text still to type, mistakes, and the ghost of your best */
-  --untyped: #8a8a93;
-  --mistake: #dc3c3d;
-  --ghost: #0f9488;
-  /* 1 main series, 2 context series, 3 mistakes */
-  --chart-1: #6e56ff;
-  --chart-2: #a3a3ab;
-  --chart-3: #dc3c3d;
-  --chart-4: #0f9488;
-  --chart-5: #d97706;
-  /* One hue from good to bad; flipped in dark so bad always stands out */
-  --heat-1: #e4defe;
-  --heat-2: #b6a9ff;
-  --heat-3: #8a75ff;
-  --heat-4: #5a40e6;
-  --heat-5: #33208f;
-  --radius: 0.75rem;
-}
-
-.dark {
-  --background: #0b0b0d;
-  --foreground: #ededf0;
-  --card: #141417;
-  --card-foreground: #ededf0;
-  --popover: #18181c;
-  --popover-foreground: #ededf0;
-  --primary: #ededf0;
-  --primary-foreground: #0b0b0d;
-  --secondary: #1d1d22;
-  --secondary-foreground: #ededf0;
-  --muted: #1d1d22;
-  --muted-foreground: #8e8e98;
-  --accent: #1d1d22;
-  --accent-foreground: #ededf0;
-  --destructive: #ff6369;
-  --destructive-foreground: #ff6369;
-  --border: rgb(255 255 255 / 0.08);
-  --input: rgb(255 255 255 / 0.13);
-  --ring: #9483ff;
-  --sonic: #9483ff;
-  --untyped: #686872;
-  --mistake: #ff6369;
-  --ghost: #2ec4b2;
-  --chart-1: #9483ff;
-  --chart-2: #5f5f69;
-  --chart-3: #ff6369;
-  --chart-4: #2ec4b2;
-  --chart-5: #f59e0b;
-  --heat-1: #33208f;
-  --heat-2: #5a40e6;
-  --heat-3: #8a75ff;
-  --heat-4: #b6a9ff;
-  --heat-5: #e4defe;
-}
-
 @theme inline {
+  /* The typing text; each theme picks its own */
+  --font-type: var(--type-font);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
