@@ -5,6 +5,7 @@ const choice: ContentChoice = {
   mode: "words",
   difficulty: "easy",
   language: "go",
+  textLanguage: "en",
   punctuation: false,
   numbers: false,
   textId: null,
@@ -28,4 +29,13 @@ it("turns the name back into words", () => {
 it("keeps the results of each own text apart", () => {
   expect(contentKey({ ...choice, mode: "custom", textId: "a1" })).toBe("custom-a1");
   expect(contentKey({ ...choice, mode: "quotes", textId: "a1" })).toBe("quotes");
+});
+
+it("adds the language to words, prose and quotes in other languages", () => {
+  const spanish = { ...choice, textLanguage: "es" } as const;
+  expect(contentKey(spanish)).toBe("words-es");
+  expect(contentKey({ ...spanish, mode: "prose" })).toBe("prose-easy-es");
+  expect(contentKey({ ...spanish, mode: "quotes" })).toBe("quotes-es");
+  expect(contentKey({ ...spanish, mode: "code" })).toBe("code-go");
+  expect(contentLabel("prose-easy-sw")).toBe("Prose, Easy, Swahili");
 });

@@ -38,3 +38,23 @@ describe("makeWords", () => {
     expect(numbers!.length).toBeLessThan(250);
   });
 });
+
+it("opens Spanish questions and exclamations with their own marks", () => {
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const text = makeWords(400, {
+    punctuation: true,
+    numbers: false,
+    words: ["casa", "perro", "agua"],
+    opensQuestions: true,
+    random,
+  });
+  const sentences = text.match(/[^.?!]+[.?!]/g) ?? [];
+  expect(sentences.some((s) => s.endsWith("?"))).toBe(true);
+  for (const sentence of sentences) {
+    const end = sentence.at(-1);
+    if (end === "?") expect(sentence.trim()).toMatch(/^¿/);
+    if (end === "!") expect(sentence.trim()).toMatch(/^¡/);
+    if (end === ".") expect(sentence.trim()).not.toMatch(/^[¿¡]/);
+  }
+});

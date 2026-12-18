@@ -32,7 +32,9 @@ const chunks = new Map<string, Chunk>();
 export function openDeck(choice: ContentChoice): Deck {
   switch (choice.mode) {
     case "words":
-      return endlessDeck(() => makeWords(WORDS_PER_PIECE, choice));
+      return choice.textLanguage === "en"
+        ? endlessDeck(() => makeWords(WORDS_PER_PIECE, choice))
+        : wordsDeck(choice);
     case "practice": {
       const weak = findWeakKeys(useKeyStats.getState().keys);
       return endlessDeck(() => makePractice(WORDS_PER_PIECE, weak ?? []));
@@ -50,6 +52,33 @@ function endlessDeck(make: () => string): Deck {
     separator: " ",
     next: () => ({ text: make(), source: null }),
     load: async () => {},
+    markUsed: () => {},
+  };
+}
+
+const wordLists = new Map<string, string[]>();
+
+/** Common words in another language, whose list downloads on first use. */
+function wordsDeck(choice: ContentChoice): Deck {
+  const url = `/content/words-${choice.textLanguage}.json`;
+  return {
+    separator: " ",
+    next() {
+      const words = wordLists.get(url);
+      if (!words) return null;
+      const text = makeWords(WORDS_PER_PIECE, {
+        ...choice,
+        words,
+        opensQuestions: choice.textLanguage === "es",
+      });
+      return { text, source: null };
+    },
+    async load() {
+      if (wordLists.has(url)) return;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${response.status} for ${url}`);
+      wordLists.set(url, await response.json());
+    },
     markUsed: () => {},
   };
 }

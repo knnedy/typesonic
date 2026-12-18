@@ -9,6 +9,8 @@ type PromptTextProps = {
   caret: "hidden" | "waiting" | "typing";
   /** Where the ghost is, as an index into the text. Null for no race. */
   ghost: number | null;
+  /** The text's language, for screen readers, when it isn't the page's. */
+  lang?: string;
 };
 
 export function PromptText({
@@ -17,6 +19,7 @@ export function PromptText({
   showMistakes,
   caret,
   ghost,
+  lang,
 }: PromptTextProps) {
   const textRef = useRef<HTMLParagraphElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
@@ -47,6 +50,7 @@ export function PromptText({
   return (
     <p
       ref={textRef}
+      lang={lang}
       className="relative h-full overflow-auto whitespace-pre-wrap [scrollbar-width:none]">
       {words.map(({ word, start }) => (
         <Word

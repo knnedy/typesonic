@@ -27,8 +27,10 @@ import { updateSettings, useSettings } from "@/features/settings/settings-store"
 import {
   contentKey,
   DIFFICULTIES,
+  hasTextLanguage,
   LANGUAGES,
   MODES,
+  TEXT_LANGUAGES,
   type Difficulty,
   type Mode,
 } from "./choices";
@@ -56,13 +58,23 @@ export function ContentPicker({
   typingInput: RefObject<HTMLElement | null>;
 }) {
   const settings = useSettings();
-  const { mode, difficulty, language, punctuation, numbers, ghost } = settings;
+  const { mode, difficulty, language, textLanguage, punctuation, numbers, ghost } =
+    settings;
   const hasPace = useHistory(
     (s) => kindKey({ ...settings, content: contentKey(settings) }) in s.paces
   );
 
   const options = (
     <>
+      {hasTextLanguage(mode) && (
+        <BarSelect
+          label="Text language"
+          value={textLanguage}
+          options={TEXT_LANGUAGES}
+          disabled={disabled}
+          onChange={(value) => updateSettings({ textLanguage: value })}
+        />
+      )}
       {mode === "words" && (
         <>
           <BarButton
@@ -121,16 +133,10 @@ export function ContentPicker({
       )}
     </>
   );
-  const hasOptions = mode !== "quotes" || hasPace;
-
   return (
     <>
-      {hasOptions && (
-        <>
-          <BarGroup>{options}</BarGroup>
-          <BarDivider />
-        </>
-      )}
+      <BarGroup>{options}</BarGroup>
+      <BarDivider />
       <BarTabs
         label="What to type"
         value={mode}

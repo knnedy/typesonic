@@ -20,7 +20,17 @@ export const LANGUAGES = {
   web: "HTML and CSS",
 } as const;
 
+/** The languages of words, prose and quotes. */
+export const TEXT_LANGUAGES = {
+  en: "English",
+  es: "Spanish",
+  fr: "French",
+  de: "German",
+  sw: "Swahili",
+} as const;
+
 export type Mode = keyof typeof MODES;
+export type TextLanguage = keyof typeof TEXT_LANGUAGES;
 export type Difficulty = keyof typeof DIFFICULTIES;
 export type Language = keyof typeof LANGUAGES;
 
@@ -31,6 +41,8 @@ export type ContentChoice = {
   difficulty: Difficulty;
   /** For code. */
   language: Language;
+  /** For words, prose and quotes. */
+  textLanguage: TextLanguage;
   /** For common words. */
   punctuation: boolean;
   numbers: boolean;
@@ -41,12 +53,32 @@ export type ContentChoice = {
 /** The readable form of a `contentKey`. */
 export function contentLabel(key: string): string {
   const [mode, ...options] = key.split("-");
-  const names: Record<string, string> = { ...MODES, ...DIFFICULTIES, ...LANGUAGES };
+  const names: Record<string, string> = {
+    ...MODES,
+    ...DIFFICULTIES,
+    ...LANGUAGES,
+    ...TEXT_LANGUAGES,
+  };
   return [mode, ...options].map((part) => names[part] ?? part).join(", ");
 }
 
-/** Names one kind of content, such as "prose-easy". Results compare within it. */
+/** Whether a mode comes in the text languages. */
+export const hasTextLanguage = (mode: Mode) =>
+  mode === "words" || mode === "prose" || mode === "quotes";
+
+/**
+ * Names one kind of content, such as "prose-easy", or "prose-easy-es" in
+ * Spanish. Results compare within it.
+ */
 export function contentKey(choice: ContentChoice): string {
+  const key = baseKey(choice);
+  const language = choice.textLanguage;
+  return hasTextLanguage(choice.mode) && language !== "en"
+    ? `${key}-${language}`
+    : key;
+}
+
+function baseKey(choice: ContentChoice): string {
   switch (choice.mode) {
     case "prose":
       return `prose-${choice.difficulty}`;

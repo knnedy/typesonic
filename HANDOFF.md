@@ -62,16 +62,17 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - History filters are one option-bar tray: a Content menu and Length tabs.
 - Content scripts: text helpers take a `Script` (letters, capitals, abbreviations); English output unchanged.
 - Texts in Spanish, French and German (Gutenberg books, featured Wikipedia articles, Wikiquote) and Swahili (long Wikipedia articles, 4,200 methali), from `scripts/content/languages.mts`. Prose splits into thirds by hardness; each language has its own 1,000 common words.
+- Text language menu for words, prose and quotes (`textLanguage` setting, keys such as `words-es`, `prose-easy-fr`); Spanish word tests open questions with ¿ and ¡; word lists download when picked.
 
 ## Next 3 steps
 
-1. Pick the language of words, prose and quotes (choices, settings, the picker).
-2. "Type accents exactly" setting, off by default: plain letters count for accented ones.
-3. Offline (PWA).
+1. "Type accents exactly" setting, off by default: plain letters count for accented ones.
+2. Offline (PWA).
+3. Live Wikipedia content with a sensitive-topic filter.
 
 ## Half-done files
 
-- `src/features/content/*`, `src/features/settings/*`, `src/engine/session.ts`: language and accent work, uncommitted.
+- `src/engine/session.ts`, settings panel and store, session store: the accent setting, uncommitted.
 
 ## Baseline (before upgrades)
 

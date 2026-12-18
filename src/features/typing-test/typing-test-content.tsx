@@ -6,6 +6,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { BarDivider, BarTabs, OptionBar } from "@/components/option-bar";
+import { hasTextLanguage } from "@/features/content/choices";
 import { ContentPicker } from "@/features/content/content-picker";
 import { TextDialog } from "@/features/content/text-dialog";
 import { useCustomText } from "@/features/content/texts-store";
@@ -76,7 +77,10 @@ export default function TypingArea({
 }) {
   const { session, loadFailed, secondsLeft, liveWpm, pace } = useSession();
   const ghost = useGhost(session, pace);
-  const { mode, duration, instantFeedback, showLiveWpm } = useSettings();
+  const { mode, duration, instantFeedback, showLiveWpm, textLanguage } =
+    useSettings();
+  const textLang =
+    hasTextLanguage(mode) && textLanguage !== "en" ? textLanguage : undefined;
   const customText = useCustomText();
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
@@ -145,6 +149,7 @@ export default function TypingArea({
               input={session.input}
               showMistakes={instantFeedback}
               ghost={ghost}
+              lang={textLang}
               caret={
                 finished || !focused ? "hidden" : running ? "typing" : "waiting"
               }

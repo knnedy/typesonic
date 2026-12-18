@@ -1,19 +1,26 @@
-import words from "./words.json";
+import english from "./words.json";
 
 const MIN_SENTENCE = 4;
 
 type Options = {
   punctuation: boolean;
   numbers: boolean;
+  /** The language's common words; English when left out. */
+  words?: readonly string[];
+  /** Spanish opens questions and exclamations with "¿" and "¡". */
+  opensQuestions?: boolean;
   random?: () => number;
 };
 
+const OPENING: Record<string, string> = { "?": "¿", "!": "¡" };
+
 /** Random everyday words, so no two tests are the same. */
 export function makeWords(count: number, options: Options): string {
-  const { punctuation, numbers, random = Math.random } = options;
+  const { punctuation, numbers, words = english, random = Math.random } = options;
   const result: string[] = [];
   let previous = "";
   let sentence = 0;
+  let sentenceStart = 0;
 
   for (let i = 0; i < count; i++) {
     let word: string;
@@ -25,14 +32,23 @@ export function makeWords(count: number, options: Options): string {
       word = String(Math.floor(random() * 10 ** (1 + Math.floor(random() * 4))));
     }
     if (punctuation) {
-      if (sentence === 0) word = word[0].toUpperCase() + word.slice(1);
+      if (sentence === 0) {
+        word = word[0].toUpperCase() + word.slice(1);
+        sentenceStart = i;
+      }
       sentence++;
       const left = count - 1 - i;
       const ends =
         left === 0 ||
         (sentence >= MIN_SENTENCE && left >= MIN_SENTENCE && random() < 0.14);
       word = punctuate(word, ends, random);
+      result.push(word);
+      const mark = OPENING[word.at(-1) ?? ""];
+      if (ends && mark && options.opensQuestions) {
+        result[sentenceStart] = mark + result[sentenceStart];
+      }
       if (ends) sentence = 0;
+      continue;
     }
     result.push(word);
   }
@@ -45,6 +61,7 @@ export function makePractice(
   letters: readonly string[],
   random: () => number = Math.random
 ): string {
+  const words = english;
   const result: string[] = [];
   for (let i = 0; i < count; i++) {
     // Rare letters need words chosen for them, so take the letters in turn.

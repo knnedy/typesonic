@@ -11,6 +11,7 @@ const prose: ContentChoice = {
   mode: "prose",
   difficulty: "easy",
   language: "go",
+  textLanguage: "en",
   punctuation: false,
   numbers: false,
   textId: null,
@@ -72,4 +73,15 @@ it("common words need no download", () => {
   const deck = openDeck({ ...prose, mode: "words" });
   expect(deck.next()?.text.split(" ")).toHaveLength(50);
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("downloads the common words of another language once", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(["casa", "perro", "agua"])));
+  const deck = openDeck({ ...prose, mode: "words", textLanguage: "es" });
+  expect(deck.next()).toBeNull();
+  await deck.load();
+  await deck.load();
+  expect(deck.next()?.text.split(" ").every((w) => ["casa", "perro", "agua"].includes(w))).toBe(true);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledWith("/content/words-es.json");
 });

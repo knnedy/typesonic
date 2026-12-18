@@ -4,6 +4,7 @@ import {
   DIFFICULTIES,
   LANGUAGES,
   MODES,
+  TEXT_LANGUAGES,
   type ContentChoice,
 } from "@/features/content/choices";
 import { KEYBOARD_LAYOUTS, type KeyboardLayout } from "@/features/layouts/layouts";
@@ -35,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: "words",
   difficulty: "medium",
   language: "typescript",
+  textLanguage: "en",
   punctuation: false,
   numbers: false,
   textId: null,
@@ -73,6 +75,7 @@ export function parseSettings(value: unknown): Settings | null {
     mode: oneOf(keysOf(MODES), value.mode, d.mode),
     difficulty: oneOf(keysOf(DIFFICULTIES), value.difficulty, d.difficulty),
     language: oneOf(keysOf(LANGUAGES), value.language, d.language),
+    textLanguage: oneOf(keysOf(TEXT_LANGUAGES), value.textLanguage, d.textLanguage),
     punctuation: oneOf([true, false], value.punctuation, d.punctuation),
     numbers: oneOf([true, false], value.numbers, d.numbers),
     textId: typeof value.textId === "string" ? value.textId : d.textId,
