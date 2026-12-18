@@ -46,11 +46,12 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Settings: key sounds and keyboard layout are picked from tiles instead of dropdowns.
 - About page rewritten from PRODUCT.md (the old one claimed badges and 12 themes). Shortcut keys share `src/components/key.tsx`.
 - 404 and error pages share `StatusPage`: a misspelled line with a caret, then the way back.
+- Logo chosen by the user: "wave and caret" (one sound wave, then the caret), in `src/components/mark.tsx`.
 
 ## Next 3 steps
 
-1. Three logo ideas for the user to choose from.
-2. Favicon, app icons and share image from the chosen logo.
+1. Favicon, app icons and web manifest from the new mark.
+2. Share image with the new mark.
 3. Polish pass: impeccable critique and audit, motion details.
 
 ## Half-done files
