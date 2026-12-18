@@ -124,7 +124,7 @@ test("the keyboard shows how each key is doing", async ({ app, page }) => {
   });
   await section.getByText("V", { exact: true }).first().hover();
   await expect(section.getByText("V: 75% accurate, 400 ms")).toBeVisible();
-  await section.getByRole("tab", { name: "Speed" }).click();
+  await section.getByRole("button", { name: "Speed" }).click();
   await expect(section.getByText("Over 280 ms")).toBeVisible();
   await section.getByRole("button", { name: "Table" }).click();
   await expect(section.getByRole("row")).toHaveCount(27);

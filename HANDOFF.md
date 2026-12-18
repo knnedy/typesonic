@@ -51,6 +51,7 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Share image redrawn: the mark, the About headline and a typed line, in Geist.
 - Audit (impeccable + axe, 8 themes × light/dark): heatmap rebuilt so it reads in every theme (tints of the accent, then the accent, then the mistake colour).
 - Light modes: accent, grey text and mistake colours darkened just enough to pass 4.5:1 on the option bar and tinted buttons.
+- The heatmap's Accuracy/Speed switch uses the same style as Keyboard/Table.
 
 ## Next 3 steps
 

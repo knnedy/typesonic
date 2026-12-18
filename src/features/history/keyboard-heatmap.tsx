@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   MIN_PRESSES,
   summarizeKey,
@@ -56,15 +55,16 @@ export function KeyboardHeatmap() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="mr-auto text-xl font-semibold">Your keys</h2>
-        <Tabs
-          className={cn(view === "table" && "invisible")}
-          value={measure}
-          onValueChange={(value: Measure) => setMeasure(value)}>
-          <TabsList aria-label="Colour keys by">
-            <TabsTrigger value="accuracy">Accuracy</TabsTrigger>
-            <TabsTrigger value="speed">Speed</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <span
+          role="group"
+          aria-label="Colour keys by"
+          className={cn(view === "table" && "invisible")}>
+          <ViewSwitch
+            value={measure}
+            options={{ accuracy: "Accuracy", speed: "Speed" }}
+            onChange={setMeasure}
+          />
+        </span>
         <ViewSwitch
           value={view}
           options={{ keyboard: "Keyboard", table: "Table" }}
