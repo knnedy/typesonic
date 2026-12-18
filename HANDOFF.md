@@ -57,12 +57,13 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Motion pass (emil-design-eng): `ease-snappy` and `ease-drawer` curves, press scale on everything pressable, faster results and settings sheet, quick return from blur and focus mode, no animation on keyboard actions.
 - DESIGN.md written from the code (north star "The Quiet Instrument": calm, precise, tactile; flat with tonal layers), plus the `.impeccable/design.json` sidecar.
 - Header redesigned: one tray with a Test/History page switch and custom icons (sound wave that flattens when muted, half-moon mode icon, sliders for settings), all with tooltips.
+- Shareable result card (`src/features/share`): "Share result" after a test draws a 1200×630 picture in the current theme (speed, accuracy, details, a 64-bar speed strip) to copy, save or send.
 
 ## Next 3 steps
 
-1. Shareable result card.
-2. Languages.
-3. Offline (PWA).
+1. Languages.
+2. Offline (PWA).
+3. Live Wikipedia content with a sensitive-topic filter.
 
 ## Half-done files
 

@@ -1,6 +1,7 @@
 import { RotateCcw } from "lucide-react";
 import { Key } from "@/components/key";
 import { Button } from "@/components/ui/button";
+import { ShareResult } from "@/features/share/share-result";
 import { stepsBackWhileTyping } from "@/features/typing-test/focus-mode";
 import { cn } from "@/lib/utils";
 import { stopTest, useSession } from "@/features/typing-test/session-store";
@@ -13,6 +14,7 @@ export default function TypingTestFooter({
   className?: string;
 }) {
   const running = useSession((s) => s.session?.status === "running");
+  const result = useSession((s) => s.result);
 
   return (
     <div
@@ -31,6 +33,7 @@ export default function TypingTestFooter({
           End test
         </Button>
       )}
+      {result && <ShareResult result={result} />}
       <p className="flex items-center gap-1.5 pointer-coarse:hidden">
         <Key>Tab</Key>
         <Key>Enter</Key>

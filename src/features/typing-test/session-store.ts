@@ -31,6 +31,8 @@ const READ_AHEAD = 200;
 
 export type Result = Metrics &
   Recorded & {
+    /** The kind of content typed, as a `contentKey`. */
+    content: string;
     duration: number;
     timeline: TimelinePoint[];
     /** Where the typed texts came from. */
@@ -197,6 +199,7 @@ function commit(before: Session, after: Session, how: { completed: boolean }) {
     result: {
       ...metrics,
       ...recorded,
+      content,
       duration,
       timeline,
       sources: [...new Map(reached).values()],

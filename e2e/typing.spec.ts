@@ -121,3 +121,19 @@ test("an accent being composed is not counted yet", async ({ app, page }) => {
   await client.send("Input.insertText", { text: "é" });
   await expect(typed).toHaveCount(1);
 });
+
+test("a result can be shared as a picture", async ({ app, page }) => {
+  await app.open();
+  await app.type((await app.text()).slice(0, 40));
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Share result" }).click();
+  const dialog = page.getByRole("dialog", { name: "Share your result" });
+  await expect(dialog.getByRole("img", { name: /words per minute/ })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Copy picture" })).toBeEnabled();
+  await page.keyboard.press("Escape");
+  // Tab then Enter still starts a new test after a result.
+  await app.input.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Results" })).toHaveCount(0);
+});
