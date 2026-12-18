@@ -65,16 +65,17 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Text language menu for words, prose and quotes (`textLanguage` setting, keys such as `words-es`, `prose-easy-fr`); Spanish word tests open questions with ¿ and ¡; word lists download when picked.
 - "Type accents exactly" setting (off by default): plain letters count for accented ones (e for é, n for ñ, ? for ¿) through the engine's `accentsOptional`.
 - Offline, step 1: when a text file can't download, the deck deals from a file of the same set it has, or a stand-in the service worker marks with `x-stand-in` (never kept under the missing name). Offline message for sets never opened.
+- Offline, step 2: `public/sw.js` service worker. Pages network-first (3 s, then the saved copy); hashed code kept once; sounds and texts served saved and refreshed behind; a saved file of the same set stands in for a missing text file. `/offline.json` lists what to save on install (sound packs, one file per English set). Old code is dropped 7 days after a new version stops using it.
 
 ## Next 3 steps
 
-1. Offline, step 2: `public/sw.js` (network-first pages, cache-first hashed code, sounds and one file per English set saved up front, other texts as used, stand-ins for missing text files) and a no-cache header for it.
-2. Offline, step 3: register it in production and add an offline e2e test.
-3. Live Wikipedia content with a sensitive-topic filter.
+1. Offline, step 3: register the worker in production and add an offline e2e test.
+2. Live Wikipedia content with a sensitive-topic filter.
+3. Part C (issue tracker setup), once the user agrees.
 
 ## Half-done files
 
-- None.
+- `public/sw.js` is not registered yet (step 3).
 
 ## Baseline (before upgrades)
 
