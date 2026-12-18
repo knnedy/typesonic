@@ -18,11 +18,20 @@ import {
   startsTyping,
 } from "@/features/typing-test/typing-keys";
 import { removeLegacyData } from "@/lib/storage";
+import { useHydrated } from "@/lib/use-hydrated";
 import { Results } from "./results";
 import TypingArea, { TestOptions } from "./typing-test-content";
 import TypingTestFooter from "./typing-test-footer";
 
+/**
+ * Saved settings only exist in the browser, and the text is picked there too,
+ * so the test renders after hydration instead of mismatching the server HTML.
+ */
 export default function TypingTest() {
+  return useHydrated() ? <ReadyTypingTest /> : null;
+}
+
+function ReadyTypingTest() {
   const content = useSettings(contentKey);
   const duration = useSettings((s) => s.duration);
   const ghost = useSettings((s) => s.ghost);
