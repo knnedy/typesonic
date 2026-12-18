@@ -6,6 +6,8 @@ track your progress. No account needed: everything stays on your device.
 
 **Live:** [typesonic.vercel.app](https://typesonic.vercel.app)
 
+![TypeSonic during a prose test, in the default dark theme](docs/screenshot.png)
+
 ## Features
 
 - **Tests of 15, 30, 60 or 120 seconds.** Typing starts the test. Tab then
