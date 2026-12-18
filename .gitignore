@@ -46,3 +46,15 @@ next-env.d.ts
 
 # downloads of scripts/content
 /.content-cache/
+
+# local tooling, not part of the app
+/.claude/
+/.agents/
+/.impeccable/
+/.migration/
+/AGENTS.md
+/CLAUDE.md
+/HANDOFF.md
+/PRODUCT.md
+/DESIGN.md
+/skills-lock.json

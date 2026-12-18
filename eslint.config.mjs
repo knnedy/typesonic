@@ -10,7 +10,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Vendored agent skills
+    // Local tooling folders, not part of the app
     ".agents/**",
     ".content-cache/**",
     ".claude/**",
