@@ -16,7 +16,7 @@ export function SiteFooter() {
             About
           </Link>
           <a
-            href="https://github.com/knnedy/type-sonic"
+            href="https://github.com/knnedy/typesonic"
             className={`flex items-center gap-1.5 ${linkClass}`}>
             <GithubIcon className="size-4" />
             GitHub

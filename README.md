@@ -39,8 +39,8 @@ TypeSonic is a modern, feature-rich typing test application built with Next.js, 
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/knnedy/type-sonic.git
-   cd type-sonic
+   git clone https://github.com/knnedy/typesonic.git
+   cd typesonic
    ```
 
 2. Install the packages:

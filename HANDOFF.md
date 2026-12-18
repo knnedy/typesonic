@@ -67,12 +67,13 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Offline, step 1: when a text file can't download, the deck deals from a file of the same set it has, or a stand-in the service worker marks with `x-stand-in` (never kept under the missing name). Offline message for sets never opened.
 - Offline, step 2: `public/sw.js` service worker. Pages network-first (3 s, then the saved copy); hashed code kept once; sounds and texts served saved and refreshed behind; a saved file of the same set stands in for a missing text file. `/offline.json` lists what to save on install (sound packs, one file per English set). Old code is dropped 7 days after a new version stops using it.
 - Offline, step 3: `src/features/offline/offline-support.tsx` registers the worker in production and reports files loaded before it took over (fonts). Playwright blocks service workers except in `e2e/offline.spec.ts`.
+- Repo renamed to `knnedy/typesonic` (package name, README, footer link).
 
 ## Next 3 steps
 
-1. Live Wikipedia content with a sensitive-topic filter.
-2. Part C (issue tracker setup), once the user agrees.
-3. Check offline on the live site after the next deploy (install prompt, update after a new version).
+1. Merge `upgrade/modernize` into `main` so Vercel deploys it (the user's call).
+2. On the live site: check offline use, the install prompt, and an update after a new deploy.
+3. Every few months, run `pnpm content` with more sources instead of live texts. Live Wikipedia and issue tracker setup (Part C) were dropped by the user.
 
 ## Half-done files
 
