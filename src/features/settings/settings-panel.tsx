@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { Settings } from "lucide-react";
 import { ViewSwitch } from "@/components/data-table";
-import { Button } from "@/components/ui/button";
+import { HeaderAction } from "@/components/header-action";
+import { SettingsIcon } from "@/components/header-icons";
 import { Label } from "@/components/ui/label";
 import {
   Sheet,
@@ -46,11 +46,9 @@ const playSample = (pack: SoundPack) => void previewPack(pack).catch(() => {});
 export default function SettingsPanel() {
   return (
     <Sheet>
-      <SheetTrigger
-        render={<Button variant="ghost" size="icon" title="Settings" />}>
-        <Settings />
-        <span className="sr-only">Settings</span>
-      </SheetTrigger>
+      <HeaderAction label="Settings" render={<SheetTrigger />}>
+        <SettingsIcon />
+      </HeaderAction>
       <SheetContent
         className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md"
         // Back to typing, when there is a test to type.
