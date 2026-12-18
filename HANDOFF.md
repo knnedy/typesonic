@@ -47,12 +47,13 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - About page rewritten from PRODUCT.md (the old one claimed badges and 12 themes). Shortcut keys share `src/components/key.tsx`.
 - 404 and error pages share `StatusPage`: a misspelled line with a caret, then the way back.
 - Logo chosen by the user: "wave and caret" (one sound wave, then the caret), in `src/components/mark.tsx`.
+- Favicon (SVG for light and dark tabs, plus .ico), Apple touch icon, app icons and web manifest, drawn by `node scripts/icons.mjs`. Next.js's leftover public SVGs removed.
 
 ## Next 3 steps
 
-1. Favicon, app icons and web manifest from the new mark.
-2. Share image with the new mark.
-3. Polish pass: impeccable critique and audit, motion details.
+1. Share image with the new mark.
+2. Polish pass: impeccable critique and audit, motion details.
+3. Shareable result card.
 
 ## Half-done files
 
