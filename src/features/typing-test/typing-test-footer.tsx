@@ -1,16 +1,9 @@
 import { RotateCcw } from "lucide-react";
+import { Key } from "@/components/key";
 import { Button } from "@/components/ui/button";
 import { stepsBackWhileTyping } from "@/features/typing-test/focus-mode";
 import { cn } from "@/lib/utils";
 import { stopTest, useSession } from "@/features/typing-test/session-store";
-
-function Key({ children }: { children: string }) {
-  return (
-    <kbd className="rounded-[5px] border border-b-2 bg-card px-1.5 py-px font-mono text-xs text-foreground">
-      {children}
-    </kbd>
-  );
-}
 
 export default function TypingTestFooter({
   onNewTest,
