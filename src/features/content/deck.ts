@@ -122,26 +122,41 @@ function libraryDeck(choice: ContentChoice): Deck {
   let position = used[set] ?? 0;
 
   const urlAt = (at: number) => `/content/${set}/${locate(at, size).chunk}.json`;
+  // Offline, a file of this set that did download stands in for the missing one.
+  let standIn: Chunk | null = null;
 
   return {
     separator: choice.mode === "code" ? "\n\n" : " ",
     next() {
-      const chunk = chunks.get(urlAt(position));
+      const chunk = chunks.get(urlAt(position)) ?? standIn;
       if (!chunk) return null;
-      const [text, source] = chunk.passages[locate(position, size).index];
+      const { index } = locate(position, size);
+      const [text, source] = chunk.passages[index % chunk.passages.length];
       position++;
       // Fetch the next file well before this one runs out.
       void fetchChunk(urlAt(position + 10)).catch(() => {});
       return { text, source: chunk.sources[source] };
     },
-    load: () => fetchChunk(urlAt(position)),
+    async load() {
+      const url = urlAt(position);
+      try {
+        const stand = await fetchChunk(url);
+        standIn = stand ?? null;
+      } catch (error) {
+        standIn = [...chunks].find(([key]) => key.startsWith(`/content/${set}/`))?.[1] ?? null;
+        if (!standIn) throw error;
+      }
+    },
     markUsed: () => setUsed(set, position),
   };
 }
 
-async function fetchChunk(url: string): Promise<void> {
+/** Keeps the file, or returns it when the service worker sent another as a stand-in. */
+async function fetchChunk(url: string): Promise<Chunk | void> {
   if (chunks.has(url)) return;
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${response.status} for ${url}`);
-  chunks.set(url, await response.json());
+  const chunk: Chunk = await response.json();
+  if (response.headers.get("x-stand-in")) return chunk;
+  chunks.set(url, chunk);
 }

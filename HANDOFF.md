@@ -64,12 +64,13 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Texts in Spanish, French and German (Gutenberg books, featured Wikipedia articles, Wikiquote) and Swahili (long Wikipedia articles, 4,200 methali), from `scripts/content/languages.mts`. Prose splits into thirds by hardness; each language has its own 1,000 common words.
 - Text language menu for words, prose and quotes (`textLanguage` setting, keys such as `words-es`, `prose-easy-fr`); Spanish word tests open questions with ¿ and ¡; word lists download when picked.
 - "Type accents exactly" setting (off by default): plain letters count for accented ones (e for é, n for ñ, ? for ¿) through the engine's `accentsOptional`.
+- Offline, step 1: when a text file can't download, the deck deals from a file of the same set it has, or a stand-in the service worker marks with `x-stand-in` (never kept under the missing name). Offline message for sets never opened.
 
 ## Next 3 steps
 
-1. Offline (PWA).
-2. Live Wikipedia content with a sensitive-topic filter.
-3. Part C (issue tracker setup), once the user agrees.
+1. Offline, step 2: `public/sw.js` (network-first pages, cache-first hashed code, sounds and one file per English set saved up front, other texts as used, stand-ins for missing text files) and a no-cache header for it.
+2. Offline, step 3: register it in production and add an offline e2e test.
+3. Live Wikipedia content with a sensitive-topic filter.
 
 ## Half-done files
 

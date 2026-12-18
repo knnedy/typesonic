@@ -252,7 +252,11 @@ function LoadFailed() {
     <div
       role="alert"
       className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background text-center font-sans text-base">
-      <p>The texts could not be downloaded. Check your connection.</p>
+      <p>
+        {navigator.onLine
+          ? "The texts could not be downloaded. Check your connection."
+          : "You're offline. These texts download the first time you use them."}
+      </p>
       <div className="flex gap-2">
         <Button onClick={startTest}>Try again</Button>
         <Button
