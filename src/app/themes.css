@@ -262,6 +262,7 @@
 :root,
 [data-theme] {
   --card-foreground: var(--foreground);
+  --untyped-text: var(--untyped);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --primary: var(--foreground);
@@ -284,6 +285,15 @@
   --heat-3: color-mix(in oklab, var(--sonic) 42%, var(--background));
   --heat-4: var(--sonic);
   --heat-5: var(--mistake);
+}
+
+/* Below 66rem the typing text is under 24px, too small to count as large,
+   so the letters still to type need body-text contrast. */
+@media (width < 66rem) {
+  :root,
+  [data-theme] {
+    --untyped-text: color-mix(in oklab, var(--untyped) 72%, var(--foreground));
+  }
 }
 
 /* Caret shapes. The caret's letter size comes from prompt-text. */
