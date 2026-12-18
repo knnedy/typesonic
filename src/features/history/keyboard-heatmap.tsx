@@ -15,13 +15,13 @@ type Measure = "accuracy" | "speed";
 type Key = { name: string; summary: KeySummary | null };
 
 const ROW_INDENT = ["", "pl-[4%]", "pl-[6%]", "pl-[9%]"];
-// Best to worst. Ink is chosen per step so it stays readable.
+// Best to worst. Every theme keeps these ink and fill pairs readable.
 const STEPS = [
-  "bg-heat-1 text-black dark:text-white",
-  "bg-heat-2 text-black dark:text-white",
-  "bg-heat-3 text-black",
-  "bg-heat-4 text-white dark:text-black",
-  "bg-heat-5 text-white dark:text-black",
+  "bg-heat-1 text-foreground",
+  "bg-heat-2 text-foreground",
+  "bg-heat-3 text-foreground",
+  "bg-heat-4 text-background",
+  "bg-heat-5 text-background",
 ];
 const MEASURES: Record<
   Measure,

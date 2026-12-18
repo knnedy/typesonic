@@ -49,6 +49,7 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Logo chosen by the user: "wave and caret" (one sound wave, then the caret), in `src/components/mark.tsx`.
 - Favicon (SVG for light and dark tabs, plus .ico), Apple touch icon, app icons and web manifest, drawn by `node scripts/icons.mjs`. Next.js's leftover public SVGs removed.
 - Share image redrawn: the mark, the About headline and a typed line, in Geist.
+- Audit (impeccable + axe, 8 themes × light/dark): heatmap rebuilt so it reads in every theme (tints of the accent, then the accent, then the mistake colour).
 
 ## Next 3 steps
 

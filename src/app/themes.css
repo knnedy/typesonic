@@ -278,21 +278,12 @@
   --chart-3: var(--mistake);
   --chart-4: var(--ghost);
   --chart-5: #d97706;
-  /* One hue from good to bad */
-  --heat-1: color-mix(in oklab, var(--sonic) 18%, var(--background));
-  --heat-2: color-mix(in oklab, var(--sonic) 40%, var(--background));
-  --heat-3: color-mix(in oklab, var(--sonic) 65%, var(--background));
+  /* Good keys are faint tints of the accent; the worst take the mistake colour. */
+  --heat-1: color-mix(in oklab, var(--sonic) 10%, var(--background));
+  --heat-2: color-mix(in oklab, var(--sonic) 25%, var(--background));
+  --heat-3: color-mix(in oklab, var(--sonic) 42%, var(--background));
   --heat-4: var(--sonic);
-  --heat-5: color-mix(in oklab, var(--sonic) 60%, var(--foreground));
-}
-/* In dark, bad keys are the bright ones, so they still stand out. */
-.dark,
-.dark [data-theme] {
-  --heat-1: color-mix(in oklab, var(--sonic) 60%, var(--background));
-  --heat-2: var(--sonic);
-  --heat-3: color-mix(in oklab, var(--sonic) 70%, var(--foreground));
-  --heat-4: color-mix(in oklab, var(--sonic) 45%, var(--foreground));
-  --heat-5: color-mix(in oklab, var(--sonic) 20%, var(--foreground));
+  --heat-5: var(--mistake);
 }
 
 /* Caret shapes. The caret's letter size comes from prompt-text. */
