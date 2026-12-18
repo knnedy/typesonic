@@ -42,6 +42,7 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Option bar: every test option in one slim row; charts switch to a readable table.
 - History tables share one full-width style; the first key only wakes blurred text.
 - Seven complete themes (colours for light and dark, typing font, caret shape, corners) in `src/app/themes.css`, with live previews in a new settings panel. Old theme names fall back to Sonic.
+- Eight themes, each with its own interface and typing font (`src/app/fonts.ts`), Dusk added. Dark mode is the default. Theme cards show a typing sample with the theme's own caret.
 
 ## Next 3 steps
 
@@ -73,7 +74,7 @@ None.
 - The whole UI will be redesigned on stock shadcn, so the current look is temporary.
 - ESLint: stay on 9. Three plugins used by eslint-config-next (react, import, jsx-a11y) don't support 10 yet.
 - Cache Components: not enabled. The upgrade codemod's `instant = false` exports were dropped because they need it.
-- Themes: there are 12 including `default`, not 15+. Preserve those 12.
+- Themes: replaced by eight complete looks (user decision); CLAUDE.md's "15+ themes" is out of date.
 - shadcn: stock `base-nova` style on Base UI, so `shadcn add` delivers Base UI components. The old look is not preserved, because the app will be fully redesigned on top of this.
 - TypeScript: stay below 6.1, the limit in eslint-config-next 16.5.3.
 

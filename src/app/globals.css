@@ -8,12 +8,12 @@
 @custom-variant typing (&:where([data-typing] *));
 
 @theme {
-  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @theme inline {
-  /* The typing text; each theme picks its own */
+  /* Each theme picks its own interface and typing fonts */
+  --font-sans: var(--ui-font);
   --font-type: var(--type-font);
   --color-background: var(--background);
   --color-foreground: var(--foreground);

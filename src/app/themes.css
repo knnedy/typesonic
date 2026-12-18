@@ -13,6 +13,7 @@
   --mistake: #d03334;
   --ghost: #0f9488;
   --chart-2: #a3a3ab;
+  --ui-font: var(--font-geist-sans);
   --type-font: var(--font-geist-mono);
   --radius: 0.75rem;
 }
@@ -45,7 +46,8 @@
   --mistake: #d92d20;
   --ghost: #2563eb;
   --chart-2: #b0b0b0;
-  --type-font: var(--font-jetbrains);
+  --ui-font: var(--font-archivo);
+  --type-font: var(--font-martian);
   --radius: 0.375rem;
 }
 
@@ -76,7 +78,8 @@
   --mistake: #c81e3a;
   --ghost: #0e7490;
   --chart-2: #c4b5a8;
-  --type-font: var(--font-plex);
+  --ui-font: var(--font-plex-sans);
+  --type-font: var(--font-courier);
   --radius: 0.5rem;
 }
 
@@ -107,7 +110,8 @@
   --mistake: #d61a43;
   --ghost: #9333ea;
   --chart-2: #a9bfc5;
-  --type-font: var(--font-redhat);
+  --ui-font: var(--font-manrope);
+  --type-font: var(--font-lexend);
   --radius: 0.75rem;
 }
 
@@ -138,7 +142,8 @@
   --mistake: #c2410c;
   --ghost: #0d9488;
   --chart-2: #d4bfca;
-  --type-font: var(--font-dm);
+  --ui-font: var(--font-nunito);
+  --type-font: var(--font-nunito);
   --radius: 1.1rem;
 }
 
@@ -169,7 +174,8 @@
   --mistake: #cf2222;
   --ghost: #7c3aed;
   --chart-2: #bcc4b0;
-  --type-font: var(--font-fira);
+  --ui-font: var(--font-plex-mono);
+  --type-font: var(--font-plex-mono);
   --radius: 0.5rem;
 }
 
@@ -200,7 +206,8 @@
   --mistake: #cf2222;
   --ghost: #2563eb;
   --chart-2: #b6bcd2;
-  --type-font: var(--font-space);
+  --ui-font: var(--font-instrument);
+  --type-font: var(--font-newsreader);
   --radius: 0.875rem;
 }
 
@@ -217,6 +224,38 @@
   --mistake: #ff6b6b;
   --ghost: #60a5fa;
   --chart-2: #3c4570;
+}
+
+[data-theme="dusk"] {
+  --background: #fbf7f8;
+  --foreground: #1d1220;
+  --card: #ffffff;
+  --secondary: #f2e9ee;
+  --muted-foreground: #77667d;
+  --border: #eadfe5;
+  --sonic: #c2412d;
+  --untyped: #93839a;
+  --mistake: #b3135a;
+  --ghost: #2563eb;
+  --chart-2: #cdbfd3;
+  --ui-font: var(--font-outfit);
+  --type-font: var(--font-space);
+  --radius: 0.625rem;
+}
+
+.dark [data-theme="dusk"],
+[data-theme="dusk"].dark {
+  --background: #140e19;
+  --foreground: #f3e9ef;
+  --card: #1c1422;
+  --secondary: #261c2d;
+  --muted-foreground: #a193a8;
+  --border: rgb(255 220 240 / 0.09);
+  --sonic: #ff9673;
+  --untyped: #706278;
+  --mistake: #ff4f86;
+  --ghost: #7cc4ff;
+  --chart-2: #4a3d52;
 }
 
 /* Tokens that follow from the ones above, worked out where each theme starts. */

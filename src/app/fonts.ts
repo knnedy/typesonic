@@ -1,45 +1,88 @@
 import {
-  DM_Mono,
-  Fira_Code,
+  Archivo,
+  Courier_Prime,
   IBM_Plex_Mono,
-  JetBrains_Mono,
-  Red_Hat_Mono,
+  IBM_Plex_Sans,
+  Instrument_Sans,
+  Lexend,
+  Manrope,
+  Martian_Mono,
+  Newsreader,
+  Nunito,
+  Outfit,
   Space_Mono,
 } from "next/font/google";
 
-// Typing fonts of the themes. Not preloaded: only the chosen one downloads.
-// next/font needs every option written out in each call.
-const jetbrains = JetBrains_Mono({
+// The themes' interface and typing fonts. Not preloaded: only the chosen
+// theme's fonts download. next/font needs every option written out.
+const archivo = Archivo({
   subsets: ["latin"],
   display: "swap",
   preload: false,
-  variable: "--font-jetbrains",
+  variable: "--font-archivo",
 });
-const plex = IBM_Plex_Mono({
+const martian = Martian_Mono({
   subsets: ["latin"],
   display: "swap",
   preload: false,
-  weight: ["400", "500"],
-  variable: "--font-plex",
+  variable: "--font-martian",
 });
-const redhat = Red_Hat_Mono({
+const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
   display: "swap",
   preload: false,
-  variable: "--font-redhat",
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-sans",
 });
-const dm = DM_Mono({
+const courier = Courier_Prime({
   subsets: ["latin"],
   display: "swap",
   preload: false,
-  weight: ["400", "500"],
-  variable: "--font-dm",
+  weight: ["400", "700"],
+  variable: "--font-courier",
 });
-const fira = Fira_Code({
+const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
   preload: false,
-  variable: "--font-fira",
+  variable: "--font-manrope",
+});
+const lexend = Lexend({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-lexend",
+});
+const nunito = Nunito({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-nunito",
+});
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-mono",
+});
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-instrument",
+});
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-newsreader",
+});
+const outfit = Outfit({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--font-outfit",
 });
 const space = Space_Mono({
   subsets: ["latin"],
@@ -49,6 +92,19 @@ const space = Space_Mono({
   variable: "--font-space",
 });
 
-export const themeFonts = [jetbrains, plex, redhat, dm, fira, space]
+export const themeFonts = [
+  archivo,
+  martian,
+  plexSans,
+  courier,
+  manrope,
+  lexend,
+  nunito,
+  plexMono,
+  instrument,
+  newsreader,
+  outfit,
+  space,
+]
   .map((font) => font.variable)
   .join(" ");

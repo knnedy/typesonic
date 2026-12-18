@@ -1,13 +1,35 @@
-/** Each theme is a complete look: colours, typing font, caret and corners. */
+export type CaretShape = "line" | "block" | "underline";
+
+/** Each theme is a complete look: colours, fonts, caret and corners. */
 export const THEMES = {
-  sonic: { name: "Sonic", description: "Violet on cool grey" },
-  graphite: { name: "Graphite", description: "Black and white, block caret" },
-  ember: { name: "Ember", description: "Orange on warm grey" },
-  lagoon: { name: "Lagoon", description: "Cyan on blue grey" },
-  bloom: { name: "Bloom", description: "Pink and round" },
-  moss: { name: "Moss", description: "Green on olive, block caret" },
-  midnight: { name: "Midnight", description: "Gold on deep navy" },
-} as const;
+  sonic: { name: "Sonic", description: "Violet, clean and quick", caret: "line" },
+  graphite: {
+    name: "Graphite",
+    description: "Black and white, wide and stark",
+    caret: "block",
+  },
+  ember: {
+    name: "Ember",
+    description: "Warm, like a typewriter",
+    caret: "underline",
+  },
+  lagoon: {
+    name: "Lagoon",
+    description: "Calm cyan, easy to read",
+    caret: "line",
+  },
+  bloom: { name: "Bloom", description: "Pink, soft and round", caret: "underline" },
+  moss: { name: "Moss", description: "Green, a terminal", caret: "block" },
+  midnight: {
+    name: "Midnight",
+    description: "Gold on navy, set like a book",
+    caret: "line",
+  },
+  dusk: { name: "Dusk", description: "Coral on plum, quirky letters", caret: "line" },
+} as const satisfies Record<
+  string,
+  { name: string; description: string; caret: CaretShape }
+>;
 
 export type ThemeId = keyof typeof THEMES;
 

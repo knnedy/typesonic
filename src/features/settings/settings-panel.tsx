@@ -35,7 +35,12 @@ import {
   type SoundPack,
 } from "@/features/sounds/packs";
 import { previewPack } from "@/features/sounds/player";
-import { THEME_IDS, THEMES, type ThemeId } from "@/features/themes/themes";
+import {
+  THEME_IDS,
+  THEMES,
+  type CaretShape,
+  type ThemeId,
+} from "@/features/themes/themes";
 import { cn } from "@/lib/utils";
 
 const PACK_LABELS = Object.fromEntries(
@@ -100,44 +105,59 @@ function Appearance() {
 
 const BARS = [5, 9, 7, 12, 8, 14, 10, 6, 11, 8];
 
-/** A small live sample of the theme, drawn with its own tokens. */
+/** A small live sample of the theme, drawn with its own tokens and fonts. */
 function ThemeCard({ id, on }: { id: ThemeId; on: boolean }) {
+  const { name, description, caret } = THEMES[id];
   return (
     <button
       type="button"
       data-theme={id}
       aria-pressed={on}
-      aria-label={`${THEMES[id].name}: ${THEMES[id].description}`}
+      aria-label={`${name}: ${description}`}
       onClick={() => updateSettings({ theme: id })}
       className={cn(
-        "group relative flex flex-col gap-3 rounded-xl border bg-background p-3 text-left transition-[box-shadow,translate] duration-150 outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-sonic motion-reduce:hover:translate-y-0",
+        "flex flex-col gap-3 overflow-hidden rounded-xl border bg-background p-3 text-left font-sans transition-[box-shadow,translate] duration-150 outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-sonic motion-reduce:hover:translate-y-0",
         on && "ring-2 ring-sonic"
       )}>
-      <span className="font-type text-[13px] leading-none whitespace-nowrap">
-        <span className="text-foreground">type</span>
-        <span className="relative">
-          <span className="absolute -left-px h-full w-0.5 rounded-full bg-sonic" />
-          <span className="text-untyped">sonic</span>
+      <span
+        aria-hidden
+        className="font-type text-base leading-none whitespace-nowrap">
+        <span className="text-foreground">the q</span>
+        <span className="relative text-untyped">
+          <span className={cn("absolute bg-sonic", CARETS[caret])} />u
         </span>
+        <span className="text-untyped">ick fox</span>
       </span>
-      <span aria-hidden className="flex h-3.5 items-end gap-0.5">
+      <span aria-hidden className="flex h-3 items-end gap-0.5">
         {BARS.map((height, i) => (
           <span
             key={i}
             className={cn(
               "w-[3px] rounded-full",
-              i === 6 ? "bg-mistake" : "bg-sonic"
+              i === 6 ? "bg-mistake" : "bg-sonic/80"
             )}
-            style={{ height }}
+            style={{ height: height * 0.85 }}
           />
         ))}
       </span>
-      <span className="text-xs font-medium text-foreground">
-        {THEMES[id].name}
+      <span aria-hidden className="space-y-0.5">
+        <span className="block text-sm leading-tight font-semibold text-foreground">
+          {name}
+        </span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {description}
+        </span>
       </span>
     </button>
   );
 }
+
+/** The theme's own caret, drawn on the next letter as in a real test. */
+const CARETS: Record<CaretShape, string> = {
+  line: "-left-px -inset-y-[0.12em] w-0.5 rounded-full",
+  block: "inset-x-0 -inset-y-[0.12em] rounded-[2px] opacity-35",
+  underline: "inset-x-0 -bottom-[0.22em] h-0.5 rounded-full",
+};
 
 function Typing() {
   const { focusMode, instantFeedback, showLiveWpm } = useSettings();
