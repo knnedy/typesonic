@@ -59,6 +59,7 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Header redesigned: one tray with a Test/History page switch and custom icons (sound wave that flattens when muted, half-moon mode icon, sliders for settings), all with tooltips.
 - Shareable result card (`src/features/share`): "Share result" after a test draws a 1200×630 picture in the current theme (speed, accuracy, details, a 64-bar speed strip) to copy, save or send.
 - Hydration: the typing test renders after hydration (`useHydrated` in `src/lib/use-hydrated.ts`), since saved settings only exist in the browser; header toggles keep a fixed accessible name.
+- History filters are one option-bar tray: a Content menu and Length tabs.
 
 ## Next 3 steps
 

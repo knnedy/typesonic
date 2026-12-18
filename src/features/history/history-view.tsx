@@ -1,21 +1,21 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Trash2 } from "lucide-react";
 import { DataTable } from "@/components/data-table";
 import { LineChart } from "@/components/line-chart";
+import {
+  BarDivider,
+  BarSelect,
+  BarTabs,
+  OptionBar,
+} from "@/components/option-bar";
 import { Stat } from "@/components/stat";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useContentLabel } from "@/features/content/texts-store";
+import { useHydrated } from "@/lib/use-hydrated";
 import { KeyboardHeatmap } from "./keyboard-heatmap";
 import { deleteEntry, useHistory, type HistoryEntry } from "./history-store";
 import {
@@ -35,11 +35,7 @@ export function HistoryView() {
   const [content, setContent] = useState(ALL);
   const [duration, setDuration] = useState(ALL);
   // Saved results only exist in the browser, so don't flash the empty state.
-  const loaded = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  );
+  const loaded = useHydrated();
   if (!loaded) return <Heading />;
 
   if (entries.length === 0) {
@@ -69,8 +65,8 @@ export function HistoryView() {
     <div className="space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Heading />
-        <div className="flex flex-wrap gap-2">
-          <FilterSelect
+        <OptionBar className="left-0 max-w-full translate-x-0">
+          <BarSelect
             label="Content"
             value={content}
             onChange={setContent}
@@ -79,16 +75,21 @@ export function HistoryView() {
               ...Object.fromEntries(contents.map((c) => [c, contentLabel(c)])),
             }}
           />
-          <FilterSelect
+          <BarDivider />
+          <BarTabs
             label="Length"
             value={duration}
             onChange={setDuration}
-            options={{
-              [ALL]: "All lengths",
-              ...Object.fromEntries(durations.map((d) => [`${d}`, `${d}s`])),
-            }}
+            options={[
+              { value: ALL, content: "All", label: "All lengths" },
+              ...durations.map((d) => ({
+                value: `${d}`,
+                content: `${d}s`,
+                label: `${d} seconds`,
+              })),
+            ]}
           />
-        </div>
+        </OptionBar>
       </div>
 
       {shown.length === 0 ? (
@@ -108,40 +109,6 @@ export function HistoryView() {
 }
 
 const Heading = () => <h1 className="text-3xl font-semibold">History</h1>;
-
-function FilterSelect({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: Record<string, string>;
-  onChange: (value: string) => void;
-}) {
-  // Numeric keys would be moved to the front.
-  const items = Object.entries(options).sort(
-    ([a], [b]) => Number(b === ALL) - Number(a === ALL)
-  );
-  return (
-    <Select
-      value={value}
-      items={options}
-      onValueChange={(next) => next && onChange(next)}>
-      <SelectTrigger aria-label={label}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map(([key, name]) => (
-          <SelectItem key={key} value={key}>
-            {name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
 
 function Numbers({ entries }: { entries: HistoryEntry[] }) {
   const { tests, minutes, best, wpm, accuracy } = summarize(entries);
