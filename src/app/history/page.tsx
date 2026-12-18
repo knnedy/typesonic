@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { HistoryView } from "@/features/history/history-view";
 import { DataControls } from "@/features/backup/data-controls";
+import { pageMetadata } from "@/lib/site";
 
+// Personal and saved in the browser, so there is nothing here to index.
 export const metadata: Metadata = {
-  title: "History",
-  description: "Your typing tests, progress and personal bests.",
+  ...pageMetadata({
+    title: "History",
+    description: "Your typing tests, progress and personal bests.",
+    path: "/history",
+  }),
+  robots: { index: false, follow: true },
 };
 
 export default function HistoryPage() {

@@ -3,13 +3,15 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Key } from "@/components/key";
 import { buttonVariants } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "A typing test with real books, quotes and code, recorded keyboard sounds, and a clear view of how you improve. No account.",
-};
+    "What TypeSonic does: real books, quotes and code to type, recorded keyboard sounds, a per-key heatmap and practice on your weakest keys. Free, with no account.",
+  path: "/about",
+});
 
 const PILLARS = [
   {

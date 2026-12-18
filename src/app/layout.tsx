@@ -1,21 +1,45 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/features/themes/theme-provider";
+import { pageMetadata, SITE } from "@/lib/site";
 import { themeFonts } from "./fonts";
 import "./globals.css";
 
-const description =
-  "Timed typing tests with live feedback, history and personal bests. Practise with prose or real code.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://typesonic.vercel.app"),
-  title: { default: "TypeSonic: typing speed test", template: "%s | TypeSonic" },
-  description,
-  openGraph: { siteName: "TypeSonic", type: "website", description },
-  twitter: { card: "summary_large_image" },
+  ...pageMetadata({ description: SITE.description, path: "/" }),
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.title, template: `%s | ${SITE.name}` },
+  applicationName: SITE.name,
+  keywords: [
+    "typing test",
+    "typing speed test",
+    "WPM test",
+    "typing practice",
+    "touch typing",
+    "code typing test",
+    "keyboard heatmap",
+  ],
+  authors: [{ name: "Kennedy Mwendwa", url: "https://github.com/knnedy" }],
+  creator: "Kennedy Mwendwa",
+  category: "education",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+  appleWebApp: { title: SITE.name, statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false, email: false, address: false },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "dark light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0d" },
+  ],
 };
 
 export default function RootLayout({

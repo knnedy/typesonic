@@ -53,10 +53,11 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Light modes: accent, grey text and mistake colours darkened just enough to pass 4.5:1 on the option bar and tinted buttons.
 - The heatmap's Accuracy/Speed switch uses the same style as Keyboard/Table.
 - Below 66rem the typing text is under 24px, so letters still to type get body-text contrast there (`--untyped-text`).
+- SEO: shared metadata in `src/lib/site.ts` (`pageMetadata` gives each page its canonical, Open Graph and X cards), theme colour, sitemap, robots, WebApplication JSON-LD on `/`. History is noindex.
 
 ## Next 3 steps
 
-1. Polish pass: impeccable critique and audit, motion details.
+1. Motion pass (emil-design-eng) and DESIGN.md.
 2. Shareable result card.
 3. Languages, then offline (PWA).
 
