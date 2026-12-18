@@ -174,3 +174,25 @@ describe("indentation", () => {
     expect(isIndent("a\n b", 2)).toBe(true);
   });
 });
+
+describe("accents optional", () => {
+  const spanish = (accentsOptional: boolean) =>
+    createSession({ text: "¿Qué tal?", durationMs: 30_000, accentsOptional });
+
+  it("takes a plain letter or mark for the accented one", () => {
+    const session = type(spanish(true), "?Que", 0);
+    expect(session.input).toBe("¿Qué");
+    expect(session.keystrokes.every((key) => key.kind === "insert" && key.correct)).toBe(true);
+  });
+
+  it("still counts other letters as mistakes", () => {
+    const session = type(spanish(true), "?Qua", 0);
+    expect(session.input).toBe("¿Qua");
+    expect(session.keystrokes.at(-1)).toMatchObject({ char: "a", correct: false });
+  });
+
+  it("asks for the accents when it is off", () => {
+    const session = type(spanish(false), "?Que", 0);
+    expect(session.keystrokes.filter((key) => key.kind === "insert" && !key.correct)).toHaveLength(2);
+  });
+});

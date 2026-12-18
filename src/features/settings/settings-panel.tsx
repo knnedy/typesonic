@@ -152,7 +152,7 @@ const CARETS: Record<CaretShape, string> = {
 };
 
 function Typing() {
-  const { focusMode, instantFeedback, showLiveWpm } = useSettings();
+  const { focusMode, instantFeedback, showLiveWpm, exactAccents } = useSettings();
   return (
     <Section title="Typing">
       <ToggleRow
@@ -172,6 +172,12 @@ function Typing() {
         on={showLiveWpm}
         label="Live WPM"
         description="Your speed above the text while you type."
+      />
+      <ToggleRow
+        setting="exactAccents"
+        on={exactAccents}
+        label="Type accents exactly"
+        description="For keyboards with accent keys. Off, e counts for é and n for ñ."
       />
     </Section>
   );

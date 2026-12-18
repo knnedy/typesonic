@@ -25,6 +25,8 @@ export type Settings = ContentChoice & {
   /** Everything but the text steps back while a test runs. */
   focusMode: boolean;
   instantFeedback: boolean;
+  /** Accented letters must be typed with their accent; off, "e" counts for "é". */
+  exactAccents: boolean;
   showLiveWpm: boolean;
   /** Shows a second caret moving at the pace of your best. */
   ghost: boolean;
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mistakeSound: true,
   focusMode: true,
   instantFeedback: true,
+  exactAccents: false,
   showLiveWpm: true,
   ghost: false,
   keyboardLayout: "standard",
@@ -87,6 +90,7 @@ export function parseSettings(value: unknown): Settings | null {
     focusMode: oneOf([true, false], value.focusMode, d.focusMode),
     showLiveWpm: oneOf([true, false], value.showLiveWpm, d.showLiveWpm),
     ghost: oneOf([true, false], value.ghost, d.ghost),
+    exactAccents: oneOf([true, false], value.exactAccents, d.exactAccents),
     instantFeedback: oneOf(
       [true, false],
       value.instantFeedback,

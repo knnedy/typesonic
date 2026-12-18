@@ -12,11 +12,14 @@ export type Session = {
   readonly startedAt: number | null;
   /** Set once the session is finished. */
   readonly elapsedMs: number | null;
+  /** A plain letter counts for an accented one, such as "e" for "é". */
+  readonly accentsOptional?: boolean;
 };
 
 export function createSession(options: {
   text: string;
   durationMs: number;
+  accentsOptional?: boolean;
 }): Session {
   return {
     ...options,
@@ -44,7 +47,11 @@ export function type(session: Session, value: string, now: number): Session {
   const current = advance(session, now);
   if (current.status === "finished") return current;
 
-  const input = skipIndent(current, plainText(value));
+  const typed = plainText(value);
+  const input = skipIndent(
+    current,
+    current.accentsOptional ? withAccents(typed, current.text) : typed
+  );
   if (input === current.input) return current;
 
   const startedAt = current.startedAt ?? now;
@@ -96,6 +103,28 @@ function plainText(value: string): string {
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201c\u201d]/g, '"')
     .replace(/\u00a0/g, " ");
+}
+
+/** Spanish opening marks, which most keyboards don't have. */
+const OPENING: Record<string, string> = { "¿": "?", "¡": "!" };
+
+/** The letter without its accent: "é" gives "e". */
+export function withoutAccent(char: string): string {
+  return OPENING[char] ?? char.normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+/** Where a plain letter stands for the text's accented one, uses the text's. */
+export function withAccents(input: string, text: string): string {
+  let result = "";
+  for (let i = 0; i < input.length; i++) {
+    const expected = text[i];
+    const matches =
+      expected !== undefined &&
+      input[i] !== expected &&
+      withoutAccent(expected) === input[i];
+    result += matches ? expected : input[i];
+  }
+  return result;
 }
 
 /** Finishes the session if its time is up; otherwise returns it unchanged. */

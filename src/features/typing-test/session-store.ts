@@ -93,7 +93,11 @@ export function startTest() {
     : null;
   const begin = () => {
     const session = addText(
-      createSession({ text: "", durationMs: duration * 1000 }),
+      createSession({
+        text: "",
+        durationMs: duration * 1000,
+        accentsOptional: !settings.exactAccents,
+      }),
       current
     );
     if (!session.text) return false;
