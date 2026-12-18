@@ -5,7 +5,8 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { toSnippets } from "./code.mts";
-import { toQuotes } from "./quotes.mts";
+import { LANGUAGES, type Language as Spoken } from "./languages.mts";
+import { toQuotes, toQuotesIn } from "./quotes.mts";
 import {
   ARTICLES,
   BOOKS,
@@ -17,7 +18,14 @@ import {
   UNWANTED_QUOTE,
   type Language,
 } from "./sources.mts";
-import { hardness, isTypeable, isWhole, toPassages, toPlain } from "./text.mts";
+import {
+  hardness,
+  isTypeable,
+  isWhole,
+  toPassages,
+  toPlain,
+  wordsOf,
+} from "./text.mts";
 
 type Source = { title: string; by: string; url: string; license: string };
 type Item = { text: string; source: Source };
@@ -34,8 +42,11 @@ const CODE_LIMIT = 600;
 const QUOTE = { min: 60, max: 280 };
 const PER_PERSON = 20;
 const AGENT = "typing-content-collector/1.0";
+/** For a language without a list of best articles. */
+const LONGEST = 1500;
+const PER_LONG_ARTICLE = 6;
 
-const random = seeded(20261217);
+let random = seeded(20261217);
 
 await mkdir(CACHE, { recursive: true });
 const books = await collectBooks();
@@ -62,6 +73,7 @@ for (const [language, items] of Object.entries(code)) {
   await save(`code-${language}`, shuffle(items).slice(0, CODE_LIMIT));
 }
 await save("quotes", quotes);
+for (const language of LANGUAGES) await collectLanguage(language);
 await saveLicenses();
 await writeFile(
   "src/features/content/manifest.json",
@@ -77,6 +89,342 @@ function levelOf(text: string): keyof typeof prose {
   const score = hardness(text, familiar);
   if (score < 6.5 && !/[;:()\d]/.test(text)) return "easy";
   return score < 7.6 ? "medium" : "hard";
+}
+
+/** Prose, quotes and common words in one language other than English. */
+async function collectLanguage(language: Spoken) {
+  const { code } = language;
+  // Its own order, so adding a language leaves the others alone.
+  random = seeded(20261219 + code.charCodeAt(0) * 256 + code.charCodeAt(1));
+  const books = await collectBooksIn(language);
+  const articles = await collectArticlesIn(language);
+  const quotes = unique(
+    language.quotes.from === "methali"
+      ? await collectMethali(language)
+      : await collectQuotesIn(language, language.quotes.people, language.quotes.skipped)
+  );
+
+  const corpora = [books, articles].filter((items) => items.length > 0);
+  const common = commonWordsIn(
+    language,
+    corpora.map((items) => items.map((item) => item.text))
+  );
+  const familiar = new Set(common.slice(0, 2000));
+  // English levels have fixed limits; other languages split into thirds.
+  const scored = shuffle(unique([...books, ...articles])).map((item) => ({
+    item,
+    score: hardness(item.text, familiar, language.script),
+  }));
+  const sorted = scored.map(({ score }) => score).sort((a, b) => a - b);
+  const [low, high] = [sorted[Math.floor(sorted.length / 3)], sorted[Math.floor((sorted.length * 2) / 3)]];
+  const levels = { easy: [] as Item[], medium: [] as Item[], hard: [] as Item[] };
+  for (const { item, score } of scored) {
+    if (score < low && !/[;:()\d]/.test(item.text)) levels.easy.push(item);
+    else if (score < high) levels.medium.push(item);
+    else levels.hard.push(item);
+  }
+  for (const [level, items] of Object.entries(levels)) {
+    await save(`prose-${level}-${code}`, items.slice(0, PROSE_LIMIT));
+  }
+  await save(`quotes-${code}`, quotes);
+  await writeFile(
+    path.join(OUT, `words-${code}.json`),
+    // Single letters only when they are real words, such as Spanish "y".
+    JSON.stringify(
+      common.filter((word, rank) => word.length > 1 || rank < 40).slice(0, 1000)
+    ) + "\n"
+  );
+  console.log(`${code}: ${books.length} book, ${articles.length} article passages, ${quotes.length} quotes`);
+}
+
+// Books and articles sometimes repeat a passage word for word.
+function unique(items: Item[]): Item[] {
+  const seen = new Set<string>();
+  return items.filter(({ text }) => !seen.has(text) && seen.add(text));
+}
+
+function plainIn(language: Spoken, text: string): string {
+  return toPlain(language.plain(text.replace(/\u00ad/g, "")));
+}
+
+function isWantedIn(language: Spoken, text: string): boolean {
+  const { script } = language;
+  return (
+    isTypeable(text, script) &&
+    !UNWANTED.test(text) &&
+    !language.unwanted.test(text) &&
+    !language.dated?.test(text) &&
+    !new RegExp(`[${script.upper}]{5,}`).test(text) &&
+    !language.furniture.test(text) &&
+    (text.match(/'/g)?.length ?? 0) <= language.apostrophes
+  );
+}
+
+async function collectBooksIn(language: Spoken): Promise<Item[]> {
+  const items: Item[] = [];
+  for (const id of language.books) {
+    const { title, by, body } = await readBook(id);
+    const source = {
+      title,
+      by,
+      url: `https://www.gutenberg.org/ebooks/${id}`,
+      license: "Public domain",
+    };
+    const passages = withoutIndent(body)
+      .split(/\n{2,}/)
+      .filter((paragraph) => /^\S/m.test(paragraph) && !/\n {2}/.test(paragraph))
+      .flatMap((paragraph) =>
+        toPassages(plainIn(language, paragraph.replaceAll("_", "")), LENGTH, language.script)
+      )
+      .filter((text) => isWantedIn(language, text));
+    console.log(`${String(passages.length).padStart(5)} ${title} - ${by}`);
+    items.push(
+      ...shuffle(passages).slice(0, PER_BOOK).map((text) => ({ text, source }))
+    );
+  }
+  return items;
+}
+
+async function readBook(id: number) {
+  const raw = await download(`https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`, 2000);
+  const title = raw.match(/^Title: (.+)$/m)?.[1].trim();
+  const by = raw.match(/^Author: (.+)$/m)?.[1].trim();
+  const body = raw
+    .replace(/\r/g, "")
+    .match(/\*\*\* ?START[^\n]*\n([\s\S]*?)\n\*\*\* ?END/)?.[1];
+  if (!title || !by || !body) throw new Error(`Unexpected file for book ${id}`);
+  return { title, by, body };
+}
+
+async function collectArticlesIn(language: Spoken): Promise<Item[]> {
+  const host = `https://${language.code}.wikipedia.org`;
+  const api = `${host}/w/api.php?format=json&formatversion=2&action=query`;
+  const foreign = new RegExp(
+    ` ?\\([^()]*[^\\x20-\\x7e\\u2013${language.script.letters}][^()]*\\)`,
+    "g"
+  );
+  const items: Item[] = [];
+  const add = (title: string, pageid: number, extract: string, most: number) => {
+    // One sensitive sentence rules out the whole article.
+    if ([title, extract].some((text) => UNWANTED.test(text) || language.unwanted.test(text))) {
+      return;
+    }
+    const source = {
+      title,
+      by: "Wikipedia",
+      url: `${host}/?curid=${pageid}`,
+      license: "CC BY-SA 4.0",
+    };
+    const passages = extract
+      .split("\n")
+      // Headings in whole-page extracts.
+      .filter((paragraph) => !/^=+.*=+$/.test(paragraph.trim()))
+      .map((paragraph) => plainIn(language, paragraph.replace(foreign, "")))
+      .flatMap((paragraph) => toPassages(paragraph, LENGTH, language.script))
+      .filter((text) => isWantedIn(language, text));
+    items.push(...shuffle(passages).slice(0, most).map((text) => ({ text, source })));
+  };
+
+  if (language.featured) {
+    const ids: number[] = [];
+    let next = "";
+    do {
+      const page = JSON.parse(
+        await download(
+          `${api}&list=categorymembers&cmtitle=${encodeURIComponent(language.featured)}&cmtype=page&cmnamespace=0&cmlimit=500${next}`,
+          3000
+        )
+      );
+      ids.push(...page.query.categorymembers.map((m: { pageid: number }) => m.pageid));
+      next = page.continue
+        ? `&cmcontinue=${encodeURIComponent(page.continue.cmcontinue)}`
+        : "";
+    } while (next);
+    const chosen = shuffle(ids.sort((a, b) => a - b)).slice(0, ARTICLES);
+    for (let i = 0; i < chosen.length; i += 20) {
+      const { query } = JSON.parse(
+        await download(
+          `${api}&prop=extracts&exintro=1&explaintext=1&exlimit=20&pageids=${chosen.slice(i, i + 20).join("|")}`,
+          3000
+        )
+      );
+      for (const { title, extract = "", pageid } of query.pages) {
+        add(title, pageid, extract, PER_ARTICLE + 1);
+      }
+    }
+    console.log(`${items.length} passages from ${chosen.length} articles`);
+    return items;
+  }
+
+  // No list of best articles: the longest ones, which are rarely stubs.
+  const pages: { title: string }[] = [];
+  for (let offset = 0; offset < LONGEST; offset += 500) {
+    const { query } = JSON.parse(
+      await download(`${api}&list=querypage&qppage=Longpages&qplimit=500&qpoffset=${offset}`, 3000)
+    );
+    pages.push(...query.querypage.results);
+  }
+  const chosen = pages.filter(({ title }) => !/^(Orodha|Diskografia|Jamii)/.test(title));
+  for (const { title } of chosen) {
+    // Whole pages come one at a time.
+    const { query } = JSON.parse(
+      await download(
+        `${api}&prop=extracts&explaintext=1&redirects=1&titles=${encodeURIComponent(title)}`,
+        1000
+      )
+    );
+    const { pageid, extract = "" } = query.pages[0];
+    if (pageid) add(title, pageid, extract, PER_LONG_ARTICLE);
+  }
+  console.log(`${items.length} passages from ${chosen.length} articles`);
+  return items;
+}
+
+async function collectQuotesIn(
+  language: Spoken,
+  people: string[],
+  skipped: RegExp
+): Promise<Item[]> {
+  const host = `https://${language.code}.wikiquote.org`;
+  const items: Item[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < people.length; i += 10) {
+    const titles = encodeURIComponent(people.slice(i, i + 10).join("|"));
+    const { query } = JSON.parse(
+      await download(
+        `${host}/w/api.php?format=json&formatversion=2&action=query&redirects=1&prop=revisions&rvprop=content&rvslots=main&titles=${titles}`,
+        3000
+      )
+    );
+    for (const { title, pageid, revisions } of query.pages) {
+      const wikitext: string | undefined = revisions?.[0].slots.main.content;
+      if (!wikitext) {
+        console.log(`No Wikiquote page for ${title}`);
+        continue;
+      }
+      const quotes = toQuotesIn(wikitext, skipped)
+        .map((text) => plainIn(language, text))
+        // Spanish puts the full stop after the closing quote mark.
+        .map((text) => (/[.!?]["']?$/.test(text) ? text : `${text}.`))
+        .filter(
+          (text) =>
+            text.length >= QUOTE.min &&
+            text.length <= QUOTE.max &&
+            isWhole(text, language.script) &&
+            isWantedIn(language, text) &&
+            !language.unwantedQuote.test(text) &&
+            !seen.has(text)
+        );
+      for (const text of shuffle(quotes).slice(0, PER_PERSON)) {
+        seen.add(text);
+        const source = {
+          title: `Quotes by ${title.replace(/ \(.*\)$/, "")}`,
+          by: "Wikiquote",
+          url: `${host}/?curid=${pageid}`,
+          license: "CC BY-SA 4.0",
+        };
+        items.push({ text, source });
+      }
+      console.log(`${String(quotes.length).padStart(5)} quotes by ${title}`);
+    }
+  }
+  return shuffle(items);
+}
+
+/** Swahili proverbs, numbered on the University of Illinois' pages by theme. */
+async function collectMethali(language: Spoken): Promise<Item[]> {
+  const site = "http://swahiliproverbs.afrst.illinois.edu";
+  const index = await download(`${site}/introduction%20to%20listing.html`, 1000);
+  const pages = [...new Set(index.match(/(?<=href=")[^":#]+\.html?(?=")/g) ?? [])].filter(
+    (page) => !/^(contact|index|introduction|kangas|links|proverbs)/.test(page)
+  );
+  const items: Item[] = [];
+  const seen = new Set<string>();
+  for (const page of pages) {
+    const url = `${site}/${page.replaceAll(" ", "%20")}`;
+    const text = (await download(url, 1000))
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&")
+      .replace(/&#39;/g, "'")
+      .replace(/\s+/g, " ");
+    // "2451. Asante tupu haijai chungu. NGU; FSM 19." - the proverb, then its source.
+    for (const [, proverb] of text.matchAll(
+      /\b\d{1,4}[a-z]?\. ([A-Z][^.!?]{3,150}[.!?])(?= [A-Z]{2,}| [A-Z][a-z]* ?\d)/g
+    )) {
+      const plain = plainIn(language, proverb);
+      const key = plain.toLowerCase();
+      if (
+        seen.has(key) ||
+        plain.length < 12 ||
+        !isWhole(plain, language.script) ||
+        !isWantedIn(language, plain) ||
+        language.unwantedQuote.test(plain)
+      ) {
+        continue;
+      }
+      seen.add(key);
+      const theme = page.replace(/\.html?$/, "");
+      items.push({
+        text: plain,
+        source: {
+          title: `Methali on ${theme}`,
+          by: "University of Illinois Swahili Proverbs",
+          url,
+          license: "Traditional",
+        },
+      });
+    }
+  }
+  console.log(`${items.length} methali from ${pages.length} pages`);
+  return shuffle(items);
+}
+
+/** Words used often in every corpus, best first. */
+function commonWordsIn(language: Spoken, corpora: string[][]): string[] {
+  const { script } = language;
+  const capitalised = new RegExp(`^[${script.upper}]`);
+  const letters = /\p{L}+(?:'\p{L}+)?/gu;
+  const ranks = corpora.map((texts) => {
+    const counts = new Map<string, { all: number; lower: number }>();
+    for (const word of texts.join(" ").match(letters) ?? []) {
+      // German nouns keep their capital; "Zeit" and "zeit" stay apart.
+      const key = language.capitalNouns ? word : word.toLowerCase();
+      const entry = counts.get(key) ?? { all: 0, lower: 0 };
+      entry.all++;
+      if (!capitalised.test(word)) entry.lower++;
+      counts.set(key, entry);
+    }
+    return new Map(
+      [...counts]
+        .filter(
+          ([word, { all, lower }]) =>
+            (language.capitalNouns || lower > all / 2) && !word.includes("'")
+        )
+        .sort((a, b) => b[1].all - a[1].all)
+        .map(([word], rank): [string, number] => [word, rank])
+    );
+  });
+  const worst = (word: string) =>
+    Math.max(...ranks.map((rank) => rank.get(word) ?? Infinity));
+  const seen = new Set<string>();
+  return [...ranks[0].keys()]
+    .filter(
+      (word) =>
+        worst(word) < Infinity &&
+        wordsOf(word, script)[0] === word.toLowerCase() &&
+        !UNWANTED.test(word) &&
+        !language.unwanted.test(word)
+    )
+    .sort((a, b) => worst(a) - worst(b))
+    // Of "Das" and "das", only the more common one.
+    .filter((word) => {
+      const key = word.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 async function collectBooks(): Promise<Item[]> {
@@ -355,6 +703,10 @@ async function saveLicenses() {
     "Books are in the public domain in the United States, from Project Gutenberg.",
     "Wikipedia passages are by Wikipedia contributors under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). They are shortened, with punctuation simplified.",
     "Quotes are collected by Wikiquote contributors under CC BY-SA 4.0, with punctuation simplified. The words themselves are in the public domain.",
+    "Spanish, French and German books are in the public domain in the United States, from Project Gutenberg. Old spellings are modernised (Spanish 1959 accents, German 1996 ss), and French and German quote marks are typed as straight quotes.",
+    "Spanish, French, German and Swahili Wikipedia passages are by Wikipedia contributors under CC BY-SA 4.0, shortened, with punctuation simplified.",
+    "Spanish, French and German quotes are collected by Wikiquote contributors under CC BY-SA 4.0. The words themselves are in the public domain.",
+    "Swahili methali (proverbs) are traditional sayings, as listed by the Swahili Proverbs project of the Center for African Studies, University of Illinois (http://swahiliproverbs.afrst.illinois.edu). Only the proverbs are used, not the project's translations or notes.",
     "Code comes from the projects below, with comments removed.",
   ];
   for (const { repo, branch, license } of [...REPOS, POSTGRES]) {

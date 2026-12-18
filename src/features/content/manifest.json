@@ -10,6 +10,22 @@
     "code-rust": 10,
     "code-sql": 12,
     "code-web": 12,
-    "quotes": 37
+    "quotes": 37,
+    "prose-easy-es": 14,
+    "prose-medium-es": 30,
+    "prose-hard-es": 25,
+    "quotes-es": 6,
+    "prose-easy-fr": 17,
+    "prose-medium-fr": 30,
+    "prose-hard-fr": 30,
+    "quotes-fr": 8,
+    "prose-easy-de": 20,
+    "prose-medium-de": 30,
+    "prose-hard-de": 30,
+    "quotes-de": 4,
+    "prose-easy-sw": 5,
+    "prose-medium-sw": 18,
+    "prose-hard-sw": 11,
+    "quotes-sw": 84
   }
 }

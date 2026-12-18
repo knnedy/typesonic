@@ -6,6 +6,14 @@ Wikipedia passages are by Wikipedia contributors under CC BY-SA 4.0 (https://cre
 
 Quotes are collected by Wikiquote contributors under CC BY-SA 4.0, with punctuation simplified. The words themselves are in the public domain.
 
+Spanish, French and German books are in the public domain in the United States, from Project Gutenberg. Old spellings are modernised (Spanish 1959 accents, German 1996 ss), and French and German quote marks are typed as straight quotes.
+
+Spanish, French, German and Swahili Wikipedia passages are by Wikipedia contributors under CC BY-SA 4.0, shortened, with punctuation simplified.
+
+Spanish, French and German quotes are collected by Wikiquote contributors under CC BY-SA 4.0. The words themselves are in the public domain.
+
+Swahili methali (proverbs) are traditional sayings, as listed by the Swahili Proverbs project of the Center for African Studies, University of Illinois (http://swahiliproverbs.afrst.illinois.edu). Only the proverbs are used, not the project's translations or notes.
+
 Code comes from the projects below, with comments removed.
 
 ## TheAlgorithms/TypeScript (MIT)

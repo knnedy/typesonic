@@ -64,3 +64,33 @@ it("has 1,000 plain common words", () => {
   expect(new Set(words).size).toBe(1000);
   expect(words.every((word) => /^[a-z]+$/.test(word))).toBe(true);
 });
+
+/** What each language's keyboard types beyond plain ASCII. */
+const LETTERS = {
+  es: "áéíóúüñÁÉÍÓÚÜÑ¿¡",
+  fr: "àâçéèêëîïôùûüÿÀÂÇÉÈÊËÎÏÔÙÛÜŸ",
+  de: "äöüßÄÖÜ",
+  sw: "",
+};
+
+describe.each(Object.entries(LETTERS))("texts in %s", (language, letters) => {
+  const typeable = new RegExp(`^[\\x20-\\x7e${letters}]+$`);
+  const sets = [...prose.map((set) => `${set}-${language}`), `quotes-${language}`];
+
+  it.each(sets)("%s has enough texts a keyboard for it can type", (set) => {
+    const chunks = read(set);
+    const texts = chunks.flatMap(({ passages }) => passages.map(([text]) => text));
+    expect(chunks).toHaveLength((manifest.chunks as Record<string, number>)[set]);
+    expect(new Set(texts).size).toBe(texts.length);
+    expect(texts.length).toBeGreaterThanOrEqual(set.startsWith("prose") ? 250 : 200);
+    expect(texts.filter((text) => !typeable.test(text) || text !== text.trim())).toEqual([]);
+  });
+
+  it("has 1,000 different common words", () => {
+    const list: string[] = JSON.parse(
+      readFileSync(`public/content/words-${language}.json`, "utf8")
+    );
+    expect(new Set(list.map((word) => word.toLowerCase())).size).toBe(1000);
+    expect(list.every((word) => typeable.test(word) && !word.includes(" "))).toBe(true);
+  });
+});

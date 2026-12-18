@@ -61,16 +61,17 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Hydration: the typing test renders after hydration (`useHydrated` in `src/lib/use-hydrated.ts`), since saved settings only exist in the browser; header toggles keep a fixed accessible name.
 - History filters are one option-bar tray: a Content menu and Length tabs.
 - Content scripts: text helpers take a `Script` (letters, capitals, abbreviations); English output unchanged.
+- Texts in Spanish, French and German (Gutenberg books, featured Wikipedia articles, Wikiquote) and Swahili (long Wikipedia articles, 4,200 methali), from `scripts/content/languages.mts`. Prose splits into thirds by hardness; each language has its own 1,000 common words.
 
 ## Next 3 steps
 
-1. Languages (Spanish, French, German, Swahili; Swahili quotes are methali), with an "Accents optional" setting. Approved plan: collector per language, then choices/settings, then the picker.
-2. Offline (PWA).
-3. Live Wikipedia content with a sensitive-topic filter.
+1. Pick the language of words, prose and quotes (choices, settings, the picker).
+2. "Type accents exactly" setting, off by default: plain letters count for accented ones.
+3. Offline (PWA).
 
 ## Half-done files
 
-- `scripts/content/languages.mts` and `quotes.mts` (`toQuotesIn`): per-language sources, not wired into `collect.mts` yet.
+- `src/features/content/*`, `src/features/settings/*`, `src/engine/session.ts`: language and accent work, uncommitted.
 
 ## Baseline (before upgrades)
 
