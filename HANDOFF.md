@@ -66,16 +66,17 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - "Type accents exactly" setting (off by default): plain letters count for accented ones (e for é, n for ñ, ? for ¿) through the engine's `accentsOptional`.
 - Offline, step 1: when a text file can't download, the deck deals from a file of the same set it has, or a stand-in the service worker marks with `x-stand-in` (never kept under the missing name). Offline message for sets never opened.
 - Offline, step 2: `public/sw.js` service worker. Pages network-first (3 s, then the saved copy); hashed code kept once; sounds and texts served saved and refreshed behind; a saved file of the same set stands in for a missing text file. `/offline.json` lists what to save on install (sound packs, one file per English set). Old code is dropped 7 days after a new version stops using it.
+- Offline, step 3: `src/features/offline/offline-support.tsx` registers the worker in production and reports files loaded before it took over (fonts). Playwright blocks service workers except in `e2e/offline.spec.ts`.
 
 ## Next 3 steps
 
-1. Offline, step 3: register the worker in production and add an offline e2e test.
-2. Live Wikipedia content with a sensitive-topic filter.
-3. Part C (issue tracker setup), once the user agrees.
+1. Live Wikipedia content with a sensitive-topic filter.
+2. Part C (issue tracker setup), once the user agrees.
+3. Check offline on the live site after the next deploy (install prompt, update after a new version).
 
 ## Half-done files
 
-- `public/sw.js` is not registered yet (step 3).
+- None.
 
 ## Baseline (before upgrades)
 

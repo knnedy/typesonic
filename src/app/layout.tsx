@@ -3,6 +3,7 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { OfflineSupport } from "@/features/offline/offline-support";
 import { ThemeProvider } from "@/features/themes/theme-provider";
 import { pageMetadata, SITE } from "@/lib/site";
 import { themeFonts } from "./fonts";
@@ -65,6 +66,7 @@ export default function RootLayout({
           {children}
           <SiteFooter />
         </ThemeProvider>
+        <OfflineSupport />
       </body>
     </html>
   );

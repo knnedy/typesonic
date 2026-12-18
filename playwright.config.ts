@@ -13,6 +13,8 @@ export default defineConfig({
     // Uses the installed Chrome, so there is no browser to download.
     channel: "chrome",
     trace: "retain-on-failure",
+    // Only the offline tests run the service worker.
+    serviceWorkers: "block",
   },
   webServer: {
     command: `pnpm build && pnpm start -p ${PORT}`,
