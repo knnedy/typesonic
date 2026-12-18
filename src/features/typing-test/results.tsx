@@ -17,7 +17,7 @@ export function Results({ className }: { className?: string }) {
         <section
           aria-labelledby="results-heading"
           className={cn(
-            "animate-in duration-500 ease-out fade-in slide-in-from-bottom-2 motion-reduce:animate-none",
+            "animate-in duration-250 ease-snappy fade-in slide-in-from-bottom-2 motion-reduce:animate-none",
             className
           )}>
           <h2 id="results-heading" className="sr-only">

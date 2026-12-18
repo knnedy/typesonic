@@ -12,8 +12,8 @@ export default function ThemeToggle() {
       size="icon"
       title="Light or dark"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-      <Sun className="scale-100 rotate-0 transition-transform duration-300 dark:scale-0 dark:-rotate-90" />
-      <Moon className="absolute scale-0 rotate-90 transition-transform duration-300 dark:scale-100 dark:rotate-0" />
+      <Sun className="transition-[scale,rotate,opacity] duration-200 ease-snappy dark:scale-50 dark:-rotate-90 dark:opacity-0" />
+      <Moon className="absolute scale-50 rotate-90 opacity-0 transition-[scale,rotate,opacity] duration-200 ease-snappy dark:scale-100 dark:rotate-0 dark:opacity-100" />
       <span className="sr-only">Switch between light and dark</span>
     </Button>
   );

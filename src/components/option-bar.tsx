@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 /** Quiet text items, active in the brand colour. Shared by every item. */
 const item =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 whitespace-nowrap text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5 [&_svg]:shrink-0";
+  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 whitespace-nowrap text-muted-foreground outline-none transition-[color,scale] duration-150 ease-snappy hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5 [&_svg]:shrink-0";
 const active = "text-sonic hover:text-sonic";
 
 /** One slim row that holds every option; it scrolls sideways when too wide. */

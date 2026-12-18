@@ -8,7 +8,7 @@ import ThemeToggle from "@/features/themes/theme-toggle";
 
 export function SiteHeader() {
   return (
-    <header className="relative z-40 transition-opacity duration-500 typing:pointer-events-none typing:opacity-0">
+    <header className="relative z-40 transition-opacity duration-200 typing:pointer-events-none typing:opacity-0 typing:duration-600">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"

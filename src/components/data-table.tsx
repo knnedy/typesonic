@@ -89,7 +89,7 @@ export function ViewSwitch<V extends string>({
           aria-pressed={value === key}
           onClick={() => onChange(key)}
           className={cn(
-            "rounded-md px-2.5 py-1 text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60",
+            "rounded-md px-2.5 py-1 text-muted-foreground transition-[color,background-color,scale] duration-150 ease-snappy outline-none hover:text-foreground active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring/60",
             value === key && "bg-background text-foreground shadow-xs"
           )}>
           {name}

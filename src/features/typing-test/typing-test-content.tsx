@@ -136,8 +136,9 @@ export default function TypingArea({
         {session && (
           <div
             className={cn(
-              "h-full transition-[opacity,filter] duration-300",
-              paused && "opacity-35 blur-[3px] delay-150"
+              // Blurs after a pause, but clears quickly on the key that wakes it.
+              "h-full transition-[opacity,filter] duration-150",
+              paused && "opacity-35 blur-[3px] delay-150 duration-300"
             )}>
             <PromptText
               text={session.text}
@@ -153,8 +154,8 @@ export default function TypingArea({
         <p
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-0 flex items-center justify-center font-sans text-base font-medium transition-opacity duration-300",
-            paused ? "opacity-100 delay-150" : "opacity-0"
+            "pointer-events-none absolute inset-0 flex items-center justify-center font-sans text-base font-medium transition-opacity duration-150",
+            paused ? "opacity-100 delay-150 duration-300" : "opacity-0"
           )}>
           <span className="pointer-coarse:hidden">
             Click or press any key to type

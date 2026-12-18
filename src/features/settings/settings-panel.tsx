@@ -110,7 +110,7 @@ function ThemeCard({ id, on }: { id: ThemeId; on: boolean }) {
       aria-label={`${name}: ${description}`}
       onClick={() => updateSettings({ theme: id })}
       className={cn(
-        "flex flex-col gap-3 overflow-hidden rounded-xl border bg-background p-3 text-left font-sans transition-[box-shadow,translate] duration-150 outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-sonic motion-reduce:hover:translate-y-0",
+        "flex flex-col gap-3 overflow-hidden rounded-xl border bg-background p-3 text-left font-sans transition-[box-shadow,translate,scale] duration-150 ease-snappy outline-none hover:-translate-y-px active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-sonic motion-reduce:hover:translate-y-0",
         on && "ring-2 ring-sonic"
       )}>
       <span
@@ -365,7 +365,7 @@ function Choices<V extends string>({
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "rounded-lg border px-3 py-2 text-left text-sm font-medium text-foreground transition-colors outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring/60",
+            "rounded-lg border px-3 py-2 text-left text-sm font-medium text-foreground transition-[background-color,border-color,scale] duration-150 ease-snappy outline-none hover:bg-secondary/60 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring/60",
             value === option.value &&
               "border-sonic bg-sonic/10 hover:bg-sonic/10"
           )}>

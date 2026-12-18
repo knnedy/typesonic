@@ -9,6 +9,9 @@
 
 @theme {
   --font-mono: var(--font-geist-mono);
+  /* Strong curves: UI that answers at once, and drawers that settle */
+  --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {

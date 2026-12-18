@@ -6,7 +6,7 @@ const linkClass =
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto transition-opacity duration-500 typing:pointer-events-none typing:opacity-0">
+    <footer className="mt-auto transition-opacity duration-200 typing:pointer-events-none typing:opacity-0 typing:duration-600">
       <nav
         aria-label="Footer"
         className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-6 text-sm text-muted-foreground sm:px-6">
