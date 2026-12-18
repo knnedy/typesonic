@@ -60,16 +60,17 @@ Stage 3 (sounds, feel and correctness) complete on `upgrade/modernize`. Stage 4 
 - Shareable result card (`src/features/share`): "Share result" after a test draws a 1200×630 picture in the current theme (speed, accuracy, details, a 64-bar speed strip) to copy, save or send.
 - Hydration: the typing test renders after hydration (`useHydrated` in `src/lib/use-hydrated.ts`), since saved settings only exist in the browser; header toggles keep a fixed accessible name.
 - History filters are one option-bar tray: a Content menu and Length tabs.
+- Content scripts: text helpers take a `Script` (letters, capitals, abbreviations); English output unchanged.
 
 ## Next 3 steps
 
-1. Languages.
+1. Languages (Spanish, French, German, Swahili; Swahili quotes are methali), with an "Accents optional" setting. Approved plan: collector per language, then choices/settings, then the picker.
 2. Offline (PWA).
 3. Live Wikipedia content with a sensitive-topic filter.
 
 ## Half-done files
 
-None.
+- `scripts/content/languages.mts` and `quotes.mts` (`toQuotesIn`): per-language sources, not wired into `collect.mts` yet.
 
 ## Baseline (before upgrades)
 
